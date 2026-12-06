@@ -3,11 +3,12 @@
   "source": {
     "product": {
       "repository": "blessia-blessini/lattice",
-      "ref": "b9df0924e9d44678e5dc894941d85dff857fdf3b"
+      "ref": "d84a7ead000034dcd680e542a3efcfcb21625409"
     },
-    "date": "2026-11-14",
-    "legattice": "1ef1d3ae14e578b45fbd2886b98bac5e44d545b6",
-    "run": "https://github.com/blessia-blessini/lattice/actions/runs/43651691710"
+    "date": "2026-12-06",
+    "legattice": "90008e85025c4a28c88bfda49780be6bcca08382",
+    "ledger": "b953de8112567311fafcfdcb174a15af56d1315b",
+    "run": "https://github.com/blessia-blessini/lattice/actions/runs/47679782768"
   },
   "additions": [
     {
@@ -2084,10 +2085,10 @@
     {
       "topic": "LT-0808cb7bfb",
       "package": {
-        "id": "Crate::tao:0.37.2",
+        "id": "Crate::tao:0.37.3",
         "ecosystem": "cargo",
         "name": "tao",
-        "version": "0.37.2"
+        "version": "0.37.3"
       },
       "licences": [
         "W3C"
@@ -2095,7 +2096,7 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "W3C",
-        "date": "2026-10-28"
+        "date": "2026-12-06"
       },
       "files": [
         {
@@ -2132,10 +2133,10 @@
     {
       "topic": "LT-e4c57c25b9",
       "package": {
-        "id": "Crate::tao:0.37.2",
+        "id": "Crate::tao:0.37.3",
         "ecosystem": "cargo",
         "name": "tao",
-        "version": "0.37.2"
+        "version": "0.37.3"
       },
       "licences": [
         "W3C-20150513"
@@ -2143,7 +2144,7 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "W3C-20150513",
-        "date": "2026-10-28"
+        "date": "2026-12-06"
       },
       "files": [
         {
@@ -2418,10 +2419,10 @@
     {
       "topic": "LT-7c66dbb35e",
       "package": {
-        "id": "NPM::dompurify:3.4.18",
+        "id": "NPM::dompurify:3.5.1",
         "ecosystem": "npm",
         "name": "dompurify",
-        "version": "3.4.18"
+        "version": "3.5.1"
       },
       "licences": [
         "MIT"
@@ -2429,42 +2430,42 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "MIT",
-        "date": "2026-11-14"
+        "date": "2026-12-06"
       },
       "files": [
         {
           "path": "dist/purify.cjs.js",
-          "sha1": "60d7b34bf0d2e64db9524750d134bf3d5b44e4b8",
+          "sha1": "31b62178a68a54b5102269edfc63cdb9cd64f185",
           "lines": [
             [
-              38,
-              38
+              36,
+              36
             ]
           ]
         },
         {
           "path": "dist/purify.es.mjs",
-          "sha1": "ad37b081e5c0bbde63aa39cf4e39440e84f0b70c",
+          "sha1": "dff39aabe8a2fade9e3d895ce50c32a548b68380",
           "lines": [
             [
-              37,
-              37
+              35,
+              35
             ]
           ]
         },
         {
           "path": "dist/purify.js",
-          "sha1": "f506468335660ee0d8d3f54eb8faac19ce88dc74",
+          "sha1": "3d668191c53afb3e89738eb855400bfccdfe55bb",
           "lines": [
             [
-              41,
-              41
+              39,
+              39
             ]
           ]
         },
         {
           "path": "dist/purify.min.js",
-          "sha1": "1b93ea843b488114c1d04404bd0c9ea7fea27641",
+          "sha1": "26ec9ebfee4844d808ac3a469b29ee824785bc78",
           "lines": [
             [
               4,
