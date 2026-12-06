@@ -132,11 +132,12 @@ export function licenceCheckPlan({ kind, url, useLegattice, forceDeepScan }) {
  */
 export const SCAN_FIX = 'decide the topics: (1) the summary of the job "foss-scan / merge" lists each topic to decide '
     + 'and why (open, or reopened by a new version); (2) the artifact "ort-...-results" holds in topics/drafts/ '
-    + 'one ready draft per topic, with the new evidence and the previous decision filled in; '
-    + '(3) put them into the Legattice ledger (products/lattice/ledger), check each decision and sign it '
-    + '(decidedBy, date; Legattice docs/ledger.md); (4) push Legattice main -- tag builds scan with the ledger '
-    + 'on its main; (5) "Re-run failed jobs" here. If no topic is listed, the scan itself failed: '
-    + 'see the foss-scan jobs';
+    + 'one ready draft per topic, with the new evidence and the previous outcome filled in; '
+    + '(3) put them into the ledger (folder ledger/ of the ledger repository) with Legattice\'s drafts command, '
+    + 'which adds the previous rationale, check each decision and sign it (decidedBy, date; Legattice '
+    + 'docs/ledger.md); (4) push the ledger repository\'s main -- the scan reads the ledger from there; '
+    + '(5) "Re-run failed jobs" here. The exact commands: "What to do now" in this summary. If no topic is '
+    + 'listed, the scan itself failed: see the foss-scan jobs';
 
 
 //**************************************************************
@@ -156,33 +157,36 @@ export const SCAN_FIX = 'decide the topics: (1) the summary of the job "foss-sca
  *   build-and-test, package-msix-bundle, foss-compliance (lightweight),
  *   foss-scan, foss-compliance-release
  * @param {string|undefined} state.changed foss-compliance-release's output "changed"
- * @returns {{what: string, fix: string}[]} empty: nothing blocks
+ * @returns {{key: string, what: string, fix: string}[]} empty: nothing blocks
  */
 export function gateReasons({ kind, useLegattice, results, changed }) {
     const result = (job) => results?.[job] || 'not run';
     const reasons = [];
     if (result('build') !== 'success') {
-        reasons.push({ what: `the build legs did not succeed (${result('build')})`, fix: 'see the failed build-and-test jobs' });
+        reasons.push({ key: 'build', what: `the build legs did not succeed (${result('build')})`, fix: 'see the failed build-and-test jobs' });
     }
     if (kind !== 'build' && result('msix') !== 'success') {
-        reasons.push({ what: `the MSIX bundle did not succeed (${result('msix')})`, fix: 'see the package-msix-bundle job' });
+        reasons.push({ key: 'msix', what: `the MSIX bundle did not succeed (${result('msix')})`, fix: 'see the package-msix-bundle job' });
     }
     if (!useLegattice) {
         if (result('light') !== 'success') {
-            reasons.push({ what: `the lightweight licence check did not succeed (${result('light')})`, fix: 'see the foss-compliance job' });
+            reasons.push({ key: 'light', what: `the lightweight licence check did not succeed (${result('light')})`, fix: 'see the foss-compliance job' });
         }
     } else if (result('scan') !== 'success') {
         reasons.push({
+            key: 'scan',
             what: `the Legattice scan did not succeed (${result('scan')}): topics without a decision, or a scan failure`,
             fix: SCAN_FIX,
         });
     } else if (result('notices') !== 'success') {
         reasons.push({
+            key: 'notices',
             what: `the licence check of the scan's notices did not succeed (${result('notices')})`,
             fix: 'see the foss-compliance-release job (licence policy, vulnerability audit, notices)',
         });
     } else if (String(changed ?? '').trim() === 'true') {
         reasons.push({
+            key: 'changed',
             what: 'the notices made from the scan differ in content from the committed ones',
             fix: kind === 'release'
                 ? 'merge the pull request that brings them (job notices-to-dev), then build again from a new tag'
@@ -192,6 +196,64 @@ export function gateReasons({ kind, useLegattice, results, changed }) {
     return reasons;
 }
 // gateReasons END *********************************************
+
+
+/** A GitHub Actions run id and a commit id, as the cheat sheet writes them into commands. */
+const RUN_RE = /^[0-9]+$/;
+const SHA_RE = /^[0-9a-f]{40}$/;
+const REPOSITORY_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
+
+//**************************************************************
+// gateCheatSheet
+//**************************************************************
+/**
+ * "What to do now": for the reasons of gateReasons, the terminal, the folder
+ * and the exact commands with this run's values filled in, ready to copy --
+ * the end of the build's summary (REQ-LTTCE-FOS-00009). The scan's steps are
+ * those of Legattice's own cheat sheet (its `drafts` command; Legattice
+ * docs/ledger.md). [] without reasons, or when the run is not known (a run
+ * outside GitHub Actions): a command with a wrong value is worse than none.
+ * @param {{reasons: {key: string}[], run?: string, repository?: string, sha?: string}} options
+ * @returns {string[]} Markdown lines
+ */
+export function gateCheatSheet({ reasons, run, repository, sha }) {
+    if (!reasons.length || !RUN_RE.test(run ?? '') || !REPOSITORY_RE.test(repository ?? '')) return [];
+    const keys = new Set(reasons.map((r) => r.key));
+    const block = (...commands) => ['   ```', ...commands.map((c) => `   ${c}`), '   ```'];
+    const rerun = `gh run rerun ${run} --failed -R ${repository}`;
+    const lines = ['### What to do now — cheat sheet', '', '**Where:** PowerShell 7 (any terminal works).', ''];
+    let step = 0;
+    if (keys.has('scan')) {
+        lines.push(
+            `${++step}. The scan left topics to decide (if the summary of "foss-scan / merge" lists none, the scan itself failed:`
+                + ' see the foss-scan jobs). In your **workspace folder** — the folder holding your clones of `legattice` and of'
+                + ' the ledger repository side by side — put the drafts into the ledger, the earlier decisions filled in'
+                + ' (needs `node` and `gh`, logged in):',
+            ...block(`node legattice/src/scan/cli.mjs drafts --run ${run} --repository ${repository}`),
+            `${++step}. In the ledger clone, for each new file in \`ledger/\`: check the decision, fill in \`decidedBy\` and \`date\`,`
+                + ' rename `.open.` or `.reopened.` in its name to `.decided.`, and delete the older `.decided.` file of the same'
+                + ' topic id. Then commit and push:',
+            ...block('git add ledger', `git commit -m "Ledger: decide the topics of run ${run}"`, 'git push'),
+        );
+    }
+    if (keys.has('changed') && SHA_RE.test(sha ?? '')) {
+        lines.push(`${++step}. Open the pull request that brings the scan's notices, and merge it:`,
+            ...block(`gh pr view foss-notices-${sha.slice(0, 12)} -R ${repository} --web`));
+    }
+    if (['build', 'msix', 'light', 'notices'].some((k) => keys.has(k))) {
+        lines.push(`${++step}. See why the failed jobs failed (any folder):`, ...block(`gh run view ${run} -R ${repository} --log-failed`));
+    }
+    if (keys.has('scan') || ['build', 'msix', 'light', 'notices'].some((k) => keys.has(k))) {
+        lines.push(`${++step}. Once this run has finished and the cause is corrected, re-run its stopped jobs (any folder):`, ...block(rerun));
+    }
+    // No step could be written with verified values (e.g. changed notices without the
+    // commit): no heading over an empty list.
+    if (step === 0) return [];
+    lines.push('');
+    return lines;
+}
+// gateCheatSheet END ******************************************
 
 
 //**************************************************************

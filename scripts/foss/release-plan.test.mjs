@@ -30,7 +30,7 @@ import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { commandCompareAdditions, commandReleaseGate, commandReleasePlan, parseArgs } from './foss.mjs';
 import { additionsIntro } from './notices-render.mjs';
-import { additionsDifference, canonicalJson, deepScanSetting, gateReasons, LEGATTICE_URL, licenceCheckPlan, releaseKind, SCAN_FIX } from './release-plan.mjs';
+import { additionsDifference, canonicalJson, deepScanSetting, gateCheatSheet, gateReasons, LEGATTICE_URL, licenceCheckPlan, releaseKind, SCAN_FIX } from './release-plan.mjs';
 
 const quiet = { log: () => {}, warn: () => {}, error: () => {} };
 const addition = (topic, extra = {}) => ({ topic, package: { ecosystem: 'npm', name: 'katex', version: '1' }, licences: ['OFL-1.1'], files: [{ path: 'a', sha1: '0'.repeat(40), lines: [[1, 1]] }], copyrights: [], ...extra });
@@ -107,6 +107,46 @@ describe('licenceCheckPlan', () => {
 });
 
 
+describe('gateCheatSheet', () => {
+    const RUN = { run: '47657800625', repository: 'owner/product', sha: 'abcdef0123456789abcdef0123456789abcdef01' };
+    const reasonsFor = (results, changed) => gateReasons({
+        kind: 'release', useLegattice: true, results: { build: 'success', msix: 'success', ...results }, changed,
+    });
+    const sheet = (reasons, over = {}) => gateCheatSheet({ reasons, ...RUN, ...over }).join('\n');
+
+    it('for a scan to decide: the folder, the drafts command, the ledger commit and the re-run, with this run\'s values', () => {
+        const md = sheet(reasonsFor({ scan: 'failure' }));
+        expect(md).toMatch(/^### What to do now — cheat sheet\n\n\*\*Where:\*\* PowerShell 7 \(any terminal works\)\./);
+        expect(md).toMatch(/\*\*workspace folder\*\*/);
+        const commands = ['node legattice/src/scan/cli.mjs drafts --run 47657800625 --repository owner/product', 'git add ledger',
+            'git commit -m "Ledger: decide the topics of run 47657800625"', 'git push', 'gh run rerun 47657800625 --failed -R owner/product'];
+        const at = commands.map((c) => md.indexOf(`   ${c}\n`));
+        expect(at.every((i, n) => i > 0 && (n === 0 || i > at[n - 1]))).toBe(true);
+        expect(md).toMatch(/^1\. [\s\S]*^2\. [\s\S]*^3\. Once this run has finished/m);
+    });
+
+    it('for changed notices: opens the pull request of this commit; for a failed job: its log, then the re-run', () => {
+        const changed = sheet(reasonsFor({ scan: 'success', notices: 'success' }, 'true'));
+        expect(changed).toMatch(/1\. Open the pull request[\s\S]* {3}gh pr view foss-notices-abcdef012345 -R owner\/product --web/);
+        expect(changed).not.toMatch(/rerun|drafts/);
+        const failed = sheet(reasonsFor({ build: 'failure', scan: 'success', notices: 'success' }));
+        expect(failed).toMatch(/1\. See why[\s\S]* {3}gh run view 47657800625 -R owner\/product --log-failed[\s\S]*2\. Once[\s\S]* {3}gh run rerun 47657800625/);
+    });
+
+    it('is empty without reasons, or when a value is unknown or would not make a working command', () => {
+        const scan = reasonsFor({ scan: 'failure' });
+        expect(gateCheatSheet({ reasons: [], ...RUN })).toEqual([]);
+        for (const bad of [{ run: undefined }, { run: '42; rm -rf /' }, { repository: 'product' }, { repository: undefined }]) {
+            expect(gateCheatSheet({ reasons: scan, ...RUN, ...bad })).toEqual([]);
+        }
+        // Without the commit, the pull request line is left out, not guessed -- and with it the
+        // whole sheet when nothing else is left: no heading over an empty list.
+        const notices = reasonsFor({ scan: 'success', notices: 'success' }, 'true');
+        for (const sha of [undefined, 'abc123']) expect(gateCheatSheet({ reasons: notices, ...RUN, sha })).toEqual([]);
+    });
+});
+
+
 describe('gateReasons', () => {
     const ok = { build: 'success', msix: 'success', light: 'skipped', scan: 'success', notices: 'success' };
     const reasons = (kind, useLegattice, results, changed = 'false') => gateReasons({ kind, useLegattice, results: { ...ok, ...results }, changed });
@@ -126,8 +166,8 @@ describe('gateReasons', () => {
         expect(scan[0].fix).toBe(SCAN_FIX);
         expect(SCAN_FIX).toMatch(/\(1\) the summary of the job "foss-scan \/ merge" lists each topic/);
         expect(SCAN_FIX).toMatch(/\(2\) the artifact "ort-\.\.\.-results" holds in topics\/drafts\//);
-        expect(SCAN_FIX).toMatch(/\(3\) put them into the Legattice ledger \(products\/lattice\/ledger\).*sign/);
-        expect(SCAN_FIX).toMatch(/\(4\) push Legattice main/);
+        expect(SCAN_FIX).toMatch(/\(3\) put them into the ledger \(folder ledger\/ of the ledger repository\) with Legattice's drafts command.*sign/);
+        expect(SCAN_FIX).toMatch(/\(4\) push the ledger repository's main/);
         expect(SCAN_FIX).toMatch(/\(5\) "Re-run failed jobs" here/);
         // One line: it also becomes a workflow annotation.
         expect(SCAN_FIX).not.toMatch(/\n/);
@@ -305,6 +345,7 @@ describe('release-plan and compare-additions commands', () => {
             SCAN_RESULT: 'success', NOTICES_RESULT: 'success', NOTICES_CHANGED: 'false' };
         const gate = (env) => {
             const summary = path.join(root, 'gate.md');
+            fs.rmSync(summary, { force: true }); // each call its own summary
             const logged = [];
             const code = commandReleaseGate({ env: { GITHUB_STEP_SUMMARY: summary, ...env } }, { ...quiet, log: (m) => logged.push(m) });
             return { code, logged, summary: fs.existsSync(summary) ? fs.readFileSync(summary, 'utf8') : '' };
@@ -321,6 +362,14 @@ describe('release-plan and compare-additions commands', () => {
             expect(r.code).toBe(1);
             expect(r.summary).toMatch(/\*\*Publication blocked\.\*\* The build itself is complete[\s\S]*- the Legattice scan did not succeed/);
             expect(r.logged.some((l) => l.startsWith('::error title=Publication blocked::the Legattice scan did not succeed'))).toBe(true);
+        });
+
+        it('ends its summary with the cheat sheet for this run on GitHub Actions, and has none outside it', () => {
+            const github = { GITHUB_RUN_ID: '4242', GITHUB_REPOSITORY: 'owner/product', GITHUB_SHA: 'a'.repeat(40) };
+            const r = gate({ KIND: 'candidate', ...passed, SCAN_RESULT: 'failure', NOTICES_RESULT: 'skipped', ...github });
+            expect(r.summary).toMatch(/- the Legattice scan did not succeed[\s\S]*### What to do now — cheat sheet[\s\S]*drafts --run 4242 --repository owner\/product/);
+            expect(gate({ KIND: 'candidate', ...passed, SCAN_RESULT: 'failure', NOTICES_RESULT: 'skipped' }).summary).not.toMatch(/cheat sheet/);
+            expect(gate({ KIND: 'release', ...passed, ...github }).summary).not.toMatch(/cheat sheet/);
         });
 
         it('only reports for a candidate or a build (exit 0, warnings)', () => {

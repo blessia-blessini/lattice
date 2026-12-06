@@ -1427,9 +1427,16 @@ release, so that a candidate shows in advance what the release would hit; differ
 reported, and a candidate is never published either way. For a build by hand on a branch, findings without a
 decision and different notices SHALL be reported in the summary and SHALL NOT fail the build. Whenever the scan
 fails, the summary SHALL say step by step how to correct it: where the topics to decide are listed, where the
-scan's ready drafts for them are, that they are signed in the Legattice ledger, that Legattice's main is pushed
-(tag builds scan with the ledger on it), and that the stopped parts are then re-run. A published release SHALL
+scan's ready drafts for them are, that they are signed in the ledger, that the ledger's main is pushed (the scan
+reads the ledger from there), and that the stopped parts are then re-run. Whenever the build reports something
+to correct, its summary SHALL end with a cheat sheet: the terminal, the folder and each command needed, with the
+build's own values (run, repository, commit) filled in, ready to copy — no placeholder a person must replace. A published release SHALL
 attach the scan's report and the notice additions it used.
+
+*Private ledger.* The ledger SHALL be kept in a repository of its own, which may be private. The build SHALL
+read it without naming that repository in its public files or logs, and SHALL NOT publish why a finding was
+decided or who decided it — not in the scan's report, its summary, its drafts or the notice additions, nor in
+anything built from them; what was decided (the outcome, the licence and the date) MAY be published.
 
 *Notices back by pull request.* For every build that used Legattice — final release, candidate or a build by hand
 — whose scan succeeded (no finding without a current decision, no scan failure) and whose scan's notices differ

@@ -80,7 +80,7 @@ import { ADDITIONS_FILE, attachAdditions, loadAdditions, validateAdditions } fro
 import { enrichFromManifest, inventoryFromLockfile } from './npm-inventory.mjs';
 import { escapeInline, renderNotices } from './notices-render.mjs';
 import { evaluateComponent, licenceTypeMap, loadPolicy, obligationNote, unusedPolicyEntries } from './policy.mjs';
-import { additionsDifference, gateReasons, KINDS, licenceCheckPlan, releaseKind } from './release-plan.mjs';
+import { additionsDifference, gateCheatSheet, gateReasons, KINDS, licenceCheckPlan, releaseKind } from './release-plan.mjs';
 import { leafKey } from './spdx-expr.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -609,6 +609,9 @@ export function commandReleaseGate({ env = process.env } = {}, log = console) {
             ? '**Publication blocked.** The build itself is complete; its installers are kept as artifacts. To correct:'
             : `Reported only (a ${kind} is never published):`, '');
         for (const r of reasons) lines.push(`- ${escapeInline(r.what)} — ${escapeInline(r.fix)}`);
+        // The end of the build's summary: what to run, where, with this run's values.
+        const sheet = gateCheatSheet({ reasons, run: env.GITHUB_RUN_ID, repository: env.GITHUB_REPOSITORY, sha: env.GITHUB_SHA });
+        if (sheet.length) lines.push('', ...sheet);
     }
     for (const r of reasons) {
         const level = blocked ? 'error' : 'warning';

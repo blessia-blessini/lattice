@@ -45,7 +45,7 @@ const addition = (over = {}) => ({
     topic: 'LT-0123456789',
     package: { id: 'Crate::demo:1.0.0', ecosystem: 'cargo', name: 'demo', version: '1.0.0' },
     licences: ['ISC'],
-    decision: { outcome: 'accept-as', licence: 'ISC', rationale: 'R', decidedBy: 'A. Reviewer', date: '2026-10-28' },
+    decision: { outcome: 'accept-as', licence: 'ISC', date: '2026-10-28' },
     files: [{ path: 'src/x86inc.asm', sha1: sha1(HEADER), lines: [[3, 4]] }],
     copyrights: ['Copyright (c) 2005 x264 project'],
     ...over,
@@ -204,6 +204,9 @@ describe('rendering additions', () => {
         expect(intro).toMatch(/recorded in foss\/notice-additions\.json \(decided in the Legattice ledger at abc123\);/);
         expect(intro).not.toMatch(/owner\/product|2026-10-28|example\.org/);
         expect(additionsIntro({ ...source, legattice: null })).toMatch(/recorded in foss\/notice-additions\.json; they are/);
+        // Since the ledger has a repository of its own, its commit is the one that decided.
+        expect(additionsIntro({ ...source, ledger: 'def456' })).toMatch(/\(decided in the Legattice ledger at def456\);/);
+        expect(additionsIntro({ ...source, ledger: null })).toMatch(/\(decided in the Legattice ledger at abc123\);/);
         const notices = renderNotices({
             entries: [{
                 component: { ecosystem: 'cargo', name: 'demo', version: '1.0.0', linkage: 'linked' },
