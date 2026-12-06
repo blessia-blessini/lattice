@@ -24,8 +24,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "BSD-2-Clause",
-        "rationale": "REASON-003: Bundled code under its own licence; asm from dav1d (VideoLAN, Two Orioles); binary clause applies, not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -338,8 +336,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "BSD-2-Clause AND LicenseRef-scancode-alliance-open-media-patent-1.0",
-        "rationale": "REASON-010: AV1 patent licence; rav1e asm headers; PATENTS 1.2.1(b): text must ship with binaries; not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -448,8 +444,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "ISC",
-        "rationale": "REASON-003: Bundled code under its own licence; src/asm/x86/x86inc.asm from the x264 project; not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -482,8 +476,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "BSD-2-Clause AND LicenseRef-scancode-alliance-open-media-patent-1.0",
-        "rationale": "REASON-010: AV1 patent licence; rav1e headers; PATENTS 1.2.1(b): text must ship with binaries; not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -536,8 +528,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Xfig",
-        "rationale": "REASON-003: Bundled code under its own licence; NeuQuant by Anthony Dekker, notice must stay intact; not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -571,8 +561,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Apache-2.0",
-        "rationale": "REASON-011: Prefer Apache-2.0 over MIT (patent grant); as_dyn_error.rs taken from thiserror, dual licensed MIT and Apache-2.0; thiserror declares MIT OR Apache-2.0 and ships no NOTICE file",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-11-14"
       },
       "files": [
@@ -607,8 +595,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Apache-2.0",
-        "rationale": "REASON-011: Prefer Apache-2.0 over MIT (patent grant); LICENSE:27 portions from nipper, dual licensed MIT and Apache-2.0; nipper declares MIT/Apache-2.0 (a choice) and ships no NOTICE file",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-11-14"
       },
       "files": [
@@ -641,8 +627,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Apache-2.0",
-        "rationale": "REASON-011: Prefer Apache-2.0 over MIT (patent grant); marker.rs reproduces Rust project code under MIT OR Apache-2.0",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-11-14"
       },
       "files": [
@@ -679,8 +663,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Apache-2.0",
-        "rationale": "REASON-011: Prefer Apache-2.0 over MIT (patent grant); marker.rs reproduces Rust project code under MIT OR Apache-2.0",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-11-14"
       },
       "files": [
@@ -717,8 +699,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "ISC",
-        "rationale": "REASON-003: Bundled code under its own licence; src/ext/x86/x86inc.asm from the x264 project; not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -751,8 +731,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "BSD-2-Clause AND LicenseRef-scancode-alliance-open-media-patent-1.0",
-        "rationale": "REASON-010: AV1 patent licence; rav1e's files, PATENTS; PATENTS 1.2.1(b): text must ship with binaries; not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -2117,8 +2095,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "W3C",
-        "rationale": "REASON-003: Bundled code under its own licence; keyboard.rs Key/KeyCode docs from the W3C UI Events spec; not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -2167,8 +2143,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "W3C-20150513",
-        "rationale": "REASON-003: Bundled code under its own licence; keyboard.rs Key/KeyCode docs from the W3C UI Events spec; not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -2205,8 +2179,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "CC0-1.0",
-        "rationale": "REASON-005: Public-domain dedication; compression/pin_project_cfg.rs from a CC0 gist by tesaguri; nothing to comply with",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -2237,8 +2209,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Apache-2.0",
-        "rationale": "REASON-003: Bundled code under its own licence; load/peak_ewma.rs derived from Twitter's Finagle; not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -2271,8 +2241,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "BSD-2-Clause AND LicenseRef-scancode-alliance-open-media-patent-1.0",
-        "rationale": "REASON-010: AV1 patent licence; rav1e headers; PATENTS 1.2.1(b): text must ship with binaries; not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -2348,8 +2316,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "ISC",
-        "rationale": "REASON-003: Bundled code under its own licence; quickselect by Vladimir Agafonkin in d3-array 2.12.1 (via d3-sankey); not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -2393,8 +2359,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "MIT",
-        "rationale": "REASON-003: Bundled code under its own licence; GeographicLib (Charles Karney), the MIT part of its LICENSE; already in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-11-14"
       },
       "files": [
@@ -2428,8 +2392,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Apache-2.0",
-        "rationale": "REASON-003: Bundled code under its own licence; ColorBrewer schemes, the Apache-2.0 part of its LICENSE; already in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-11-14"
       },
       "files": [
@@ -2467,8 +2429,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "MIT",
-        "rationale": "REASON-003: Bundled code under its own licence; Babel's regenerator-runtime helper inlined in dist (Facebook, MIT); not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-11-14"
       },
       "files": [
@@ -2532,8 +2492,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Apache-2.0",
-        "rationale": "REASON-003: Bundled code under its own licence; hyphenate/escape adapted from React (shipped); mhchem, Makefile, mapping.pl unused",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -2645,8 +2603,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "OFL-1.1",
-        "rationale": "REASON-003: Bundled code under its own licence; KaTeX fonts (Design Science, Khan Academy), unmodified; OFL not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -2930,8 +2886,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Apache-2.0",
-        "rationale": "REASON-003: Bundled code under its own licence; util/SVD.js adapted from JamaJS, Apache text in the file; not yet in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -2974,8 +2928,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "BSD-3-Clause",
-        "rationale": "REASON-003: Bundled code under its own licence; John Gruber's Markdown, the BSD-3 part of LICENSE.md; already in notices",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -3010,8 +2962,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Apache-2.0",
-        "rationale": "REASON-003: Bundled code under its own licence; bundled DOMPurify (Apache option); other hits only in .map files, not in Lattice",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-30"
       },
       "files": [
@@ -3149,8 +3099,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Apache-2.0",
-        "rationale": "REASON-004: Permissive option of a dual licence; bundled DOMPurify is Apache-2.0 OR MPL-2.0; Apache-2.0 as for Lattice's own dompurify",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-10-28"
       },
       "files": [
@@ -3218,8 +3166,6 @@
       "decision": {
         "outcome": "accept-as",
         "licence": "Apache-2.0",
-        "rationale": "REASON-004: Permissive option of a dual licence; bundled DOMPurify is Apache-2.0 OR MPL-2.0; Apache-2.0 as for Lattice's own dompurify",
-        "decidedBy": "Blessia Blessini",
         "date": "2026-11-07"
       },
       "files": [

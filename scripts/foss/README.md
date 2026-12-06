@@ -70,10 +70,13 @@ the job **release-gate** says in its summary what is wrong, if anything, and wha
 
 - a build leg, the MSIX bundle or a licence check failed;
 - the scan found topics nobody has decided (low, medium or high). The run's summary lists them, and the scan's
-  results artifact holds a draft for each. Decide them in the Legattice ledger (`products/lattice/ledger/`),
-  commit and push there; then, on the stopped run here, **Re-run failed jobs**. The scan reads your decisions,
-  the build legs are not rebuilt, and the release publishes;
-- the notices made from the scan differ **in content** from the committed ones (which Legattice commit made
+  results artifact holds a draft for each. Decide them in the ledger — the `ledger/` folder of the private
+  ledger repository; Legattice's one-step `drafts` command copies the drafts in with their earlier rationale — commit and
+  push there; then, on the stopped run here, **Re-run failed jobs**. The end of the release gate's summary,
+  "What to do now — cheat sheet", gives each of these commands with the run's values filled in. The scan reads your decisions, the build
+  legs are not rebuilt, and the release publishes. The scan's outputs never carry why a topic was decided or
+  who decided;
+- the notices made from the scan differ **in content** from the committed ones (which ledger commit made
   them does not count). Then the build opens a pull request ("Bring the notices of the … scan to …") with the
   scan's files: merge it, and tag again.
 

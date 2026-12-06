@@ -3,9 +3,30 @@
 All notable changes to Lattice are documented here.
 Edit the section for your next version **before** pushing the release tag like vX.Y.Z.
 
-## v0.3.62
+
+
+## v0.3.63
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- CHORE: FOSS update after Dependency update
+- DOCS: Trace names the drafts command in SCAN_FIX
+- FIX: No cheat sheet heading without a step; drafts command named everywhere
+- FEAT: Release gate ends its summary with a cheat sheet of exact commands
+- CHORE: Keep npm Tauri packages on the Rust crates' minor (api 2.12, dialog 2.8, cli 2.12)
+- CHORE: Update dependencies and 3dParty Notices
+- CHORE: Update dependencies
+---
+
+
+## v0.3.62
+### Changes
+- CHORE: Update dependencies
+- DOCS: Merge order covers secrets and every run; ledger commit in README
+- FEAT: Read the FOSS ledger from a private repository; publish no rationale
+---
+- CHORE: Bumped version
+- CHORE: CI matrix sets linux and publish on every leg; say test-only legs block a release
+- CHORE: CI tests on Ubuntu 26.04 (x64 + ARM64); published Linux packages stay built on 24.04
 - PREP Release 0.3.61
 ---
 

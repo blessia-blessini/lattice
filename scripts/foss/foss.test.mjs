@@ -169,7 +169,7 @@ describe('the CLI over a synthetic repository', () => {
                 topic: 'LT-2c62835b1c',
                 package: { id: 'Crate::democrate:0.1.0', ecosystem: 'cargo', name: 'democrate', version: '0.1.0' },
                 licences: ['Apache-2.0'],
-                decision: { outcome: 'accept-as', licence: 'Apache-2.0', rationale: 'R', decidedBy: 'A. Reviewer', date: '2026-10-28' },
+                decision: { outcome: 'accept-as', licence: 'Apache-2.0', date: '2026-10-28' },
                 files: [{ path: 'src/ewma.rs', sha1: crypto.createHash('sha1').update(header).digest('hex'), lines: [[2, 2]] }],
                 copyrights: ['Copyright 2014 Twitter Inc.'],
             }],

@@ -316,6 +316,16 @@ and step 390 (licence files inside every installer) in
     Every desktop leg builds natively on a runner of its own architecture — `windows-11-arm` and
     `ubuntu-24.04-arm` for the ARM64 Windows and Linux legs — except `macos-intel`, which is
     cross-built on an arm64 macOS runner.
+    The published Linux legs are pinned to Ubuntu 24.04 (`ubuntu-24.04`, `ubuntu-24.04-arm`;
+    CSTR-LTTCE-BLD-00003). Two more legs, `linux-u2604-desktop` and `linux-u2604-arm-desktop`, build
+    and test the same code on Ubuntu 26.04 (`ubuntu-26.04`, `ubuntu-26.04-arm`) and are **test-only**
+    (matrix field `"publish": "no"`): they run the build, the full test pipeline and the install checks
+    (steps 390, 393, 395), but upload nothing a release collects (steps 375, 391/392, 400 are skipped)
+    and use a Rust cache of their own (step 120), since `rust-cache` keys on OS family and architecture,
+    not on the image. Test-only does not mean optional: a failing test-only leg fails `build-and-test`
+    and so blocks `release-gate` on a release tag. They test packages built on 26.04, not the published
+    24.04 packages installed on 26.04. The Linux-only steps are selected by the matrix field `"linux"`
+    (`x64` | `arm64`, `""` on the other legs); `"publish"` is `"yes"` on every published leg.
 2.  **Build & Test Job**: This job runs in parallel for each configuration in the matrix.
     -   **Environment**: Sets up Node.js, Rust (including cross-compilation targets if needed), and caches dependencies.
     -   **Build**: Compiles the Rust backend and builds the frontend, finally bundling them into a native application (`.exe`, `.dmg`, `.AppImage`).
@@ -2602,7 +2612,7 @@ outputs:
 *Sequence.* The build and the scan run side by side; the gate waits for both.
 
 ```text
-               ┌─► build-and-test (8 legs, committed notices) ──► package-msix-bundle (tags) ──────┐
+               ┌─► build-and-test (10 legs, committed notices) ─► package-msix-bundle (tags) ──────┐
                │                                                                                    │
                ├─► foss-compliance  (lightweight; use_legattice false) ────────────────────────────┤
  setup ────────┤                                                                                    ▼
@@ -2620,33 +2630,50 @@ outputs:
 - **`build-and-test`** needs only `setup`: it always builds with the committed notices (no step 102 any
   more), so it never waits for the scan. Step 390 checks the installers against those committed files.
 - **`foss-scan`** (`if: use_legattice`) calls `blessia-blessini/legattice/.github/workflows/scan.yml@main` on
-  `github.sha` with `shards: '12'` — 8 build legs + 12 shards = the 20 jobs GitHub runs at once for a public
-  repository on the free plan; broker and merge run before and after the shards. `block_at: low` for a
+  `github.sha` with `shards: '12'` — 10 build legs + 12 shards = 22 jobs, of which GitHub runs 20 at once for a public
+  repository on the free plan, so 2 wait for a free slot; broker and merge run before and after the shards. `block_at: low` for a
   `release` and a `candidate`, `none` for a build by hand: on a tag build its merge job fails while any topic is
   open, reopened or pending removal; on a branch build the topics are only listed. The release gate's fix text
   (`SCAN_FIX` in `release-plan.mjs`) then lists the steps: topics in the merge job's summary, ready drafts in the
-  `ort-…-results` artifact, sign in the ledger, push Legattice `main`, re-run. `fresh: deep` (new Legattice input) makes the broker skip the
+  `ort-…-results` artifact, sign in the ledger, push the ledger repository's `main`, re-run. `fresh: deep` (new Legattice input) makes the broker skip the
   store and say "asked for by this run". `permissions: contents: read, actions: read` (the store, `ort-store`).
   The merge job keeps the store before it lists the topics, so a release blocked on topics still leaves it.
-  **Merge order for a new input:** GitHub refuses to call a workflow with an input it does not declare, so an
-  input added to Legattice's `scan.yml` must be on Legattice's `main` before Lattice passes it (as with `fresh`,
-  2026-11-12) — otherwise every build that uses Legattice fails at its start.
+  **Merge order for a new input or secret:** GitHub refuses to call a workflow with an input or secret it does
+  not declare, so one added to Legattice's `scan.yml` must be on Legattice's `main` before Lattice passes it (as
+  with `fresh`, 2026-11-12, and the ledger secrets, 2026-12-06) — otherwise **every** run of `buildAndTest.yml`
+  fails at its start, also one that does not use Legattice: the call is checked when the run starts, before
+  `foss-scan`'s condition.
+  **Private ledger** (2026-12-06): the ledger (`ledger/`) and `ort.yml` live in a private ledger repository of
+  their own, no longer in Legattice. `foss-scan` passes `repository_config: ort.yml`, `ledger: ledger` and two
+  secrets, `ledger_repository` and `ledger_key` (from Lattice's `LEGATTICE_LEDGER_REPOSITORY` and
+  `LEGATTICE_LEDGER_KEY`): the repository's name, so no public file names it and the log masks it, and a
+  read-only SSH deploy key (Legattice's `.github/actions/ledger` checks it out). Legattice's outputs leave out
+  each decision's `rationale` and `decidedBy` (its `publicView`), so nothing the build publishes — the merge
+  summary, `FOSS-TOPICS.md`, the drafts, `notice-additions.json` and the notices made from it — carries them;
+  `foss/notice-additions.json` holds only outcome, licence and date. The notices name the ledger commit
+  (`source.ledger`; older files: `source.legattice`, which then held the ledger). Undecided topics' drafts are
+  completed from the ledger with Legattice's local one-step `drafts` command, where the ledger is.
 - **`foss-compliance-release`** (`if: use_legattice`; needs `foss-scan` to succeed, so after a failed scan it
   is skipped and nothing is compared): `foss-compliance.yml` with `fresh_additions` first checks the committed
   notices against the committed additions and the shipped components (`notices --check`, step 135b — stale
   notices fail the job), then compares the scan's additions with the committed file (`compare-additions`, step
   135c) as output `changed`, puts them in place (135d), regenerates both notices files and uploads them
-  (`release-notices`). The comparison is by content: `source` (which scan, which Legattice ledger commit) is
+  (`release-notices`). The comparison is by content: `source` (which scan, which ledger commit) is
   ignored. The notices text itself is not diffed, because it names that ledger commit, which changes with every
-  Legattice push (seen 2026-11-12, run 43324816118). A difference does not fail the job.
+  ledger push (seen 2026-11-12, run 43324816118). A difference does not fail the job.
 - **`release-gate`** (new; `if: !cancelled()`; needs every job above) decides and writes into the job summary,
   one line per reason, each with what to correct (`foss.mjs release-gate`, `gateReasons` in
   `release-plan.mjs`): a build leg or the MSIX bundle failed (see that job); the licence check failed —
   `foss-compliance`, or `foss-compliance-release` (licence policy, vulnerability audit, notices);
-  `foss-scan` did not succeed — topics without a decision (decide them in the Legattice ledger, then "Re-run
+  `foss-scan` did not succeed — topics without a decision (decide them in the ledger, then "Re-run
   failed jobs") or a scan failure (see the scan's job); `changed` is true (merge the notices pull request; for a
   release, then a new tag). For a `release` any reason **fails** the job; for a `candidate` or `build` it only reports and
-  succeeds.
+  succeeds. With any reason the summary ends with **"What to do now — cheat sheet"** (`gateCheatSheet`, from the
+  runner's `GITHUB_RUN_ID`, `GITHUB_REPOSITORY`, `GITHUB_SHA`): the terminal, the folder and the exact commands —
+  for topics to decide Legattice's one-step `drafts` command from the workspace folder, the ledger commit, `gh run
+  rerun <run> --failed`; for changed notices `gh pr view foss-notices-<commit>`; for a failed job `gh run view
+  <run> --log-failed`. Values it cannot verify are never guessed: then it is left out. Legattice's merge-job
+  summary carries the same scan steps (its own cheat sheet, 2026-12-06).
 - **`publish-release-site`** (`kind == 'release'`) needs `release-gate` to succeed, and attaches
   `FOSS-TOPICS.md` and `notice-additions.json` next to the notices and SBOMs.
 - **`notices-to-dev`** (every kind; `use_legattice`, `changed == 'true'`; needs `foss-compliance-release`, so only
@@ -2658,7 +2685,7 @@ outputs:
   pushed branch, is reused, so a re-run never opens a second one; a new commit gets its own. Merging is the
   maintainer's approval; for a release, a new tag then builds with the right notices and passes the gate.
 - **Re-run after deciding topics**: "Re-run failed jobs" repeats the failed merge job of `foss-scan` (it reads
-  the ledger from Legattice's `main` as it is then) and everything that depends on it —
+  the ledger from the ledger repository's `main` as it is then) and everything that depends on it —
   `foss-compliance-release`, `notices-to-dev`, `release-gate`, `publish-release-site`; the build legs are not
   rebuilt.
 - **`@main`, not pinned — an accepted risk** (decided 2026-10-29): Legattice and Lattice have the same owner, so
@@ -2666,7 +2693,8 @@ outputs:
   enough on its own: `scan.yml` checks out Legattice's code together with the ledger from `main`, and only the
   ledger must follow `main` (decisions made between a stop and its re-run). Accepted consequence: a Legattice
   push can stop or change a Lattice release without a Lattice commit; the scan records the Legattice commit it
-  used.
+  used. Since 2026-12-06 the ledger comes from its own repository (private ledger, above), so that argument
+  against pinning no longer holds; the decision stands until it is reconsidered.
 
 *Time.* The legs take 20–28 minutes. A deep scan takes about 30–35 minutes (broker 3.5, slowest shard about 25,
 merge 3, measured on v0.3.56/57 with 16 shards; somewhat more with 12); an optimal one is estimated at 10–15

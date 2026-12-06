@@ -218,9 +218,12 @@ function fileList(files) {
  * decided it. Only that commit: the product commit, the date and the run change with every scan,
  * so naming them made every release's notices differ from the committed ones and opened a pull
  * request (REQ-LTTCE-FOS-00009) that brought back nothing but them. They stay in the file's `source`.
+ * The commit is the ledger's own (`source.ledger`) since the ledger has a repository of its own; files
+ * from before that name the Legattice commit, which then held the ledger.
  */
 export function additionsIntro(source) {
-    const from = source.legattice ? `decided in the Legattice ledger at ${source.legattice}` : '';
+    const commit = source.ledger ?? source.legattice;
+    const from = commit ? `decided in the Legattice ledger at ${commit}` : '';
     return 'Some components contain code from other projects under licences of their own, found by a scan of the package sources and recorded in foss/notice-additions.json'
         + `${from ? ` (${escapeInline(from)})` : ''}; they are listed under each component as "Also in its code".`;
 }
