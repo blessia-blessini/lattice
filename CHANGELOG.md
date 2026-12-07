@@ -7,12 +7,15 @@ Edit the section for your next version **before** pushing the release tag like v
 ## v0.3.64
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- CHORE: Update serde_json to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650)
 - FEAT: Third-party notices made by Legattice; Lattice's own copy of that code removed
 - CHORE: bimped version and changelog
 ---
 
 ## v0.3.63
 ### Changes
+- CHORE: Update serde_json to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650)
+- FEAT: Third-party notices made by Legattice; Lattice's own copy of that code removed
 - FIX: Notices job summary also for an export package missing from foss/notices.json
 - FIX: foss.mjs reads foss/notices-config.json only for sbom
 - FEAT: Notices made by Legattice; Lattice's copy of the inventory and notices code removed

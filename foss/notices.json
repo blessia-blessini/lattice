@@ -28252,7 +28252,7 @@
     {
       "ecosystem": "cargo",
       "name": "serde_json",
-      "version": "1.0.154",
+      "version": "1.0.157",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
