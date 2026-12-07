@@ -47,10 +47,10 @@ import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { evaluateComponent } from './policy.mjs';
-import { escapeInline } from './notices-render.mjs';
+import { escapeInline } from './markdown.mjs';
 
 export const APPIMAGE_LIST_FILE = 'foss/appimage-packages.json';
-/** Target labels (cargo-inventory.mjs TARGETS) that ship an AppImage, with the Debian architecture. */
+/** Target labels (foss/notices-config.json "cargo.targets") that ship an AppImage, with the Debian architecture. */
 export const APPIMAGE_TARGETS = Object.freeze({ 'linux-x64': 'amd64', 'linux-arm64': 'arm64' });
 const OFFER_CONTACT = 'blessia AT blessini.com';
 const SOURCE_ARCHIVE = 'https://launchpad.net/ubuntu/+source/';

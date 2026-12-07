@@ -2285,8 +2285,9 @@ folder of its own; WebView2 honours it over the folder Tauri passes. Ignored off
 ┌───────────────────────────────────┐   ┌──────────────────────────────┐   ┌──────────────────────────────┐
 │ job foss-compliance (ubuntu)       │   │ 350 tauri build: bundle      │   │ publish-release-site         │
 │  cargo fetch --locked, npm ci      │   │   .resources = LICENSE +     │   │  needs foss-compliance       │
-│  foss check          (gate) ──FAIL │   │   THIRD-PARTY-NOTICES.md     │   │  903.1 notices + SBOMs into  │
-│  foss notices --check(drift)──FAIL │   │ 355 MSIX: same resource map  │   │        staging/ → attested,  │
+│  foss notices --check(drift)──FAIL │   │   THIRD-PARTY-NOTICES.md     │   │  903.1 notices + SBOMs into  │
+│   (Legattice, checked out at 101)  │   │ 355 MSIX: same resource map  │   │        staging/ → attested,  │
+│  foss check          (gate) ──FAIL │   │                              │   │                              │
 │  foss sbom → artifact FOSS ────────┼───┼──────────────────────────────┼──►│        SHA256SUMS, release   │
 │  144 vitest scripts/foss           │   │ 390 assert-bundled.sh: unpack│   │  905 release page links them │
 │  145 foss audit (on tags) ──FAIL   │   │   every package, cmp files   │   └──────────────────────────────┘
@@ -2299,17 +2300,23 @@ folder of its own; WebView2 honours it over the folder Tauri passes. Ignored off
 <!--ARCH-LTTCE-FOS-00004-->
 **ARCH-LTTCE-FOS-00004** — covers REQ-LTTCE-FOS-00004. The gate is one Node 24 script without npm
 dependencies, `scripts/foss/foss.mjs`, next to `scripts/tauri-wrapper.js`: build tooling, not an app
-feature, and both inputs are JSON. It reads the **shipped** graph exactly:
+feature. It reads the **shipped** graph from `foss/notices.json`, which Legattice's `notices` command
+writes beside the notices (ARCH-LTTCE-FOS-00002) — every component with its licence already evaluated
+against `foss/policy.json`:
 
-- Rust: `cargo metadata --locked --filter-platform <triple>` for each of the 8 published targets
-  (`cargo-inventory.mjs`). From the app crate, normal edges into non-proc-macro crates are *linked*;
-  build-dependencies, proc-macros and everything below them are *build-time*; dev-dependencies are not
-  followed. Packages without a `source` are Lattice's own code.
+- Rust: `cargo metadata --locked --filter-platform <triple>` for each target that
+  `foss/notices-config.json` lists (the 8 published ones). From the app crate, normal edges into
+  non-proc-macro crates are *linked*; build-dependencies, proc-macros and everything below them are
+  *build-time*; dev-dependencies are not followed. Packages without a `source` are Lattice's own code.
 - npm: the production closure of `package.json` `dependencies`, resolved over `package-lock.json` the way
-  Node resolves (`npm-inventory.mjs`); it matches npm's own production flags exactly.
-- `foss/extra-components.json`: what no package manager reports (Rust standard library).
+  Node resolves; it matches npm's own production flags exactly.
+- `foss/extra-components.json`: what no package manager reports (Rust standard library, the AppImage
+  runtime parts).
 
-`policy.mjs` evaluates each component's SPDX expression (`spdx-expr.mjs`: `OR`, `AND`, `WITH`,
+Lattice keeps no copy of that inventory code: it was moved to Legattice, which serves every product the same
+way, and Lattice calls it by path (`foss.mjs notices --legattice <clone>`, default `../legattice`) — it
+neither installs nor imports it. Lattice keeps `policy.mjs` and `spdx-expr.mjs` for what only it has: the
+Debian packages of the AppImage (ARCH-LTTCE-FOS-00006). The policy evaluates each component's SPDX expression (`spdx-expr.mjs`: `OR`, `AND`, `WITH`,
 parentheses, legacy `/`) against `foss/policy.json`: *allowed*, *obligation* (MPL-2.0 — and a file carrying
 MPL Exhibit B fails, it may not be combined with AGPL code), *denied* (third-party GPL/AGPL would remove the
 commercial option), anything else *review* = fail unless excepted with an expiry date. For `A OR B` the
@@ -2318,8 +2325,11 @@ Clarifications name one component version and the SHA-256 of the file that prove
 
 The job `foss-compliance` (`.github/workflows/foss-compliance.yml`) runs on every CI run in parallel with
 the build legs — `buildAndTest.yml` calls it as a reusable workflow; `publish-release-site` needs it, so a
-violation blocks the release without delaying the builds. Locally, the full `build-test` run executes the
-same two checks (skipped on CI, where the job does it once). The job also runs the unit tests of
+violation blocks the release without delaying the builds. It checks Legattice out at call time (step 101:
+`blessia-blessini/legattice`, `main`, no credentials) and runs `notices --check` **before** the gate
+(step 138), since the gate reads `foss/notices.json` and would otherwise judge an old inventory. Locally,
+the full `build-test` run executes the gate over the committed `foss/notices.json` (skipped on CI, where
+the job does it once); the notices check needs a Legattice clone and runs on CI only. The job also runs the unit tests of
 `scripts/foss/` (step 144).
 
 *Pull requests.* The same file also triggers on every pull request into `dev`, Dependabot's included: the
@@ -2331,7 +2341,8 @@ stop the push — it reports right after it, as a red check on the commit. Only 
 there are no inputs. `github.event_name` cannot tell these apart — a called workflow sees the caller's
 event, and builds also start on a push. On a pull request the job only reads — its token has `contents: read`,
 and `npm ci --ignore-scripts` keeps a new dependency version's own scripts from running. Gate, notices
-check and unit tests each run even when an earlier one failed, so one run reports all three. A failing
+check, unit tests and audit run even when an earlier one failed, so one run reports them all; only the gate
+waits for up-to-date notices. A failing
 `check` or `notices --check` writes to the GitHub job summary (`writeStepSummary`, only when
 `GITHUB_STEP_SUMMARY` is set): the failing components, or the stale files with the commands to regenerate
 them. The fix stays a commit by a person: committing on Dependabot's branch from CI would need a write
@@ -2343,25 +2354,38 @@ step 101 fails the leg if either folder is present. So the app is built and its 
 without them; the only FOSS output the product carries is the committed `THIRD-PARTY-NOTICES.md`, a
 resource. Step 389 adds `scripts/foss/` back to the same checkout after build and tests, for step 390.
 
-*Why not cargo-deny / cargo-about / ORT*: one policy for both ecosystems in one file, the exact per-target
-graph, and nothing new to install. The cost — an SPDX evaluator and npm resolution owned here (~600 lines)
-— is bounded and unit-tested. ScanCode (deep scan of the actual sources) is follow-up FU-5, in CI only.
+*Why not cargo-deny / cargo-about*: one policy for both ecosystems in one file, the exact per-target
+graph, and nothing new to install. The SPDX evaluator and the npm resolution are owned by Legattice and
+unit-tested there. The deep scan of the actual sources (ORT, ScanCode) is Legattice's scan, in CI only
+(ARCH-LTTCE-FOS-00008).
 
 <!--ARCH-LTTCE-FOS-00002-->
-**ARCH-LTTCE-FOS-00002** — covers REQ-LTTCE-FOS-00002. `foss.mjs notices` renders
-`THIRD-PARTY-NOTICES.md` (`notices-render.mjs`, a pure function: no clock, no paths, sorted, LF), the union
-over all targets. Per component, `licence-texts.mjs` picks the text: per-copy licences (MIT, BSD, ISC,
-Zlib, Unicode) carry the holder inside the text, so the component's **own** licence file is used; a package
-shipping none gets the SPDX standard text from `foss/licenses/` (license-list-data v3.27.0) and a copyright
-line from its metadata, marked as such. Standard licences (Apache-2.0, MPL-2.0, CC0, Unlicense, BSL) appear
-once; Apache `NOTICE` files are reproduced verbatim. A "Licences by type" table opens the file (`renderTypeSummary`):
-the type of each licence comes from `types` in `foss/policy.json`, which must classify every admitted licence
-(policy validation fails otherwise); copyleft licences come first and their components are named. Every distinct text is printed once, keyed by its
-content hash, so adding a component does not renumber the others.
+**ARCH-LTTCE-FOS-00002** — covers REQ-LTTCE-FOS-00002.
 
-The file is **committed**: Tauri refuses to build when a listed resource is missing, a dependency bump shows
-up as a reviewable diff, and `notices --check` (CI, full local suite) fails with the regeneration command
-when it is stale. `foss.mjs sbom` writes one CycloneDX 1.6 document per target; its serial number is derived
+```text
+foss/notices-config.json   product, licence, intro, targets, inputs (Legattice docs/notices.md)
+foss/appimage-notices.md   written first by foss.mjs notices (ARCH-LTTCE-FOS-00006), an "extraSections" input
+   └─ foss.mjs notices → node <legattice>/src/scan/cli.mjs notices --product <lattice> [--check]
+        ├─► THIRD-PARTY-NOTICES.md   the notices users read
+        └─► foss/notices.json        the same, as data: components, evaluations, text keys, texts
+             ├─ foss.mjs check / sbom / audit   (ARCH-LTTCE-FOS-00004 / 00002 / 00007)
+             └─ export-notices.mjs               (ARCH-LTTCE-FOS-00005)
+```
+
+Legattice renders the notices (a pure function: no clock, no paths, sorted, LF), the union over all targets.
+Per component it picks the text: per-copy licences (MIT, BSD, ISC, Zlib, Unicode) carry the holder inside
+the text, so the component's **own** licence file is used; a package shipping none gets the SPDX standard
+text and a copyright line from its metadata, marked as such. Standard licences (Apache-2.0, MPL-2.0, CC0,
+Unlicense, BSL) appear once; Apache `NOTICE` files are reproduced verbatim. A component used under a
+copyleft licence gets a link to the source of that exact version (the registry archive, or `sourceArchive`
+in `foss/extra-components.json`). A "Licences by type" table opens the file: the type of each licence comes
+from `types` in `foss/policy.json`, which must classify every admitted licence; copyleft licences come
+first and their components are named. Every distinct text is printed once, keyed by its content hash, so
+adding a component does not renumber the others.
+
+The generated files are **committed**: Tauri refuses to build when a listed resource is missing, a
+dependency bump shows up as a reviewable diff, and `notices --check` (CI) fails with the regeneration
+commands when one is stale. `foss.mjs sbom` writes one CycloneDX 1.6 document per target; its serial number is derived
 from the content, so it is reproducible too. A release publishes them, the AppImage SBOMs of step 392
 included, as **one archive** `lattice_<version>_sbom.zip` (step 903.1, `zip -j -X`: file names only, no extra
 attributes; no SBOM at all fails the step), listed as one row on the release page (905); the archive itself is
@@ -2401,16 +2425,17 @@ escape it.
 
 ```text
 foss/export-embedded.json   lockKey per copied package (node_modules/katex, node_modules/github-markdown-css)
-   └─ foss.mjs notices → export-notices.mjs: selectEmbedded (match the inventory by installed dir)
-        └─ renderExportNotices (licenceBody, shared with notices-render.mjs) → src/lib/export-notices.generated.txt
+   └─ foss.mjs notices → export-notices.mjs: selectEmbedded (match foss/notices.json by name + locked version)
+        └─ renderExportNotices (texts of foss/notices.json) → src/lib/export-notices.generated.txt
              └─ export-document.ts  ?raw import → cssNoticeComment → first item of the export's <style>
 ```
 
-The notice text is produced by the same `notices` run, from the same evaluated inventory, as
-`THIRD-PARTY-NOTICES.md`, and `notices --check` holds both to the committed copies — so a KaTeX bump
-that leaves the export notice stale fails the `foss-compliance` job like any other drift. Matching by
-installed directory (the `package-lock.json` key), not by name, picks the copy the export really imports
-when two versions are installed. The generated file sits in `src/lib/`, not in `foss/`: build legs check
+The notice text is produced by the same `notices` run, from the `foss/notices.json` Legattice wrote with
+`THIRD-PARTY-NOTICES.md` — same copyright lines, same licence texts — and `notices --check` holds both
+to the committed copies, so a KaTeX bump that leaves the export notice stale fails the `foss-compliance`
+job like any other drift; a unit test also re-renders it from the committed `foss/notices.json`. Matching
+by the version `package-lock.json` installs at the listed key, not by name alone, picks the copy the export
+really imports when two versions are installed. The generated file sits in `src/lib/`, not in `foss/`: build legs check
 out without the FOSS tooling (step 100), and the export needs only the text.
 
 It is placed as a `/*! … */` comment so a minifier keeps it; the generator and `cssNoticeComment` both
@@ -2452,7 +2477,7 @@ records the one x64-only package (libatomic1).
 
 *Policy scope.* `foss/policy.json` → `sharedLibrary` admits the LGPL family and MPL-1.1 (obligation), and
 `GPL-3.0-or-later WITH GCC-exception-3.1` as a whole leaf, **only** for components of linkage
-`shared-library` (`classifyLeaf`, `obligationNote`). A crate is linked into the executable and an npm
+`shared-library` (`classifyLeaf`). A crate is linked into the executable and an npm
 package into the bundle, where the LGPL would require a relinkable form of Lattice's own build — so for
 them the LGPL stays *review*, and tests hold that line. D-Bus (GPL-2.0-or-later OR AFL-2.1) has no single
 option that fits both outbound licences and passes by a dated exception with version `*`, which
@@ -2512,7 +2537,7 @@ package file is looked up by `resolveOwners`: under `usr/lib/` by name in the sy
 of `foss-compliance.yml`, so it runs on every pull request into `dev`, every push to `dev` and in every build:
 
 ```text
- npm audit --json --package-lock-only ─► parseNpmAudit   ─┐   shipped = collect() over all 8 targets
+ npm audit --json --package-lock-only ─► parseNpmAudit   ─┐   shipped = foss/notices.json, all 8 targets
  cargo audit --json --file Cargo.lock ─► parseCargoAudit ─┼─► evaluateFindings ◄── foss/advisory-exceptions.json
                                                            │     blocking | excepted | development | informational
                                                            └─► console, ::warning / ::error annotations, job summary
@@ -2524,7 +2549,7 @@ of `foss-compliance.yml`, so it runs on every pull request into `dev`, every pus
   other packages is vulnerable through them and is reported there.
 - **Rust**: `vulnerabilities.list` are vulnerabilities; `warnings` — unmaintained, unsound, yanked, notice —
   are *informational* and never block.
-- **Shipped** is the licence inventory `collect` already builds over the exact per-target graphs: a finding
+- **Shipped** is the licence inventory of `foss/notices.json`, built over the exact per-target graphs: a finding
   whose `ecosystem:name@version` is not in it (a dev-dependency, a crate of no published target) is
   *development* and never blocks. One definition of "shipped" for the notices, the SBOMs and the audit,
   instead of each tool's own idea of production — `cargo audit` has none.
@@ -2551,16 +2576,18 @@ RustSec project's own reader is one binary. *Why npm audit*: it ships with Node;
 ledger. The decisions that add a licence to a component are exported by the scan as
 `notice-additions.json` (format: Legattice `docs/notices.md`) and committed here as
 `foss/notice-additions.json` — the same pattern as the other reviewed inputs of `foss/`, and Lattice's
-own checks never wait for the slow scan.
+own checks never wait for the slow scan. Applying them is part of Legattice's `notices` command
+(ARCH-LTTCE-FOS-00002); Lattice reads the outcome from `foss/notices.json`.
 
 ```text
  Legattice scan + ledger ─► notice-additions.json ─► foss/notice-additions.json (committed, reviewed)
                                                          │
- collect() ─► entries ─► attachAdditions ◄───────────────┘   per addition: component by ecosystem:name@version,
-                              │                              each file by SHA-1 in component.dir, lines quoted
-                              ├─► check: problems fail the gate; unused additions warn, fail with --block (v* tag)
-                              ├─► notices-render: "Also in its code" per component, texts in "Licence texts"
-                              └─► export-notices: the additions export-embedded.json names by topic
+ Legattice notices ─► inventory ─► attach additions ◄────┘   per addition: component by ecosystem:name@version,
+                              │                              each file by SHA-1 in the package, lines quoted
+                              ├─► THIRD-PARTY-NOTICES.md: "Also in its code" per component, texts in "Licence texts"
+                              └─► foss/notices.json: additions per component, problems, unused additions
+                                     ├─► foss.mjs check: problems fail the gate; unused additions warn, fail with --block (v* tag)
+                                     └─► export-notices: the additions export-embedded.json names by topic
 ```
 
 - **Trust, not re-scan**: Lattice does not re-run ScanCode. It checks that each file it quotes is byte for byte
@@ -2575,7 +2602,7 @@ own checks never wait for the slow scan.
   past the end is listed as not quoted — the whole file, or `file:start-end` for the spans of a partly quoted
   one. Non-UTF-8 files are read as Windows-1252 with its own table for 0x80–0x9F (Node's
   decoder treats that label as Latin-1). Identical excerpts are printed once, like licence texts.
-- **Texts**: each added licence links its standard text from `foss/licenses/` where there is one; a licence
+- **Texts**: each added licence links its standard text (Legattice's) where there is one; a licence
   with neither a standard text nor a quoted excerpt fails, naming the file to add. A licence counts once per
   component in "Licences by type", declared or added; each text names its licence ids and users once.
 - **Versions**: an addition for a component version no longer shipped (a dependency update) is a warning —

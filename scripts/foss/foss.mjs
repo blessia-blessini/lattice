@@ -21,17 +21,26 @@
 // See LICENCE file in GitHUB root folder of the repository.
 // END OF NOTE
 ////////////////////////////////////////////////////////////////////////////////
-
 /// FOSS compliance line — command line (foss.mjs)
 ///
 /// IMPL-LTTCE-FOS-00004 (gate) and IMPL-LTTCE-FOS-00002 (notices, SBOM).
 ///
-///   node scripts/foss/foss.mjs check [--block]  licence gate, all targets (REQ-LTTCE-FOS-00004); --block
+/// The inventory -- every shipped component, its licence as the policy
+/// evaluates it, its notice additions -- is foss/notices.json, which Legattice
+/// writes beside THIRD-PARTY-NOTICES.md (Legattice's docs/notices.md). Lattice
+/// keeps no copy of that logic; it calls Legattice by path (`notices`).
+///
+///   node scripts/foss/foss.mjs check [--block]  licence gate over foss/notices.json and the
+///                                               AppImage list (REQ-LTTCE-FOS-00004); --block
 ///                                               (a release) also fails on notice additions for
 ///                                               versions no longer shipped (REQ-LTTCE-FOS-00008)
-///   node scripts/foss/foss.mjs notices          write THIRD-PARTY-NOTICES.md (REQ-LTTCE-FOS-00002)
-///                                               and the export notices (REQ-LTTCE-FOS-00005)
-///   node scripts/foss/foss.mjs notices --check  fail if either committed file is stale
+///   node scripts/foss/foss.mjs notices [--legattice D]
+///                                               write foss/appimage-notices.md, then
+///                                               THIRD-PARTY-NOTICES.md and foss/notices.json with
+///                                               Legattice (the clone at D, default ../legattice;
+///                                               REQ-LTTCE-FOS-00002), then the export notices
+///                                               (REQ-LTTCE-FOS-00005)
+///   node scripts/foss/foss.mjs notices --check  the same, comparing: fail if a committed file is stale
 ///   node scripts/foss/foss.mjs sbom --out-dir D one CycloneDX SBOM per target
 ///   node scripts/foss/foss.mjs appimage --appimage F --root R --target linux-x64|linux-arm64 --out-dir D
 ///                                               check a built AppImage F, unpacked at R, on its
@@ -49,22 +58,23 @@
 ///   node scripts/foss/foss.mjs audit [--block]  npm audit + cargo audit against the shipped components
 ///                                               (REQ-LTTCE-FOS-00007); reports only, unless --block
 ///
-/// Option for check, notices and sbom: --targets <triple,...> limits the Rust
-/// graph to those targets (the default is every published target).
+/// Option for sbom: --targets <triple,...> limits the SBOMs to those targets
+/// (the default is every target of foss/notices-config.json).
 ///
-/// check, notices, sbom and audit need the crate sources (`cargo fetch --locked`)
-/// and the installed npm packages (`npm ci --ignore-scripts`); audit also needs
-/// cargo-audit on PATH and network access; appimage needs dpkg and the packages
-/// the AppImage was built from. No npm dependencies of its own.
+/// notices needs what Legattice reads: cargo on PATH and the installed npm
+/// packages (`npm ci --ignore-scripts`); audit also needs cargo-audit on PATH
+/// and network access; appimage needs dpkg and the packages the AppImage was
+/// built from. check, sbom and audit read the committed foss/notices.json.
+/// No npm dependencies of its own.
 ///
 /// Exit codes: 0 ok, 1 policy failure, stale notices or (with --block) a vulnerable
 /// shipped component, 2 usage or environment error (with --block: a tool that
 /// could not audit).
 
+import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { inventoryFromMetadata, runCargoMetadata, TARGETS } from './cargo-inventory.mjs';
 import {
     APPIMAGE_LIST_FILE, APPIMAGE_TARGETS, bundlerParts, evaluateAppImageList, inventoryAppImage, loadAppImageFiles, loadAppImageList,
     readRuntimeCommit, renderAppImageSection,
@@ -75,27 +85,38 @@ import {
 } from './audit.mjs';
 import { buildSbom } from './cyclonedx.mjs';
 import { EXPORT_NOTICES_FILE, loadEmbedded, renderExportNotices, selectEmbedded } from './export-notices.mjs';
-import { fallbackCopyright, findExhibitB, listLicenceFiles, selectTexts, shippedLicenceIds } from './licence-texts.mjs';
-import { ADDITIONS_FILE, attachAdditions, loadAdditions, validateAdditions } from './notice-additions.mjs';
-import { enrichFromManifest, inventoryFromLockfile } from './npm-inventory.mjs';
-import { escapeInline, renderNotices } from './notices-render.mjs';
-import { evaluateComponent, licenceTypeMap, loadPolicy, obligationNote, unusedPolicyEntries } from './policy.mjs';
+import { escapeInline } from './markdown.mjs';
+import { loadPolicy, unusedPolicyEntries } from './policy.mjs';
 import { additionsDifference, gateCheatSheet, gateReasons, KINDS, licenceCheckPlan, releaseKind } from './release-plan.mjs';
-import { leafKey } from './spdx-expr.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const NOTICES_FILE = 'THIRD-PARTY-NOTICES.md';
+/** Written by Legattice beside NOTICES_FILE: the inventory every command here reads. */
+export const NOTICES_DATA_FILE = 'foss/notices.json';
+/** Legattice's settings for Lattice's notices; its cargo targets are the targets here too. */
+export const NOTICES_CONFIG_FILE = 'foss/notices-config.json';
+/** The AppImage section of the notices, written here and appended by Legattice (settings "extraSections"). */
+export const APPIMAGE_NOTICES_FILE = 'foss/appimage-notices.md';
+export const ADDITIONS_FILE = 'foss/notice-additions.json';
 export const PRODUCT_LICENSE = 'AGPL-3.0-or-later';
+const NOTICES_DATA_FORMAT = 1;
+const ADDITIONS_FORMAT = 1;
 const EXTRA_COMPONENTS_FILE = 'foss/extra-components.json';
+/** Where `notices` looks for the Legattice clone without --legattice: beside this repository. */
+const DEFAULT_LEGATTICE = path.join('..', 'legattice');
+const LEGATTICE_CLI = path.join('src', 'scan', 'cli.mjs');
+/** Legattice runs `cargo metadata` once per target; on a cold cache that downloads every crate. */
+const LEGATTICE_TIMEOUT_MS = 20 * 60 * 1000;
 /** An inventory without notice additions (tests that build one by hand). */
 const NO_ADDITIONS = Object.freeze({ source: null, problems: [], unused: [] });
-const REGENERATE_HINT = `run "npm run foss:notices" and commit ${NOTICES_FILE} and ${EXPORT_NOTICES_FILE}`;
-/** What `notices` needs before it can regenerate: the sources it reads, without running any package scripts. */
+/** What `notices` needs before it can regenerate, in the Lattice clone, Legattice cloned beside it. */
 const REGENERATE_STEPS = Object.freeze([
+    'git clone https://github.com/blessia-blessini/legattice ../legattice   # once',
     'npm ci --ignore-scripts',
     'cargo fetch --locked --manifest-path src-tauri/Cargo.toml',
     'npm run foss:notices',
 ]);
+const GENERATED_FILES = Object.freeze([APPIMAGE_NOTICES_FILE, NOTICES_FILE, NOTICES_DATA_FILE, EXPORT_NOTICES_FILE]);
 
 
 //**************************************************************
@@ -109,113 +130,80 @@ function readJson(root, rel) {
 
 
 //**************************************************************
-// loadStandardTexts
-//**************************************************************
-/** foss/licenses/<id>.txt as an id -> normalised text map. */
-export function loadStandardTexts(root) {
-    const dir = path.join(root, 'foss', 'licenses');
-    const texts = {};
-    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.txt'))) {
-        texts[file.slice(0, -4)] = fs.readFileSync(path.join(dir, file), 'utf8').replace(/\r\n?/g, '\n').trim();
-    }
-    return texts;
-}
-// loadStandardTexts END ***************************************
-
-
-//**************************************************************
-// mergeComponent
+// loadTargets
 //**************************************************************
 /**
- * Adds a component seen on one target to the union over all targets.
- * "linked" on any target wins over "build-time".
+ * The targets Lattice ships for: `cargo.targets` of foss/notices-config.json.
+ * @param {string} root repository root
+ * @returns {{triple: string, label: string}[]}
+ * @throws {Error} when the settings list none, or a malformed one
  */
-function mergeComponent(merged, component, label) {
-    const key = `${component.ecosystem}:${component.name}@${component.version}`;
-    const existing = merged.get(key);
-    if (!existing) {
-        merged.set(key, { component: { ...component }, platforms: new Set([label]) });
-        return;
-    }
-    existing.platforms.add(label);
-    if (component.linkage === 'linked') existing.component.linkage = 'linked';
+export function loadTargets(root) {
+    const targets = readJson(root, NOTICES_CONFIG_FILE).cargo?.targets;
+    const ok = Array.isArray(targets) && targets.length
+        && targets.every((t) => typeof t?.triple === 'string' && t.triple && typeof t.label === 'string' && t.label);
+    if (!ok) throw new Error(`${NOTICES_CONFIG_FILE}: "cargo.targets" must list { "triple", "label" }`);
+    return targets.map(({ triple, label }) => ({ triple, label }));
 }
-// mergeComponent END ******************************************
+// loadTargets END *********************************************
+
+
+//**************************************************************
+// loadNoticesData
+//**************************************************************
+/**
+ * foss/notices.json, as Legattice wrote it (format 1, Legattice's
+ * docs/notices.md).
+ * @param {string} root repository root
+ * @returns {object}
+ * @throws {Error} when it is missing or not that format
+ */
+export function loadNoticesData(root) {
+    const file = path.join(root, NOTICES_DATA_FILE);
+    if (!fs.existsSync(file)) throw new Error(`${NOTICES_DATA_FILE} not found: run "npm run foss:notices"`);
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (data?.format !== NOTICES_DATA_FORMAT || !Array.isArray(data.components) || typeof data.texts !== 'object' || data.texts === null) {
+        throw new Error(`${NOTICES_DATA_FILE}: not format ${NOTICES_DATA_FORMAT} with "components" and "texts"; run "npm run foss:notices"`);
+    }
+    return data;
+}
+// loadNoticesData END *****************************************
 
 
 //**************************************************************
 // collect
 //**************************************************************
 /**
- * Builds the evaluated inventory over the given targets.
+ * The evaluated inventory, from foss/notices.json and the AppImage list.
+ * Each entry: `component` (ecosystem, name, version, linkage, repository),
+ * `evaluation` (pass, category, clarified, problems, expression: the
+ * declared licence), `platforms`, `additions`.
  * @param {object} options
  * @param {string} options.root repository root
- * @param {{triple: string, label: string}[]} options.targets
- * @param {string} options.today YYYY-MM-DD
- * @param {(manifest: string, triple: string) => Promise<object>} [options.cargoMetadata] injectable for tests
- * @returns {Promise<{policy: object, entries: object[], appImage: object[], additions: {source: object|null, problems: string[], unused: string[]}}>}
- *   each entry also carries `additions` (notice-additions.mjs, REQ-LTTCE-FOS-00008)
+ * @param {string} options.today YYYY-MM-DD (the AppImage packages' exceptions)
+ * @returns {{policy: object, entries: object[], appImage: object[], notices: object, additions: {source: object|null, problems: string[], unused: string[]}}}
  */
-export async function collect({ root, targets, today, cargoMetadata = runCargoMetadata }) {
+export function collect({ root, today }) {
     const policy = loadPolicy(path.join(root, 'foss', 'policy.json'));
-    const merged = new Map();
-    const labels = targets.map((t) => t.label);
-
-    const manifest = path.join(root, 'src-tauri', 'Cargo.toml');
-    const metas = await Promise.all(targets.map((t) => cargoMetadata(manifest, t.triple)));
-    metas.forEach((meta, i) => {
-        for (const c of inventoryFromMetadata(meta)) mergeComponent(merged, c, targets[i].label);
-    });
-
-    const npm = inventoryFromLockfile(readJson(root, 'package-lock.json'), readJson(root, 'package.json'), root);
-    for (const c of npm) {
-        enrichFromManifest(c);
-        for (const label of labels) mergeComponent(merged, c, label);
-    }
-
-    for (const x of readJson(root, EXTRA_COMPONENTS_FILE).components ?? []) {
-        const component = { ecosystem: 'other', licenseFile: null, authors: [], homepage: null, dir: null, ...x };
-        const on = x.platforms === 'all' ? labels : labels.filter((l) => (x.platforms ?? []).includes(l));
-        for (const label of on) mergeComponent(merged, component, label);
-    }
-
-    const entries = [];
-    for (const { component, platforms } of merged.values()) {
-        const files = listLicenceFiles(component.dir);
-        const evaluation = evaluateComponent(component, policy, today, shippedLicenceIds(files));
-        const selection = selectTexts(evaluation.chosen.map(leafKey), files);
-        if (Array.isArray(component.copyrights) && component.copyrights.length) selection.copyrights = component.copyrights;
-        if (!selection.copyrights.length) selection.copyrights = [fallbackCopyright(component)];
-
-        const obligations = evaluation.chosen.map((l) => obligationNote(l, policy, component.linkage)).filter(Boolean);
-        if (evaluation.chosen.some((l) => l.id === 'MPL-2.0') && component.dir) {
-            const hits = findExhibitB(component.dir);
-            if (hits.length) {
-                evaluation.pass = false;
-                evaluation.problems.push(`MPL-2.0 Exhibit B ("Incompatible With Secondary Licenses") in ${hits.slice(0, 3).join(', ')}: cannot be combined with AGPL code`);
-            }
-        }
-        entries.push({
-            component,
-            evaluation,
-            selection,
-            platforms: labels.filter((l) => platforms.has(l)),
-            obligation: obligations.length ? [...new Set(obligations)].join(' ') : null,
-        });
-    }
+    const notices = loadNoticesData(root);
+    const entries = notices.components.map((c) => ({
+        component: { ecosystem: c.ecosystem, name: c.name, version: c.version, linkage: c.linkage, repository: c.repository },
+        evaluation: { ...c.evaluation, expression: c.declared },
+        platforms: c.platforms,
+        additions: c.additions ?? [],
+    }));
     const appImage = fs.existsSync(path.join(root, APPIMAGE_LIST_FILE))
         ? evaluateAppImageList(loadAppImageList(root), policy, today)
         : [];
-    const additionsData = loadAdditions(root);
-    const { problems, unused } = attachAdditions(entries, additionsData, policy, loadStandardTexts(root));
+    const problems = [...(notices.problems ?? [])];
     // The export topics name additions: one that is missing fails the gate
     // here, cleanly, instead of only when the export notices are written.
     try {
-        selectEmbedded(entries, loadEmbedded(root), root);
+        selectEmbedded(notices.components, loadEmbedded(root), readJson(root, 'package-lock.json'));
     } catch (e) {
         problems.push(e.message);
     }
-    return { policy, entries, appImage, additions: { source: additionsData?.source ?? null, problems, unused } };
+    return { policy, entries, appImage, notices, additions: { source: notices.additionsSource ?? null, problems, unused: notices.unusedAdditions ?? [] } };
 }
 // collect END *************************************************
 
@@ -236,7 +224,7 @@ export async function collect({ root, targets, today, cargoMetadata = runCargoMe
 export function commandCheck({ policy, entries, appImage = [], additions = NO_ADDITIONS }, log = console, { block = false, env = process.env } = {}) {
     const failures = entries.filter((e) => !e.evaluation.pass);
     const byEco = (eco) => entries.filter((e) => e.component.ecosystem === eco).length;
-    log.log(`foss check: ${entries.length} components (${byEco('cargo')} cargo, ${byEco('npm')} npm, ${byEco('other')} other)`);
+    log.log(`foss check: ${entries.length} components (${byEco('cargo')} cargo, ${byEco('npm')} npm, ${byEco('other')} other) from ${NOTICES_DATA_FILE}`);
     const components = [...entries.map((e) => e.component), ...appImage.map((a) => ({ ecosystem: 'debian', name: a.item.package, version: '*' }))];
     for (const warning of unusedPolicyEntries(policy, components)) {
         log.warn(`  [WARN] unused policy entry ${warning}`);
@@ -303,58 +291,116 @@ export function commandCheck({ policy, entries, appImage = [], additions = NO_AD
 
 
 //**************************************************************
+// runLegatticeNotices
+//**************************************************************
+/**
+ * Legattice's `notices` command on this repository, called by path: Lattice
+ * neither installs nor imports Legattice. Output goes to this process's.
+ * @param {object} options
+ * @param {string} options.root repository root
+ * @param {string} options.legattice folder of the Legattice clone
+ * @param {boolean} options.check compare instead of writing
+ * @param {Function} [options.run] spawnSync, injectable for tests
+ * @returns {number} Legattice's exit code; 2 when it could not run
+ */
+export function runLegatticeNotices({ root, legattice, check, run = spawnSync }, log = console) {
+    const cli = path.join(legattice, LEGATTICE_CLI);
+    if (!fs.existsSync(cli)) {
+        log.error(`foss notices: Legattice not found at ${legattice}: clone it there (${REGENERATE_STEPS[0]}), or give --legattice <folder of the clone>`);
+        return 2;
+    }
+    const args = [cli, 'notices', '--product', root, ...(check ? ['--check'] : [])];
+    const result = run(process.execPath, args, { stdio: 'inherit', timeout: LEGATTICE_TIMEOUT_MS });
+    if (result.error || result.status === null) {
+        log.error(`foss notices: Legattice did not finish: ${result.error?.message ?? `stopped by ${result.signal}`}`);
+        return 2;
+    }
+    return result.status;
+}
+// runLegatticeNotices END *************************************
+
+
+//**************************************************************
+// writeOrCompare
+//**************************************************************
+/**
+ * Writes `text` to `rel`, or with `check` compares it with the committed
+ * file (CRLF checkouts count as equal).
+ * @returns {boolean} true when written or up to date
+ */
+function writeOrCompare(root, rel, text, check, log) {
+    const file = path.join(root, rel);
+    if (!check) {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, text);
+        log.log(`foss notices: wrote ${rel} (${Buffer.byteLength(text)} bytes)`);
+        return true;
+    }
+    const committed = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null;
+    if (committed === text) {
+        log.log(`foss notices: ${rel} is up to date`);
+        return true;
+    }
+    log.error(`foss notices: ${rel} is ${committed === null ? 'missing' : 'out of date'}; run "npm run foss:notices" and commit ${GENERATED_FILES.join(', ')}`);
+    return false;
+}
+// writeOrCompare END ******************************************
+
+
+//**************************************************************
 // commandNotices
 //**************************************************************
 /**
- * Writes THIRD-PARTY-NOTICES.md and the export notices, or with `check`
- * compares both to the committed copies.
+ * Writes, or with `check` compares, in this order: the AppImage section
+ * (an input of Legattice's notices), THIRD-PARTY-NOTICES.md and
+ * foss/notices.json (by Legattice), and the export notices (from
+ * foss/notices.json). Every step runs, so one run reports every stale file.
+ * @param {object} options
+ * @param {string} options.root repository root
+ * @param {string} options.today YYYY-MM-DD
+ * @param {string} options.legattice folder of the Legattice clone
+ * @param {boolean} options.check
+ * @param {Function} [options.run] spawnSync for Legattice, injectable for tests
+ * @param {Record<string, string|undefined>} [options.env]
  * @returns {number} exit code
  */
-export function commandNotices({ policy, entries, appImage = [], additions = NO_ADDITIONS }, { root, targets, check }, log = console) {
-    if (additions.problems.length) {
-        for (const p of additions.problems) log.error(`  [FAIL] ${p}`);
-        log.error(`foss notices: ${ADDITIONS_FILE} does not match the installed packages; update it from a Legattice scan of this tree`);
-        return 1;
+export function commandNotices({ root, today, legattice, check, run, env = process.env }, log = console) {
+    const policy = loadPolicy(path.join(root, 'foss', 'policy.json'));
+    const appImage = evaluateAppImageList(loadAppImageList(root), policy, today);
+    let ok = writeOrCompare(root, APPIMAGE_NOTICES_FILE, renderAppImageSection(appImage).join('\n') + '\n', check, log);
+
+    const legatticeExit = runLegatticeNotices({ root, legattice, check, run }, log);
+    if (legatticeExit === 2) return 2;
+    ok = legatticeExit === 0 && ok;
+
+    // The export notices cannot be made from a foss/notices.json that lacks a
+    // package the export copies (a new one, not yet regenerated): reported like
+    // a stale file, with the same instructions, and nothing is written.
+    let exportProblem = null;
+    try {
+        const data = loadNoticesData(root);
+        const exportText = renderExportNotices(selectEmbedded(data.components, loadEmbedded(root), readJson(root, 'package-lock.json')), data.texts);
+        ok = writeOrCompare(root, EXPORT_NOTICES_FILE, exportText, check, log) && ok;
+    } catch (e) {
+        exportProblem = `${EXPORT_NOTICES_FILE}: ${e.message}`;
+        log.error(`foss notices: ${exportProblem}`);
+        ok = false;
     }
-    const standardTexts = loadStandardTexts(root);
-    const extraSections = appImage.length ? renderAppImageSection(appImage) : [];
-    const outputs = [
-        [NOTICES_FILE, renderNotices({ entries, standardTexts, targets, licenceTypes: licenceTypeMap(policy), extraSections, additionsSource: additions.source })],
-        [EXPORT_NOTICES_FILE, renderExportNotices(selectEmbedded(entries, loadEmbedded(root), root), standardTexts)],
-    ];
-    if (!check) {
-        for (const [rel, text] of outputs) {
-            fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-            fs.writeFileSync(path.join(root, rel), text);
-            log.log(`foss notices: wrote ${rel} (${Buffer.byteLength(text)} bytes)`);
-        }
-        return 0;
-    }
-    const stale = [];
-    for (const [rel, text] of outputs) {
-        const file = path.join(root, rel);
-        const committed = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null;
-        if (committed !== text) {
-            log.error(`foss notices: ${rel} is ${committed === null ? 'missing' : 'out of date'}; ${REGENERATE_HINT}`);
-            stale.push(rel);
-        } else {
-            log.log(`foss notices: ${rel} is up to date`);
-        }
-    }
-    if (!stale.length) return 0;
+    if (ok) return 0;
     // A dependency update (Dependabot's included) changes what must be noticed;
     // the run page says how to bring the generated files up to date.
     writeStepSummary([
         '### Third-party notices are out of date',
         '',
-        `Stale: ${stale.map((rel) => `\`${rel}\``).join(', ')}. A dependency change alters what Lattice must ship as notices. On this branch run:`,
+        ...(exportProblem ? [`${escapeInline(exportProblem)}`, ''] : []),
+        'A dependency change alters what Lattice must ship as notices. In PowerShell 7 (any terminal works), in your Lattice clone, on this branch:',
         '',
         '```sh',
         ...REGENERATE_STEPS,
         '```',
         '',
-        `and commit \`${NOTICES_FILE}\` and \`${EXPORT_NOTICES_FILE}\`.`,
-    ], process.env, log);
+        `and commit ${GENERATED_FILES.map((rel) => `\`${rel}\``).join(', ')}.`,
+    ], env, log);
     return 1;
 }
 // commandNotices END ******************************************
@@ -436,7 +482,7 @@ export function commandAppImage({ root, appImage, appRoot, label, outDir, today,
     for (const p of problems) log.error(`  [FAIL] ${p}`);
 
     const pkg = readJson(root, 'package.json');
-    const target = TARGETS.find((t) => t.label === label);
+    const target = loadTargets(root).find((t) => t.label === label);
     const bom = buildSbom({ product: { name: 'lattice', version: pkg.version, license: PRODUCT_LICENSE }, target, entries });
     fs.mkdirSync(outDir, { recursive: true });
     const file = path.join(outDir, `lattice-${label}-appimage.cdx.json`);
@@ -625,6 +671,28 @@ export function commandReleaseGate({ env = process.env } = {}, log = console) {
 
 
 //**************************************************************
+// readAdditionsFile
+//**************************************************************
+/**
+ * A notice-additions.json (Legattice's format 1). Only its shape is checked:
+ * it is compared here, and Legattice checks its content when it writes the
+ * notices.
+ * @param {string} file
+ * @returns {{additions: object[]}|null} null when there is no file
+ * @throws {Error} when it is not that format
+ */
+export function readAdditionsFile(file) {
+    if (!fs.existsSync(file)) return null;
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (data?.format !== ADDITIONS_FORMAT || !Array.isArray(data.additions) || !data.additions.every((a) => typeof a?.topic === 'string')) {
+        throw new Error(`${file}: not a notice-additions.json of format ${ADDITIONS_FORMAT} (a list "additions", each with its "topic")`);
+    }
+    return data;
+}
+// readAdditionsFile END ***************************************
+
+
+//**************************************************************
 // commandCompareAdditions
 //**************************************************************
 /**
@@ -637,8 +705,9 @@ export function commandReleaseGate({ env = process.env } = {}, log = console) {
  * @returns {number} exit code: 0 (the answer is in the output)
  */
 export function commandCompareAdditions({ root, fresh, env = process.env }, log = console) {
-    const committed = loadAdditions(root) ?? { additions: [] };
-    const scanned = validateAdditions(JSON.parse(fs.readFileSync(fresh, 'utf8')));
+    const committed = readAdditionsFile(path.join(root, ADDITIONS_FILE)) ?? { additions: [] };
+    const scanned = readAdditionsFile(fresh);
+    if (!scanned) throw new Error(`${fresh} not found`);
     const diff = additionsDifference(committed, scanned);
     writeOutputs({ changed: String(!diff.equal) }, env);
     if (diff.equal) {
@@ -669,18 +738,20 @@ export function commandCompareAdditions({ root, fresh, env = process.env }, log 
 //**************************************************************
 /**
  * @param {string[]} argv arguments after the script name
- * @returns {{command: string, check: boolean, outDir: string|null, targets: object[]}}
+ * @param {{triple: string, label: string}[]} [targets] every target (loadTargets); only sbom uses them
+ * @returns {{command: string, check: boolean, block: boolean, outDir: string|null, legattice: string|null, targets: object[]}}
  * @throws {Error} on unknown commands, options or targets
  */
-export function parseArgs(argv) {
+export function parseArgs(argv, targets = []) {
     const [command, ...rest] = argv;
     if (!['check', 'notices', 'sbom', 'appimage', 'audit', 'release-plan', 'release-gate', 'compare-additions'].includes(command)) {
-        throw new Error(`unknown command "${command ?? ''}" (check [--block] | notices [--check] | sbom --out-dir <dir> | appimage --appimage <file> --root <dir> --target <label> --out-dir <dir> | audit [--block] | release-plan --ref <ref> | release-gate | compare-additions --fresh <file>)`);
+        throw new Error(`unknown command "${command ?? ''}" (check [--block] | notices [--check] [--legattice <dir>] | sbom --out-dir <dir> [--targets <triple,...>] | appimage --appimage <file> --root <dir> --target <label> --out-dir <dir> | audit [--block] | release-plan --ref <ref> | release-gate | compare-additions --fresh <file>)`);
     }
-    const opts = { command, check: false, block: false, outDir: null, appImage: null, appRoot: null, label: null, ref: null, fresh: null, targets: [...TARGETS] };
+    const opts = { command, check: false, block: false, outDir: null, appImage: null, appRoot: null, label: null, ref: null, fresh: null, legattice: null, targets: [...targets] };
     for (let i = 0; i < rest.length; i++) {
         const a = rest[i];
         if (a === '--check' && command === 'notices') opts.check = true;
+        else if (a === '--legattice' && command === 'notices' && rest[i + 1]) opts.legattice = rest[++i];
         else if (a === '--block' && (command === 'audit' || command === 'check')) opts.block = true;
         else if (a === '--out-dir' && (command === 'sbom' || command === 'appimage') && rest[i + 1]) opts.outDir = rest[++i];
         else if (a === '--appimage' && command === 'appimage' && rest[i + 1]) opts.appImage = rest[++i];
@@ -688,11 +759,13 @@ export function parseArgs(argv) {
         else if (a === '--target' && command === 'appimage' && rest[i + 1]) opts.label = rest[++i];
         else if (a === '--ref' && command === 'release-plan' && rest[i + 1] !== undefined) opts.ref = rest[++i];
         else if (a === '--fresh' && command === 'compare-additions' && rest[i + 1]) opts.fresh = rest[++i];
-        else if (a === '--targets' && rest[i + 1]) {
+        // Only the SBOMs are per target; everything else covers every target
+        // (a partial audit would call a component shipped elsewhere "development only").
+        else if (a === '--targets' && command === 'sbom' && rest[i + 1]) {
             const wanted = rest[++i].split(',');
-            const unknown = wanted.filter((w) => !TARGETS.some((t) => t.triple === w));
+            const unknown = wanted.filter((w) => !targets.some((t) => t.triple === w));
             if (unknown.length) throw new Error(`unknown target(s): ${unknown.join(', ')}`);
-            opts.targets = TARGETS.filter((t) => wanted.includes(t.triple));
+            opts.targets = targets.filter((t) => wanted.includes(t.triple));
         } else throw new Error(`unexpected argument "${a}"`);
     }
     if (command === 'sbom' && !opts.outDir) throw new Error('sbom needs --out-dir <dir>');
@@ -702,9 +775,6 @@ export function parseArgs(argv) {
         if (!opts.appImage || !opts.appRoot || !opts.outDir || !opts.label) throw new Error('appimage needs --appimage <file> --root <dir> --target <label> --out-dir <dir>');
         if (!Object.hasOwn(APPIMAGE_TARGETS, opts.label)) throw new Error(`no AppImage for target "${opts.label}" (known: ${Object.keys(APPIMAGE_TARGETS).join(', ')})`);
     }
-    // Partial notices would drop components shipped on other targets; a partial
-    // audit would call a component shipped elsewhere "development only".
-    if ((command === 'notices' || command === 'audit') && opts.targets.length !== TARGETS.length) throw new Error(`${command} always covers every target; drop --targets`);
     return opts;
 }
 // parseArgs END ***********************************************
@@ -717,7 +787,9 @@ export function parseArgs(argv) {
 export async function main(argv, { root = ROOT, today = new Date().toISOString().slice(0, 10) } = {}) {
     let opts;
     try {
-        opts = parseArgs(argv);
+        // Only sbom is per target. The other commands must not read foss/: the
+        // release plan and the release gate run in jobs that check out scripts/foss/ alone.
+        opts = parseArgs(argv, argv[0] === 'sbom' ? loadTargets(root) : []);
     } catch (e) {
         console.error(`foss: ${e.message}`);
         return 2;
@@ -729,30 +801,30 @@ export async function main(argv, { root = ROOT, today = new Date().toISOString()
         if (opts.command === 'release-plan') return commandReleasePlan({ ref: opts.ref });
         if (opts.command === 'release-gate') return commandReleaseGate();
         if (opts.command === 'compare-additions') return commandCompareAdditions({ root, fresh: path.resolve(opts.fresh) });
+        // The AppImage check needs no inventory: it runs on a Linux build leg
+        // after the bundle exists, against the reviewed list alone.
+        if (opts.command === 'appimage') {
+            return commandAppImage({ root, appImage: path.resolve(opts.appImage), appRoot: path.resolve(opts.appRoot), label: opts.label, outDir: path.resolve(opts.outDir), today });
+        }
+        // notices makes the inventory the other commands read.
+        if (opts.command === 'notices') {
+            // --legattice is relative to where the command runs, like every path argument here.
+            const legattice = opts.legattice ? path.resolve(opts.legattice) : path.resolve(root, DEFAULT_LEGATTICE);
+            return commandNotices({ root, today, legattice, check: opts.check });
+        }
     } catch (e) {
         console.error(`foss ${opts.command}: ${e.message}`);
         return 2;
     }
-    // The AppImage check needs no cargo/npm inventory: it runs on a Linux build
-    // leg after the bundle exists, against the reviewed list alone.
-    if (opts.command === 'appimage') {
-        try {
-            return commandAppImage({ root, appImage: path.resolve(opts.appImage), appRoot: path.resolve(opts.appRoot), label: opts.label, outDir: path.resolve(opts.outDir), today });
-        } catch (e) {
-            console.error(`foss appimage: ${e.message}`);
-            return 2;
-        }
-    }
     let inventory;
     try {
-        inventory = await collect({ root, targets: opts.targets, today });
+        inventory = collect({ root, today });
     } catch (e) {
-        console.error(`foss: cannot build the inventory: ${e.message}`);
+        console.error(`foss: cannot read the inventory: ${e.message}`);
         return 2;
     }
     if (opts.command === 'check') return commandCheck(inventory, console, { block: opts.block });
     try {
-        if (opts.command === 'notices') return commandNotices(inventory, { root, targets: opts.targets, check: opts.check });
         if (opts.command === 'audit') return await commandAudit(inventory, { root, block: opts.block, today });
         return commandSbom(inventory, { root, targets: opts.targets, outDir: path.resolve(opts.outDir) });
     } catch (e) {

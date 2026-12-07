@@ -1,0 +1,63 @@
+{
+  "$comment": "Settings of the third-party notices, made by Legattice (command notices / action notices, see its docs/notices.md): THIRD-PARTY-NOTICES.md and foss/notices.json. The cargo targets are also the targets of Lattice's own FOSS commands (scripts/foss/foss.mjs). foss/appimage-notices.md is written by foss.mjs appimage-notices (REQ-LTTCE-FOS-00006).",
+  "format": 1,
+  "product": {
+    "name": "Lattice",
+    "licence": "AGPL-3.0-or-later"
+  },
+  "intro": [
+    "Lattice is licensed under the GNU Affero General Public License, version 3 or (at your option) any later version (AGPL-3.0-or-later); see the file LICENSE. Its copyright holder also offers Lattice under a separate commercial licence.",
+    "Lattice includes the third-party components listed below. Each is used under the licence shown, and its copyright notices and licence text are reproduced here as that licence requires."
+  ],
+  "notes": [
+    "Use: \"linked\" means the component is part of the shipped program; \"build-time\" means it only runs while Lattice is built and is listed for completeness; \"separate-program\" means a program of its own inside the Linux AppImage (its runtime, AppRun) that Lattice's code does not link with.",
+    "The Linux AppImage additionally carries system libraries from the Ubuntu release it is built on (such as GTK, WebKitGTK and GLib, many of them under the LGPL, each a separate file loaded at run time). They are listed, with the written offer for their source code, in the section \"Linux AppImage system libraries\" below; their copyright files are inside the AppImage under `usr/share/doc/`, the licence texts those refer to under `usr/share/common-licenses/`."
+  ],
+  "cargo": {
+    "manifests": [
+      "src-tauri/Cargo.toml"
+    ],
+    "targets": [
+      {
+        "triple": "x86_64-pc-windows-msvc",
+        "label": "win-x64"
+      },
+      {
+        "triple": "aarch64-pc-windows-msvc",
+        "label": "win-arm64"
+      },
+      {
+        "triple": "x86_64-unknown-linux-gnu",
+        "label": "linux-x64"
+      },
+      {
+        "triple": "aarch64-unknown-linux-gnu",
+        "label": "linux-arm64"
+      },
+      {
+        "triple": "x86_64-apple-darwin",
+        "label": "macos-x64"
+      },
+      {
+        "triple": "aarch64-apple-darwin",
+        "label": "macos-arm64"
+      },
+      {
+        "triple": "aarch64-linux-android",
+        "label": "android"
+      },
+      {
+        "triple": "aarch64-apple-ios",
+        "label": "ios"
+      }
+    ]
+  },
+  "npm": {
+    "lockfile": "package-lock.json",
+    "manifest": "package.json"
+  },
+  "extraComponents": "foss/extra-components.json",
+  "policy": "foss/policy.json",
+  "additions": "foss/notice-additions.json",
+  "extraSections": "foss/appimage-notices.md"
+}

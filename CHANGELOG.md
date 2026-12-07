@@ -4,10 +4,18 @@ All notable changes to Lattice are documented here.
 Edit the section for your next version **before** pushing the release tag like vX.Y.Z.
 
 
+## v0.3.64
+### Changes
+  <!-- INSERT BULLETS UNDER THIS LINE -->
+- FEAT: Third-party notices made by Legattice; Lattice's own copy of that code removed
+- CHORE: bimped version and changelog
+---
 
 ## v0.3.63
 ### Changes
-  <!-- INSERT BULLETS UNDER THIS LINE -->
+- FIX: Notices job summary also for an export package missing from foss/notices.json
+- FIX: foss.mjs reads foss/notices-config.json only for sbom
+- FEAT: Notices made by Legattice; Lattice's copy of the inventory and notices code removed
 - CHORE: FOSS update after Dependency update
 - DOCS: Trace names the drafts command in SCAN_FIX
 - FIX: No cheat sheet heading without a step; drafts command named everywhere

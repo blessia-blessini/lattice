@@ -57,4 +57,6 @@ Types in use: `FEAT`, `FIX`, `DOCS`, `TEST`, `REFACTOR`, `CHORE`, `SEC`. The tit
 
 If your contribution adds or copies code written by someone else, name its source, licence and
 copyright notice in the pull request. New dependencies must pass the licence check
-(`npm run foss:check`), and `THIRD-PARTY-NOTICES.md` must be regenerated with `npm run foss:notices`.
+(`npm run foss:check`), and `THIRD-PARTY-NOTICES.md` must be regenerated with `npm run foss:notices`, which
+runs the Legattice licence tool from a clone beside yours (see `scripts/foss/README.md`). If you cannot run
+it, say so in the pull request: the check on the pull request reports the stale files.

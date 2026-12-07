@@ -1255,7 +1255,8 @@ developed (follow-up FU-6).
 component built into Lattice for any published target — Rust crates, the npm packages of the user
 interface, and components no package manager reports, such as the Rust standard library — each with its
 version, the licence under which Lattice uses it, its copyright notices, and the full licence text that
-licence requires to accompany a copy. They SHALL be generated from the dependency lock files, and the same
+licence requires to accompany a copy; a component used under a copyleft licence SHALL also name where the
+source code of that exact version can be obtained. They SHALL be generated from the dependency lock files, and the same
 inputs SHALL always produce the same bytes. They SHALL open with a summary of the licences in use, each
 with its type — permissive, public-domain dedication, weak copyleft or strong copyleft — and its number of
 components, naming every component used under a copyleft licence. Each release SHALL publish them, together with one

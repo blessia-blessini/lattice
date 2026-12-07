@@ -536,12 +536,13 @@ if [ $FRONTEND_RESULT -ne 0 ]; then
     exit $FRONTEND_RESULT
 fi
 
-# 2c. FOSS: licence gate + notices drift (REQ-LTTCE-FOS-00002 / 00004).
-#     Local only: on CI the dedicated foss-compliance job runs it once,
-#     instead of once per build leg (~45 s each: cargo metadata x 8 targets).
+# 2c. FOSS: licence gate over the committed foss/notices.json (REQ-LTTCE-FOS-00004).
+#     Local only: on CI the dedicated foss-compliance job runs it once per build.
+#     Whether the notices are up to date is checked there too, with Legattice
+#     (foss.mjs notices --check), not here: that needs a Legattice clone.
 if [ "${GITHUB_ACTIONS:-}" != "true" ]; then
-    echo "Running FOSS licence gate and notices check..."
-    node scripts/foss/foss.mjs check && node scripts/foss/foss.mjs notices --check || {
+    echo "Running FOSS licence gate..."
+    node scripts/foss/foss.mjs check || {
         echo "FOSS compliance check failed!"
         exit 1
     }

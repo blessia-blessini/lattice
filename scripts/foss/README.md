@@ -18,6 +18,12 @@ The rules themselves (which licences are allowed, accepted exceptions) are data,
 live in the folder `foss/` at the repository root; this folder holds only the code that applies
 them.
 
+Reading the lock files, choosing each package's licence text and writing `THIRD-PARTY-NOTICES.md` is
+done by **Legattice**, the stand-alone licence tool (github.com/blessia-blessini/legattice), which other
+products use the same way. Lattice does not install it: `npm run foss:notices` runs it from a clone
+beside the Lattice clone (`../legattice`), and CI checks it out for that one step. Next to the notices
+it writes `foss/notices.json` — the same content as data — and every other command here reads that file.
+
 
 ## The commands
 
@@ -25,20 +31,21 @@ Run them from the repository root.
 
 | Command | What it does |
 | :--- | :--- |
-| `npm run foss:check` | Licence check. Fails if a shipped package has no licence, a forbidden one, or one the policy does not know yet. |
-| `npm run foss:notices` | **Writes** `THIRD-PARTY-NOTICES.md` (and the short notices that go into exported HTML files). Run it after every dependency change and commit the result. |
+| `npm run foss:check` | Licence check over the committed `foss/notices.json`. Fails if a shipped package has no licence, a forbidden one, or one the policy does not know yet. |
+| `npm run foss:notices` | **Writes**, with Legattice, `THIRD-PARTY-NOTICES.md` and `foss/notices.json`, and with them the AppImage section and the short notices that go into exported HTML files. Run it after every dependency change and commit the result. |
 | `node scripts/foss/foss.mjs notices --check` | Only *compares*: fails if the committed notices no longer match the lock files. |
 | `npm run foss:audit` | Vulnerability audit. Only reports, never fails. Needs the network and the `cargo-audit` program. |
 
-They need the sources of all packages on disk first: `npm ci --ignore-scripts` and
-`cargo fetch --locked --manifest-path src-tauri/Cargo.toml`.
+`foss:notices` needs the Legattice clone (once: `git clone https://github.com/blessia-blessini/legattice ../legattice`
+in the Lattice clone; another folder with `-- --legattice <folder>`) and the sources of all packages on disk:
+`npm ci --ignore-scripts` and `cargo fetch --locked --manifest-path src-tauri/Cargo.toml`.
 
 
 ## When does it run, and what does a failure stop?
 
 | Where | Licence check + notices check | Vulnerability audit |
 | :--- | :--- | :--- |
-| On your machine, full `build-test` | runs; a failure fails the build-test | does not run |
+| On your machine, full `build-test` | the licence check runs (a failure fails the build-test); the notices check does not — it needs Legattice | does not run |
 | Pull request into `dev` | runs; a failure turns the check red | reports only |
 | Push to `dev` | runs **right after** the push; a failure turns the commit's check red. It cannot undo the push — fix it in the next commit | reports only |
 | A build by hand on a branch ("Run workflow") | runs | reports only |
@@ -122,23 +129,24 @@ So if you ever see `democrate` or `leftpad` in a report, it is test data leaking
 problem with Lattice's packages. (That once happened: the tests wrote into GitHub's real job
 summary. `foss.test.mjs` now clears that for every test.)
 
-The checks on Lattice's *real* packages are separate steps of the same job (140, 141, 145). They
+The checks on Lattice's *real* packages are separate steps of the same job (138, 140, 145). They
 read the real lock files and are not affected by anything the tests do.
 
 
 ## What to do when…
 
-**…the notices are out of date.** Someone changed a dependency (often Dependabot). Run, on that
-branch:
+**…the notices are out of date.** Someone changed a dependency (often Dependabot). In PowerShell 7 (any
+terminal works), in the Lattice clone, on that branch:
 
 ```sh
+git clone https://github.com/blessia-blessini/legattice ../legattice   # once
 npm ci --ignore-scripts
 cargo fetch --locked --manifest-path src-tauri/Cargo.toml
 npm run foss:notices
 ```
 
-and commit `THIRD-PARTY-NOTICES.md` and `src/lib/export-notices.generated.txt` together with the
-lock file change.
+and commit `THIRD-PARTY-NOTICES.md`, `foss/notices.json`, `foss/appimage-notices.md` and
+`src/lib/export-notices.generated.txt` together with the lock file change.
 
 **…the licence check fails.** Look at the package and its licence. Then either drop the package,
 or record the outcome in `foss/policy.json`: a *clarification* (the package's metadata is wrong;
@@ -174,9 +182,11 @@ decision was made about. Do not edit the SHA-1 by hand: run the Legattice scan a
 | `foss/appimage-packages.json` | The reviewed Ubuntu libraries inside the Linux AppImage |
 | `foss/export-embedded.json` | Which packages an HTML export copies into the user's file |
 | `foss/notice-additions.json` | Licences found *inside* packages by the Legattice scan and decided in its ledger; generated there, copied here (see below) |
-| `foss/licenses/` | The standard licence texts |
+| `foss/notices-config.json` | Legattice's settings for Lattice's notices: product, introduction, targets, inputs |
+| `foss/notices.json` | Generated with the notices by Legattice: every shipped package, its evaluated licence and texts, as data |
+| `foss/appimage-notices.md` | Generated: the AppImage section of the notices |
 | `scripts/foss/foss.mjs` | The command line; every check starts here |
-| `scripts/foss/*.mjs` | The parts: reading the lock files, the licence rules, the notices, the audit, the AppImage check |
+| `scripts/foss/*.mjs` | The parts: the licence rules (for the AppImage's Ubuntu libraries), the export notices, the audit, the AppImage check, the release plan |
 | `scripts/foss/assert-bundled.sh` | Unpacks each finished installer and checks the notices are inside |
 | `scripts/foss/foss.trace-cov.md` | Which requirement each part covers, and which test proves it |
 
@@ -185,4 +195,4 @@ The full design — why it works this way and what was considered instead — is
 requirements are REQ-LTTCE-FOS-00001 to 00007 in `docs/10-System-Requirements.md`.
 
 These scripts use only what Node itself provides — no npm packages of their own — because a tool
-that checks the dependencies should not add any.
+that checks the dependencies should not add any. Legattice follows the same rule.

@@ -22,7 +22,7 @@
 // END OF NOTE
 
 // UTST for REQ-LTTCE-FOS-00005 — the notices an exported document carries:
-// the embedded-package list, matching it to the inventory, the rendered text,
+// the embedded-package list, matching it to foss/notices.json, the rendered text,
 // and a cross-check that the list names every package export-document.ts
 // actually copies into an export.
 
@@ -31,18 +31,31 @@ import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { EMBEDDED_FILE, loadEmbedded, renderExportNotices, selectEmbedded } from './export-notices.mjs';
-import { loadStandardTexts } from './foss.mjs';
+import { EMBEDDED_FILE, EXPORT_NOTICES_FILE, loadEmbedded, renderExportNotices, selectEmbedded } from './export-notices.mjs';
 
 const REAL_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const ROOT = path.join(os.tmpdir(), 'export-notices-root');
 
-/** An evaluated inventory entry as `collect` builds it. */
-const entry = ({ name, version = '1.0.0', ecosystem = 'npm', texts, copyrights = [`Copyright ${name} authors`], repository = null }) => ({
-    component: { ecosystem, name, version, repository, homepage: null, dir: path.join(ROOT, 'node_modules', name) },
-    evaluation: { expression: 'MIT', chosen: [{ id: 'MIT', exception: null }] },
-    selection: { texts: texts ?? [{ id: 'MIT', source: 'package', file: 'LICENSE', text: `MIT text of ${name}` }], notices: [], copyrights },
+/** `texts` of a foss/notices.json: key -> body. */
+const TEXTS = {
+    'MIT-katex': 'MIT text of katex',
+    'MIT-a': 'MIT text of a',
+    'MIT-b': 'MIT text of b',
+    'MIT-other': 'MIT text of other',
+    'OFL-1.1': 'SIL OPEN FONT LICENSE',
+    'quote-1': 'Font: SIL Open Font License',
+    shared: 'shared text',
+    crlf: 'line one\r\nline two\r\n',
+};
+
+/** A component of foss/notices.json (Legattice's format 1). */
+const component = ({ name, version = '1.0.0', ecosystem = 'npm', texts, copyrights = [`Copyright ${name} authors`], repository = null }) => ({
+    ecosystem, name, version, used: ['MIT'], repository, copyrights,
+    texts: texts ?? [{ id: 'MIT', source: 'package', file: 'LICENSE', key: `MIT-${name}` }],
+    additions: [],
 });
+
+/** A notice addition of such a component. */
+const addition = ({ licences, copyrights = [], texts = [], quotes = [] }) => ({ topic: 'LT-cb1928bbb9', licences, copyrights, texts, quotes, unquoted: [] });
 
 
 //**************************************************************
@@ -121,103 +134,123 @@ describe('loadEmbedded', () => {
 });
 
 describe('selectEmbedded', () => {
-    const entries = [entry({ name: 'katex' }), entry({ name: 'other' }), entry({ name: 'katex', ecosystem: 'cargo' })];
+    const components = [component({ name: 'katex' }), component({ name: 'other' }), component({ name: 'katex', ecosystem: 'cargo' })];
+    const lock = (packages) => ({ packages: Object.fromEntries(Object.entries(packages).map(([k, version]) => [k, { version }])) });
 
-    it('matches by installed directory, in the order of the list', () => {
-        const picked = selectEmbedded(entries, [
+    it('matches by name and locked version, in the order of the list', () => {
+        const picked = selectEmbedded(components, [
             { lockKey: 'node_modules/other', material: 'b' },
             { lockKey: 'node_modules/katex', material: 'a' },
-        ], ROOT);
-        expect(picked.map((p) => [p.entry.component.name, p.entry.component.ecosystem, p.material])).toEqual([
+        ], lock({ 'node_modules/other': '1.0.0', 'node_modules/katex': '1.0.0' }));
+        expect(picked.map((p) => [p.component.name, p.component.ecosystem, p.material])).toEqual([
             ['other', 'npm', 'b'],
             ['katex', 'npm', 'a'],
         ]);
     });
 
-    it('distinguishes two installed copies of one package by their directory', () => {
-        const nested = { ...entry({ name: 'katex', version: '0.1.0' }) };
-        nested.component = { ...nested.component, dir: path.join(ROOT, 'node_modules', 'rehype-katex', 'node_modules', 'katex') };
-        const picked = selectEmbedded([nested, entry({ name: 'katex', version: '0.2.0' })], [{ lockKey: 'node_modules/katex', material: 'a' }], ROOT);
-        expect(picked[0].entry.component.version).toBe('0.2.0');
+    it('distinguishes two installed copies of one package by the version the lock file gives', () => {
+        const both = [component({ name: 'katex', version: '0.1.0' }), component({ name: 'katex', version: '0.2.0' })];
+        const locked = lock({ 'node_modules/katex': '0.2.0', 'node_modules/rehype-katex/node_modules/katex': '0.1.0' });
+        expect(selectEmbedded(both, [{ lockKey: 'node_modules/katex', material: 'a' }], locked)[0].component.version).toBe('0.2.0');
+        expect(selectEmbedded(both, [{ lockKey: 'node_modules/rehype-katex/node_modules/katex', material: 'a' }], locked)[0].component.version).toBe('0.1.0');
     });
 
-    it('fails for a package the inventory does not ship', () => {
-        expect(() => selectEmbedded(entries, [{ lockKey: 'node_modules/missing', material: 'a' }], ROOT)).toThrow(/node_modules\/missing.*not a shipped npm package/);
+    it('matches a scoped package, also nested under another package (review cycle 1, nit 3)', () => {
+        const scoped = [component({ name: '@scope/pkg', version: '2.0.0' }), component({ name: '@scope/pkg', version: '1.0.0' })];
+        const locked = lock({ 'node_modules/@scope/pkg': '2.0.0', 'node_modules/host/node_modules/@scope/pkg': '1.0.0' });
+        expect(selectEmbedded(scoped, [{ lockKey: 'node_modules/@scope/pkg', material: 'a' }], locked)[0].component.version).toBe('2.0.0');
+        expect(selectEmbedded(scoped, [{ lockKey: 'node_modules/host/node_modules/@scope/pkg', material: 'a' }], locked)[0].component.version).toBe('1.0.0');
+    });
+
+    it('fails for a package that is not shipped, or not in the lock file', () => {
+        expect(() => selectEmbedded(components, [{ lockKey: 'node_modules/missing', material: 'a' }], lock({ 'node_modules/missing': '1.0.0' })))
+            .toThrow(/node_modules\/missing.*not a shipped npm package/);
+        expect(() => selectEmbedded(components, [{ lockKey: 'node_modules/katex', material: 'a' }], {})).toThrow(/not a shipped npm package/);
     });
 
     it('picks the notice additions a component names by topic, and fails for one it does not have (REQ-LTTCE-FOS-00008)', () => {
-        const fonts = { topic: 'LT-cb1928bbb9', licences: ['OFL-1.1'], copyrights: [], quotes: [], unquoted: [], fileCount: 1 };
-        const katex = { ...entry({ name: 'katex' }), additions: [fonts] };
-        const picked = selectEmbedded([katex], [{ lockKey: 'node_modules/katex', material: 'fonts', topics: ['LT-cb1928bbb9'] }], ROOT);
-        expect(picked[0].additions).toEqual([fonts]);
-        expect(() => selectEmbedded([katex], [{ lockKey: 'node_modules/katex', material: 'fonts', topics: ['LT-0000000000'] }], ROOT))
+        const fonts = addition({ licences: ['OFL-1.1'] });
+        const katex = { ...component({ name: 'katex' }), additions: [fonts] };
+        const locked = lock({ 'node_modules/katex': '1.0.0' });
+        expect(selectEmbedded([katex], [{ lockKey: 'node_modules/katex', material: 'fonts', topics: [fonts.topic] }], locked)[0].additions).toEqual([fonts]);
+        expect(() => selectEmbedded([katex], [{ lockKey: 'node_modules/katex', material: 'fonts', topics: ['LT-0000000000'] }], locked))
             .toThrow(/topic LT-0000000000 of "node_modules\/katex" has no notice addition/);
     });
 });
 
 describe('renderExportNotices', () => {
-    const std = loadStandardTexts(REAL_ROOT);
-
     it('names each component with its material, licence, copyright and source', () => {
-        const text = renderExportNotices([{ entry: entry({ name: 'katex', version: '0.18.2', repository: 'https://example.org/katex' }), material: 'stylesheet and fonts' }], std);
+        const c = component({ name: 'katex', version: '0.18.2', repository: 'https://example.org/katex' });
+        const text = renderExportNotices([{ component: c, material: 'stylesheet and fonts' }], TEXTS);
         expect(text).toMatch(/^- katex 0\.18\.2 \(stylesheet and fonts\): MIT\n {2}Copyright katex authors\n {2}Source: https:\/\/example\.org\/katex$/m);
         expect(text).toMatch(/^---- MIT licence text \(katex\) ----\n\nMIT text of katex$/m);
         expect(text.endsWith('\n')).toBe(true);
     });
 
-    it('adds the licence, copyright lines and standard text of a notice addition (REQ-LTTCE-FOS-00008)', () => {
-        const fonts = { topic: 'LT-cb1928bbb9', licences: ['OFL-1.1'], copyrights: ['Copyright (c) 2009-2010 Design Science, Inc.'], quotes: [{ text: 'Font: SIL Open Font License', files: ['src/a.ts'] }], unquoted: ['fonts/a.ttf'], fileCount: 2 };
-        const text = renderExportNotices([{ entry: entry({ name: 'katex' }), material: 'fonts', additions: [fonts] }], std);
+    it('joins the licences used with AND', () => {
+        const c = { ...component({ name: 'a' }), used: ['MIT', 'OFL-1.1'] };
+        expect(renderExportNotices([{ component: c, material: 'x' }], TEXTS)).toMatch(/^- a 1\.0\.0 \(x\): MIT AND OFL-1\.1$/m);
+    });
+
+    it('adds the licence, copyright lines, text and excerpts of a notice addition (REQ-LTTCE-FOS-00008)', () => {
+        const fonts = addition({ licences: ['OFL-1.1'], copyrights: ['Copyright (c) 2009-2010 Design Science, Inc.'], texts: [{ id: 'OFL-1.1', key: 'OFL-1.1' }], quotes: [{ files: ['src/a.ts'], key: 'quote-1' }] });
+        const text = renderExportNotices([{ component: component({ name: 'katex' }), material: 'fonts', additions: [fonts] }], TEXTS);
         expect(text).toMatch(/^ {2}Also: OFL-1\.1\n {4}Copyright \(c\) 2009-2010 Design Science, Inc\.$/m);
-        expect(text).toMatch(/^---- OFL-1\.1 licence text \(katex\) ----\n\nSIL OPEN FONT LICENSE/m);
+        expect(text).toMatch(/^---- OFL-1\.1 licence text \(katex\) ----\n\nSIL OPEN FONT LICENSE$/m);
         // An excerpt from the code is labelled as one, not as a licence text (review cycle 1).
         expect(text).toMatch(/^---- OFL-1\.1 as found in the code \(katex\) ----\n\nFont: SIL Open Font License$/m);
         expect(text.match(/^---- OFL-1\.1 licence text/gm)).toHaveLength(1);
     });
 
     it('lists the licence ids of a text sorted, whatever order the addition gives (review cycle 2)', () => {
-        const both = { topic: 'LT-cb1928bbb9', licences: ['OFL-1.1', 'MIT'], copyrights: [], quotes: [{ text: 'shared excerpt', files: ['a'] }], unquoted: [], fileCount: 1 };
-        const text = renderExportNotices([{ entry: entry({ name: 'katex' }), material: 'fonts', additions: [both] }], std);
+        const both = addition({ licences: ['OFL-1.1', 'MIT'], quotes: [{ files: ['a'], key: 'quote-1' }] });
+        const text = renderExportNotices([{ component: component({ name: 'katex' }), material: 'fonts', additions: [both] }], TEXTS);
         expect(text).toMatch(/^---- MIT, OFL-1\.1 as found in the code \(katex\) ----$/m);
     });
 
     it('prints an identical licence text once, naming every component that uses it', () => {
-        const same = [{ id: 'MIT', source: 'package', file: 'LICENSE', text: 'shared text' }];
+        const same = [{ id: 'MIT', source: 'package', file: 'LICENSE', key: 'shared' }];
         const text = renderExportNotices([
-            { entry: entry({ name: 'a', texts: same }), material: 'x' },
-            { entry: entry({ name: 'b', texts: same }), material: 'y' },
-        ], std);
+            { component: component({ name: 'a', texts: same }), material: 'x' },
+            { component: component({ name: 'b', texts: same }), material: 'y' },
+        ], TEXTS);
         expect(text.match(/shared text/g)).toHaveLength(1);
         expect(text).toMatch(/---- MIT licence text \(a, b\) ----/);
     });
 
     it('names a component once under a text it uses twice', () => {
-        const twice = [
-            { id: 'MIT', source: 'package', file: 'LICENSE', text: 'same body' },
-            { id: 'MIT', source: 'package', file: 'LICENSE.md', text: 'same body' },
-        ];
-        const text = renderExportNotices([{ entry: entry({ name: 'a', texts: twice }), material: 'x' }], std);
+        const twice = [{ id: 'MIT', source: 'package', file: 'LICENSE', key: 'shared' }, { id: 'MIT', source: 'package', file: 'LICENSE.md', key: 'shared' }];
+        const text = renderExportNotices([{ component: component({ name: 'a', texts: twice }), material: 'x' }], TEXTS);
         expect(text).toMatch(/---- MIT licence text \(a\) ----/);
     });
 
-    it('uses the standard text for a package that ships no licence file', () => {
-        const text = renderExportNotices([{ entry: entry({ name: 'a', texts: [{ id: 'MIT', source: 'template' }] }), material: 'x' }], std);
-        expect(text).toMatch(/Permission is hereby granted, free of charge/);
-        expect(text).not.toMatch(/<year> <copyright holders>/);
+    it('refuses a text key that foss/notices.json does not hold', () => {
+        const c = component({ name: 'a', texts: [{ id: 'MIT', source: 'standard', key: 'MIT' }] });
+        expect(() => renderExportNotices([{ component: c, material: 'x' }], {})).toThrow(/foss\/notices\.json has no text "MIT"/);
     });
 
     it('points at the permission for Lattice\'s own styles', () => {
-        const text = renderExportNotices([{ entry: entry({ name: 'a' }), material: 'x' }], std);
+        const text = renderExportNotices([{ component: component({ name: 'a' }), material: 'x' }], TEXTS);
         expect(text).toMatch(/additional permission for exported\ndocuments/);
     });
 
     it.each([['*/'], ['</STYLE>']])('refuses text containing %s — it would end the CSS comment or the <style> element', (bad) => {
-        expect(() => renderExportNotices([{ entry: entry({ name: 'a', copyrights: [`Copyright ${bad}`] }), material: 'x' }], std)).toThrow(/CSS comment/);
+        expect(() => renderExportNotices([{ component: component({ name: 'a', copyrights: [`Copyright ${bad}`] }), material: 'x' }], TEXTS)).toThrow(/CSS comment/);
     });
 
-    it('normalises CRLF licence files to LF', () => {
-        const crlf = [{ id: 'MIT', source: 'package', file: 'LICENSE', text: 'line one\r\nline two\r\n' }];
-        expect(renderExportNotices([{ entry: entry({ name: 'a', texts: crlf }), material: 'x' }], std)).not.toMatch(/\r/);
+    it('normalises CRLF licence texts to LF', () => {
+        const c = component({ name: 'a', texts: [{ id: 'MIT', source: 'package', file: 'LICENSE', key: 'crlf' }] });
+        expect(renderExportNotices([{ component: c, material: 'x' }], TEXTS)).not.toMatch(/\r/);
+    });
+});
+
+describe('the export notices on the real tree', () => {
+    it('are what foss/notices.json and foss/export-embedded.json give (no "npm run foss:notices" forgotten)', () => {
+        const data = JSON.parse(fs.readFileSync(path.join(REAL_ROOT, 'foss', 'notices.json'), 'utf8'));
+        const lock = JSON.parse(fs.readFileSync(path.join(REAL_ROOT, 'package-lock.json'), 'utf8'));
+        const text = renderExportNotices(selectEmbedded(data.components, loadEmbedded(REAL_ROOT), lock), data.texts);
+        const committed = fs.readFileSync(path.join(REAL_ROOT, EXPORT_NOTICES_FILE), 'utf8').replace(/\r\n/g, '\n');
+        expect(committed).toBe(text);
     });
 });
 

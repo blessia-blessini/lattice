@@ -34,8 +34,6 @@ import { CATEGORY_RANK, evaluateExpression, formatExpression, parseExpression } 
 
 /** The licence types `types` in policy.json may use, copyleft first. */
 export const LICENCE_TYPES = Object.freeze(['strong-copyleft', 'weak-copyleft', 'permissive', 'public-domain']);
-/** The types whose components the notices name one by one. */
-export const COPYLEFT_TYPES = Object.freeze(['strong-copyleft', 'weak-copyleft']);
 /**
  * Linkages that are not part of Lattice's own executable or bundle, and the
  * policy section consulted first for them: a library the dynamic linker
@@ -166,26 +164,6 @@ export function classifyLeaf(leaf, policy, linkage) {
 
 
 //**************************************************************
-// obligationNote
-//**************************************************************
-/**
- * The obligation note for a licence leaf a component is used under, or null.
- * Same lookup order as `classifyLeaf`: the linkage's section first, then
- * the general `obligation` list.
- * @param {{id: string, exception: string|null}} leaf
- * @param {object} policy
- * @param {string} [linkage]
- * @returns {string|null}
- */
-export function obligationNote(leaf, policy, linkage) {
-    const note = policy[LINKAGE_SECTIONS[linkage]]?.obligation[linkageKey(leaf)];
-    if (note) return note;
-    return policy.obligation[leaf.id] ?? null;
-}
-// obligationNote END ******************************************
-
-
-//**************************************************************
 // sameComponent
 //**************************************************************
 /**
@@ -292,21 +270,3 @@ export function unusedPolicyEntries(policy, components) {
     return unused;
 }
 // unusedPolicyEntries END *************************************
-
-
-//**************************************************************
-// licenceTypeMap
-//**************************************************************
-/**
- * The policy's "types" as a licence id -> type lookup.
- * @param {object} policy validated policy
- * @returns {Record<string, string>}
- */
-export function licenceTypeMap(policy) {
-    const map = {};
-    for (const [type, ids] of Object.entries(policy.types ?? {})) {
-        for (const id of ids) map[id] = type;
-    }
-    return map;
-}
-// licenceTypeMap END ******************************************

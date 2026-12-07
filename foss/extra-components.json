@@ -1,5 +1,5 @@
 {
-  "$comment": "Components that ship in Lattice but that neither Cargo.lock nor package-lock.json reports. Each needs name, version, license (SPDX), copyrights, linkage and platforms ('all' or a list of target labels from scripts/foss/cargo-inventory.mjs). Linux AppImage system libraries are reviewed separately, in foss/appimage-packages.json (REQ-LTTCE-FOS-00006). The AppImage bundler parts (linkage 'separate-program': programs of their own that Lattice does not link with) carry \"appImage\": \"files\" names the paths they occupy in the unpacked AppImage, \"runtimeCommit\" the type2-runtime commit whose build recipe (src/runtime/Makefile LIBS, scripts/common/install-dependencies.sh) was reviewed for the runtime and its statically linked parts listed after it; a different commit in a built AppImage fails the gate.",
+  "$comment": "Components that ship in Lattice but that neither Cargo.lock nor package-lock.json reports. Each needs name, version, license (SPDX), copyrights, linkage and platforms; a copyleft one also sourceArchive, where the source of exactly that version is ('all' or a list of target labels from foss/notices-config.json). Linux AppImage system libraries are reviewed separately, in foss/appimage-packages.json (REQ-LTTCE-FOS-00006). The AppImage bundler parts (linkage 'separate-program': programs of their own that Lattice does not link with) carry \"appImage\": \"files\" names the paths they occupy in the unpacked AppImage, \"runtimeCommit\" the type2-runtime commit whose build recipe (src/runtime/Makefile LIBS, scripts/common/install-dependencies.sh) was reviewed for the runtime and its statically linked parts listed after it; a different commit in a built AppImage fails the gate.",
   "components": [
     {
       "name": "Rust standard library (std, core, alloc)",
@@ -41,7 +41,8 @@
       "platforms": [
         "linux-x64",
         "linux-arm64"
-      ]
+      ],
+      "sourceArchive": "https://github.com/libfuse/libfuse/releases/download/fuse-3.15.0/fuse-3.15.0.tar.xz, with the mount.c patch of https://github.com/AppImage/type2-runtime/tree/fedfad51acc2860b2916a1eef32ba4a500ff31ef"
     },
     {
       "name": "squashfuse (in the AppImage type 2 runtime)",

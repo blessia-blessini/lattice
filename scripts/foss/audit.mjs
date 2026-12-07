@@ -41,7 +41,7 @@ import { execFile } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { promisify } from 'util';
-import { escapeInline } from './notices-render.mjs';
+import { escapeInline } from './markdown.mjs';
 
 const execFileAsync = promisify(execFile);
 

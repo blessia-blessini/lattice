@@ -363,19 +363,16 @@ try {
         exit $frontendResult
     }
 
-    # 2c. FOSS: licence gate + notices drift (REQ-LTTCE-FOS-00002 / 00004).
-    #     Local only: on CI the dedicated foss-compliance job runs it once,
-    #     instead of once per build leg (~45 s each: cargo metadata x 8 targets).
+    # 2c. FOSS: licence gate over the committed foss/notices.json (REQ-LTTCE-FOS-00004).
+    #     Local only: on CI the dedicated foss-compliance job runs it once per build.
+    #     Whether the notices are up to date is checked there too, with Legattice
+    #     (foss.mjs notices --check), not here: that needs a Legattice clone.
     if ($env:GITHUB_ACTIONS -ne "true") {
-        Write-Output "Running FOSS licence gate and notices check..."
+        Write-Output "Running FOSS licence gate..."
         Push-Location ..
         try {
             node scripts/foss/foss.mjs check
             $fossResult = $LASTEXITCODE
-            if ($fossResult -eq 0) {
-                node scripts/foss/foss.mjs notices --check
-                $fossResult = $LASTEXITCODE
-            }
         }
         finally {
             Pop-Location

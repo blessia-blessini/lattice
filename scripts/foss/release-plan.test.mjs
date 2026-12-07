@@ -29,7 +29,6 @@ import os from 'os';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { commandCompareAdditions, commandReleaseGate, commandReleasePlan, parseArgs } from './foss.mjs';
-import { additionsIntro } from './notices-render.mjs';
 import { additionsDifference, canonicalJson, deepScanSetting, gateCheatSheet, gateReasons, LEGATTICE_URL, licenceCheckPlan, releaseKind, SCAN_FIX } from './release-plan.mjs';
 
 const quiet = { log: () => {}, warn: () => {}, error: () => {} };
@@ -306,7 +305,7 @@ describe('release-plan and compare-additions commands', () => {
     });
 
     // Run 43324816118 (2026-11-12): the same 28 additions, only the Legattice ledger
-    // commit differed -- and the notices text names it (additionsIntro). A text diff
+    // commit differed -- and the notices text names it (Legattice's additionsIntro). A text diff
     // of the notices called that a change; the comparison must be by content.
     it('compare-additions: the same additions from another Legattice ledger commit are no change', () => {
         const committedSource = { product: { repository: 'o/p', ref: 'a' }, date: '2026-11-08', legattice: '7dbda7b1', run: 'r1' };
@@ -315,7 +314,6 @@ describe('release-plan and compare-additions commands', () => {
             JSON.stringify({ format: 1, source: committedSource, additions: [addition('LT-0000000001')] }));
         const fresh = path.join(root, 'fresh.json');
         fs.writeFileSync(fresh, JSON.stringify({ format: 1, source: scanSource, additions: [addition('LT-0000000001')] }));
-        expect(additionsIntro(committedSource)).not.toBe(additionsIntro(scanSource));
         expect(commandCompareAdditions({ root, fresh, env: { GITHUB_OUTPUT: out } }, quiet)).toBe(0);
         expect(outputs()).toEqual({ changed: 'false' });
     });

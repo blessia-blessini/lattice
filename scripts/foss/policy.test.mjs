@@ -30,7 +30,7 @@ import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { classifyLeaf, evaluateComponent, licenceTypeMap, loadPolicy, obligationNote, unusedPolicyEntries, validatePolicy } from './policy.mjs';
+import { classifyLeaf, evaluateComponent, loadPolicy, unusedPolicyEntries, validatePolicy } from './policy.mjs';
 
 const TODAY = '2026-10-20';
 const base = () => validatePolicy({
@@ -68,10 +68,6 @@ describe('validatePolicy', () => {
         expect(() => validatePolicy({ types: { copyleft: ['GPL-3.0-only'] } })).toThrow(/unknown licence type "copyleft"/);
         expect(() => validatePolicy({ allowed: ['MIT'], types: { permissive: 'MIT' } })).toThrow(/must be an array/);
         expect(() => validatePolicy({ types: { permissive: null } })).toThrow(/must be an array/);
-    });
-
-    it('turns "types" into an id -> type lookup', () => {
-        expect(licenceTypeMap(base())).toMatchObject({ MIT: 'permissive', 'MPL-2.0': 'weak-copyleft' });
     });
 
     it('loads the real policy file', () => {
@@ -201,7 +197,6 @@ describe('sharedLibrary — licences only for libraries loaded at run time (REQ-
     it('admits the LGPL for a shared library, with its obligation', () => {
         const r = evaluateComponent(lib('LGPL-2.1-or-later'), shared(), TODAY);
         expect(r).toMatchObject({ pass: true, category: 'obligation' });
-        expect(obligationNote({ id: 'LGPL-2.1-or-later', exception: null }, shared(), 'shared-library')).toBe('replaceable; source offered');
     });
 
     it.each([['cargo', 'linked'], ['npm', 'linked'], ['cargo', 'build-time']])(
@@ -209,7 +204,6 @@ describe('sharedLibrary — licences only for libraries loaded at run time (REQ-
         (ecosystem, linkage) => {
             const r = evaluateComponent({ ...comp('LGPL-2.1-or-later'), ecosystem, linkage }, shared(), TODAY);
             expect(r).toMatchObject({ pass: false, category: 'review' });
-            expect(obligationNote({ id: 'LGPL-2.1-or-later', exception: null }, shared(), linkage)).toBeNull();
         },
     );
 
@@ -244,9 +238,8 @@ describe('separateProgram — licences only for programs Lattice does not link w
     });
     const part = (license, linkage = 'separate-program') => ({ ecosystem: 'other', name: 'libfuse (in the runtime)', version: '3.15.0', license, linkage, dir: null });
 
-    it('admits its own licences for a separate program, with its own obligation note', () => {
+    it('admits its own licences for a separate program, with its obligation', () => {
         expect(evaluateComponent(part('LGPL-2.1-only'), separate(), TODAY)).toMatchObject({ pass: true, category: 'obligation' });
-        expect(obligationNote({ id: 'LGPL-2.1-only', exception: null }, separate(), 'separate-program')).toBe('separate program; source public');
     });
 
     it('keeps each linkage to its own section', () => {
@@ -267,7 +260,6 @@ describe('foss/policy.json on the real tree — sharedLibrary and separateProgra
     it('admits the runtime\'s LGPL-2.1-only libfuse as a separate program, and not for a crate', () => {
         const fuse = { ecosystem: 'other', name: 'libfuse', version: '3.15.0', license: 'LGPL-2.1-only', linkage: 'separate-program', dir: null };
         expect(evaluateComponent(fuse, real, TODAY).pass).toBe(true);
-        expect(obligationNote({ id: 'LGPL-2.1-only', exception: null }, real, 'separate-program')).toMatch(/separate program/);
         expect(evaluateComponent({ ...fuse, ecosystem: 'cargo', linkage: 'linked' }, real, TODAY).pass).toBe(false);
     });
 

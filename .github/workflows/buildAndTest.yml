@@ -1963,8 +1963,8 @@ jobs:
   # JOB 5: BRING THE SCAN'S NOTICES BACK  (every build with Legattice, after a successful scan; REQ-LTTCE-FOS-00009)
   #   The installers carry the committed notices. When the notices made from
   #   this build's scan differ in content, this opens a pull request with
-  #   foss/notice-additions.json and the two notices files as the scan made
-  #   them -- into dev for a tag, into the built branch for a build by hand.
+  #   foss/notice-additions.json and the generated notices files as the scan
+  #   made them -- into dev for a tag, into the built branch for a build by hand.
   #   Merging it is the maintainer's approval; on a release, release-gate has
   #   blocked the publication, and a new tag then builds with them and passes.
   #   A failed scan opens nothing: release-gate reports what to correct.
@@ -2018,7 +2018,7 @@ jobs:
         KIND: ${{ needs.setup.outputs.kind }}
       run: |
         set -euo pipefail
-        NOTICES="THIRD-PARTY-NOTICES.md src/lib/export-notices.generated.txt"
+        NOTICES="THIRD-PARTY-NOTICES.md foss/notices.json foss/appimage-notices.md src/lib/export-notices.generated.txt"
         SHORT=$(git rev-parse --short=12 HEAD)
         BRANCH="foss-notices-${SHORT}"
         AFTER="merge it."
@@ -2048,7 +2048,7 @@ jobs:
         # the branch is pushed by then and a re-run reuses it.
         if ! URL=$(gh pr create --base "$BASE" --head "$BRANCH" \
           --title "CHORE: Bring the notices of the ${REF_NAME} scan (${SHORT}) to ${BASE}" \
-          --body "The Legattice scan of ${REF_NAME} at ${SHORT} decided other notice additions than the committed ones. This brings \`foss/notice-additions.json\`, \`THIRD-PARTY-NOTICES.md\` and \`src/lib/export-notices.generated.txt\` to ${BASE} as the scan made them; ${AFTER} Made by run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}." \
+          --body "The Legattice scan of ${REF_NAME} at ${SHORT} decided other notice additions than the committed ones. This brings \`foss/notice-additions.json\` and the notices generated from it (\`THIRD-PARTY-NOTICES.md\`, \`foss/notices.json\`, \`foss/appimage-notices.md\`, \`src/lib/export-notices.generated.txt\`) to ${BASE} as the scan made them; ${AFTER} Made by run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}." \
           2> pr-create-error.txt); then
           cat pr-create-error.txt >&2
           SETTINGS="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/settings/actions"

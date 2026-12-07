@@ -324,19 +324,22 @@ npm run test:coverage
 Vitest runs all React/TypeScript tests (components, hooks, rehype plugins,
 StaticRuntime mock) and produces a separate frontend coverage report.
 
-### Step 2c — FOSS licence gate and notices drift (local runs only)
+### Step 2c — FOSS licence gate (local runs only)
 ```
-node scripts/foss/foss.mjs check            # every shipped component vs foss/policy.json
-node scripts/foss/foss.mjs notices --check  # THIRD-PARTY-NOTICES.md matches the lock files
+node scripts/foss/foss.mjs check            # every shipped component of foss/notices.json vs foss/policy.json
 ```
-REQ-LTTCE-FOS-00002 / 00004. About 45 s (`cargo metadata` for 8 targets). Skipped when
-`GITHUB_ACTIONS=true`: on CI the job `foss-compliance` runs both once instead of once per leg. The unit
+REQ-LTTCE-FOS-00004. About a second: it reads the committed `foss/notices.json`. Skipped when
+`GITHUB_ACTIONS=true`: on CI the job `foss-compliance` runs it once instead of once per leg. Whether the
+notices match the lock files (`foss.mjs notices --check`, REQ-LTTCE-FOS-00002) is checked on CI only, in
+that job (step 138): it runs Legattice, which the job checks out (step 101), about 45 s (`cargo metadata`
+for 8 targets). Locally the export notices are still re-rendered from the committed `foss/notices.json` by
+a unit test (`export-notices.test.mjs`). The unit
 tests of `scripts/foss/` (`*.test.mjs`) run with the frontend suite in step 2b locally; on CI the build legs
 check out without `scripts/foss/` and `foss/` (proving the product does not depend on them, steps 100/101),
 so the `foss-compliance` job runs those tests instead (step 144). The unit tests of `scripts/release/`
 (`release-mentions.test.mjs`, CSTR-LTTCE-BLD-00002) are checked out everywhere and run with the frontend
-suite, locally and on every build leg. A stale notices file is
-fixed with `npm run foss:notices`. The same job (`foss-compliance.yml`) runs on every pull request into
+suite, locally and on every build leg. Stale notices are fixed with `npm run foss:notices`, with a
+Legattice clone beside the Lattice clone (`../legattice`) or named by `--legattice <folder>`. The same job (`foss-compliance.yml`) runs on every pull request into
 `dev`, Dependabot's included, and on every push to `dev`; on failure its job summary lists the failing
 components or the stale files and the commands that regenerate them.
 
@@ -389,7 +392,7 @@ Step 1d   cargo run --example export_demo                    → CLI export chec
 Step 1e   cargo run --example app_screenshot                 → screenshot (documentation, never fails)
 Step 1f   cargo run --example paste_image_e2e                → paste-image check (Linux only)
 Step 2b   npm run test:coverage                              → frontend coverage (separate)
-Step 2c   node scripts/foss/foss.mjs check / notices --check → FOSS gate + drift (local only)
+Step 2c   node scripts/foss/foss.mjs check                  → FOSS gate (local only)
 Step 3    cargo clippy -- -D warnings                        → linter
 Step 4    cargo llvm-cov report --html                       → combined HTML from 1+1b+1b2+1c
           cargo llvm-cov report                              → text summary to console
