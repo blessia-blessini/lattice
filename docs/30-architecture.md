@@ -2285,12 +2285,12 @@ folder of its own; WebView2 honours it over the folder Tauri passes. Ignored off
 ┌───────────────────────────────────┐   ┌──────────────────────────────┐   ┌──────────────────────────────┐
 │ job foss-compliance (ubuntu)       │   │ 350 tauri build: bundle      │   │ publish-release-site         │
 │  cargo fetch --locked, npm ci      │   │   .resources = LICENSE +     │   │  needs release-gate          │
-│  foss notices --check(drift)──FAIL │   │   THIRD-PARTY-NOTICES.md     │   │  903.1 release files (965)   │
+│  138 notices --check (drift)──FAIL │   │   THIRD-PARTY-NOTICES.md     │   │  903.1 release files (965)   │
 │   (Legattice, checked out at 101)  │   │ 355 MSIX: same resource map  │   │   into staging/ → attested,  │
-│  foss check          (gate) ──FAIL │   │                              │   │                              │
+│  140 gate                   ──FAIL │   │                              │   │                              │
 │                                    │   │                              │   │        SHA256SUMS, release   │
 │  144 vitest scripts/foss           │   │ 390 assert-bundled.sh: unpack│   │  905 release page links them │
-│  145 foss audit (on tags) ──FAIL   │   │   every package, cmp files   │   └──────────────────────────────┘
+│  145 audit (on tags)      ──FAIL   │   │   every package, cmp files   │   └──────────────────────────────┘
 └───────────────────────────────────┘   │ 392 AppImage SBOM → release- │
                                         │   gate 965 (release-files)   │
                                         │ (100/101: built WITHOUT      │
@@ -2619,7 +2619,7 @@ own checks never wait for the slow scan. Applying them is part of Legattice's `n
 - **Trust, not re-scan**: Lattice does not re-run ScanCode. It checks that each file it quotes is byte for byte
   the one the decision was made on (SHA-1 from the scan: integrity against drift, not a defence against an
   adversary who can edit the repository) and that each added licence fits `foss/policy.json`; either failing
-  fails `check` and `notices`. File paths must be relative, forward-slash, without `.`/`..` segments, drives or
+  fails Legattice's `gate` and `notices`. File paths must be relative, forward-slash, without `.`/`..` segments, drives or
   backslashes — one rule on every OS — and a file is read only if its real path (links resolved) stays inside
   the package. A topic named in "embedded" without an addition fails `notices` (Legattice), before the gate.
 - **Quoting**: ranges of one file at most 10 lines apart are quoted as one span (a licence block reported in

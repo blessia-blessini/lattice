@@ -53,7 +53,7 @@
  * licence text. An export is such a copy, so the `<style>` element opens with
  * them as a CSS comment: `export-notices.generated.txt`, written by
  * `npm run foss:notices` from the same inventory as THIRD-PARTY-NOTICES.md and
- * kept current by `foss notices --check`.
+ * kept current by Legattice's `notices --check` (foss-compliance.yml step 138).
  *
  * This module carries ~350 KB of font data, so `App.tsx` loads it with a
  * dynamic `import()` on the export path only; an interactive launch never

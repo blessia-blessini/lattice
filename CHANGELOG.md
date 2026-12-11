@@ -7,6 +7,7 @@ Edit the section for your next version **before** pushing the release tag like v
 ## v0.3.65
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- DOCS: Remove stale wrapper names after the Legattice move; review cycle 1 of BL-12 AppImage move
 - REFACTOR: Call Legattice directly; its AppImage check and audit tools move there (BL-12)
 - FIX: Audit time limit also lets the process exit; review cycle 3 of b-v0.3.65
 - FIX: Audit time limit holds with a process tree; review cycle 2 of b-v0.3.65
