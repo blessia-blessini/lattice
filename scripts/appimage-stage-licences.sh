@@ -39,7 +39,7 @@
 # /usr/share/common-licenses (links dereferenced). It writes a Tauri config
 # that maps both into the AppImage; the build passes it with
 #   npm run tauri build -- --config <stage>/tauri.conf.json
-# It changes nothing outside <stage>. foss.mjs appimage (CI step 391) then
+# It changes nothing outside <stage>. Legattice's appimage command (CI step 391) then
 # checks the result.
 #
 # Usage: appimage-stage-licences.sh [<stage dir>]

@@ -1,5 +1,5 @@
 {
-  "$comment": "Licence policy of the FOSS compliance line (scripts/foss/foss.mjs, REQ-LTTCE-FOS-00004). Lattice is offered under AGPL-3.0-or-later and, alternatively, under a commercial licence, so every shipped third-party component must fit BOTH. A licence not listed in any category is 'review' and fails the gate until it is classified here or excepted below.",
+  "$comment": "Licence policy of the FOSS compliance line (Legattice's gate, REQ-LTTCE-FOS-00004). Lattice is offered under AGPL-3.0-or-later and, alternatively, under a commercial licence, so every shipped third-party component must fit BOTH. A licence not listed in any category is 'review' and fails the gate until it is classified here or excepted below.",
   "outbound": ["AGPL-3.0-or-later", "LicenseRef-Lattice-Commercial"],
 
   "allowed": [

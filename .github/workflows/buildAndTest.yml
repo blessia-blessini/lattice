@@ -352,8 +352,8 @@ jobs:
       contents: read
       actions: read
     # @v1: Legattice's major version (ARCH-LTTCE-FOS-00009), the same ref as
-    # foss-compliance.yml step 101 and release-gate step 963 -- change all
-    # three together. An input or secret passed below must be declared in
+    # foss-compliance.yml step 101, build-and-test step 391a and release-gate
+    # step 963 -- change all four together. An input or secret passed below must be declared in
     # Legattice at v1 first, or GitHub refuses the call and every run of this workflow fails
     # at its start -- also one that does not use Legattice: the call is
     # checked when the run starts, before this job's condition.
@@ -806,6 +806,18 @@ jobs:
       # /foss/ too: step 391 checks the AppImage against foss/appimage-packages.json.
       run: git sparse-checkout add '/scripts/foss/' '/foss/'
 
+    # Legattice's appimage command (step 391). Not part of the build: checked
+    # out after it, beside the product, and only run. No credentials.
+    - name: 391a. Checkout Legattice (the AppImage check)
+      if: matrix.config.linux != '' && matrix.config.publish != 'no'
+      uses: actions/checkout@v6
+      with:
+        repository: blessia-blessini/legattice
+        # v1, as scan.yml@v1 (ARCH-LTTCE-FOS-00009).
+        ref: v1
+        path: legattice-tool
+        persist-credentials: false
+
     - name: 390. FOSS - licence files inside the installers
       if: matrix.config.platform != 'ios' && matrix.config.platform != 'android'
       shell: bash
@@ -849,12 +861,14 @@ jobs:
 
     # REQ-LTTCE-FOS-00006: every library in the AppImage must come from a package
     # reviewed in foss/appimage-packages.json, with an unchanged copyright file and
-    # a licence the policy admits for shared libraries. Runs on the machine that
-    # built it, so dpkg knows the exact packages; writes the AppImage SBOM.
+    # a licence the policy admits for shared libraries. Legattice's appimage
+    # command (its docs/notices.md, 8) runs on the machine that built it, so dpkg
+    # knows the exact packages; it writes the AppImage SBOM.
     # Not on a test-only leg: its AppImage is never published, and the reviewed
     # package list describes the 24.04 image the published one is built on.
     - name: 391. FOSS - AppImage system libraries (Linux)
       if: matrix.config.linux != '' && matrix.config.publish != 'no'
+      timeout-minutes: 15
       shell: bash
       env:
         APPIMAGE_TARGET: linux-${{ matrix.config.linux }}
@@ -866,7 +880,7 @@ jobs:
         work="$(mktemp -d)"
         chmod +x "${images[0]}"
         (cd "$work" && "$GITHUB_WORKSPACE/${images[0]}" --appimage-extract >/dev/null)
-        node scripts/foss/foss.mjs appimage --appimage "${images[0]}" --root "$work/squashfs-root" --target "$APPIMAGE_TARGET" --out-dir foss-appimage
+        node legattice-tool/src/scan/cli.mjs appimage --product . --appimage "${images[0]}" --unpacked "$work/squashfs-root" --target "$APPIMAGE_TARGET" --out-dir foss-appimage
 
     - name: 392. Upload AppImage SBOM (Linux)
       if: always() && matrix.config.linux != '' && matrix.config.publish != 'no'
@@ -1085,6 +1099,7 @@ jobs:
         merge-multiple: true
 
     - name: 965. Release files (SBOM archive, notices)
+      timeout-minutes: 10
       shell: bash
       run: |
         set -euo pipefail
@@ -1094,7 +1109,7 @@ jobs:
         include=()
         if [ "${#appimage[@]}" -gt 0 ]; then include=(--include "$(IFS=,; echo "${appimage[*]}")"); fi
         # Every target of the build matrix except iOS, which is not built yet.
-        node scripts/foss/foss.mjs release-files --legattice legattice-tool --out-dir release-files \
+        node legattice-tool/src/scan/cli.mjs release-files --product . --out-dir release-files \
           --targets x86_64-pc-windows-msvc,aarch64-pc-windows-msvc,x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin,aarch64-linux-android \
           "${include[@]}"
         ls -l release-files

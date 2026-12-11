@@ -1,5 +1,5 @@
 {
-  "$comment": "Settings of the third-party notices, made by Legattice (command notices / action notices, see its docs/notices.md): THIRD-PARTY-NOTICES.md and foss/notices.json. The cargo targets are also the targets of Lattice's own FOSS commands (scripts/foss/foss.mjs). systemPackages: the Ubuntu packages the Linux AppImage carries (foss/appimage-packages.json), judged by Legattice with foss/policy.json and written as their own section (REQ-LTTCE-FOS-00006).",
+  "$comment": "Settings of the third-party notices, made by Legattice (command notices / action notices, see its docs/notices.md): THIRD-PARTY-NOTICES.md and foss/notices.json. The cargo targets are also the targets of Legattice's sbom, release-files and appimage commands. systemPackages: the Ubuntu packages the Linux AppImage carries (foss/appimage-packages.json), judged by Legattice with foss/policy.json and written as their own section (REQ-LTTCE-FOS-00006).",
   "format": 1,
   "product": {
     "name": "Lattice",

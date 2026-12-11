@@ -20,9 +20,12 @@ them.
 
 Reading the lock files, choosing each package's licence text and writing `THIRD-PARTY-NOTICES.md` is
 done by **Legattice**, the stand-alone licence tool (github.com/blessia-blessini/legattice), which other
-products use the same way. Lattice does not install it: `npm run foss:notices` runs it from a clone
-beside the Lattice clone (`../legattice`), and CI checks it out for that one step. Next to the notices
-it writes `foss/notices.json` — the same content as data — and every other command here reads that file.
+products use the same way. So are the licence check, the SBOMs, the vulnerability audit and the check of
+the Linux AppImage. Lattice does not install it and keeps no code around it: the `npm run foss:…` scripts
+and the CI steps call Legattice's command line directly, from a clone beside the Lattice clone
+(`../legattice`) or, on CI, a checkout of it. Next to the notices it writes `foss/notices.json` — the
+same content as data — and its other commands read that file. What stays here is Lattice's own: the
+release plan and release gate (`foss.mjs`), and the check that the installers carry the notices.
 
 
 ## The commands
@@ -33,12 +36,13 @@ Run them from the repository root.
 | :--- | :--- |
 | `npm run foss:check` | Licence check over the committed `foss/notices.json`, by Legattice's `gate` command. Fails if a shipped package has no licence, a forbidden one, or one the policy does not know yet, or if the notices are older than `foss/appimage-packages.json`. Needs the Legattice clone too. |
 | `npm run foss:notices` | **Writes**, with Legattice, `THIRD-PARTY-NOTICES.md` and `foss/notices.json`, and with them the AppImage section and the short notices that go into exported HTML files. Run it after every dependency change and commit the result. |
-| `node scripts/foss/foss.mjs notices --check` | Only *compares*: fails if the committed notices no longer match the lock files. |
-| `npm run foss:audit` | Vulnerability audit: runs `npm audit` and `cargo audit`, and Legattice's `audit` command sorts what they find. Only reports, never fails. Needs the network, the `cargo-audit` program and the Legattice clone. |
+| `npm run foss:notices -- --check` | Only *compares*: fails if the committed notices no longer match the lock files. |
+| `npm run foss:audit` | Vulnerability audit: Legattice's `audit` command runs `npm audit` and `cargo audit` and sorts what they find. Only reports, never fails. Needs the network, the `cargo-audit` program and the Legattice clone. |
 
-`foss:notices` needs the Legattice clone (once: `git clone https://github.com/blessia-blessini/legattice ../legattice`
-in the Lattice clone; another folder with `-- --legattice <folder>`) and the sources of all packages on disk:
-`npm ci --ignore-scripts` and `cargo fetch --locked --manifest-path src-tauri/Cargo.toml`.
+All three need the Legattice clone beside Lattice (once, in the Lattice clone:
+`git clone https://github.com/blessia-blessini/legattice ../legattice`). `foss:notices` also needs the sources
+of all packages on disk: `npm ci --ignore-scripts` and `cargo fetch --locked --manifest-path src-tauri/Cargo.toml`.
+The AppImage check (Legattice's `appimage` command) only runs on CI, on the Linux machine that built the AppImage.
 
 
 ## When does it run, and what does a failure stop?
@@ -179,13 +183,13 @@ decision was made about. Do not edit the SHA-1 by hand: run the Legattice scan a
 | `foss/policy.json` | Which licences are allowed, denied, or need review; clarifications and exceptions |
 | `foss/advisory-exceptions.json` | Accepted vulnerability advisories, each with a reason and an expiry date (named in `foss/notices-config.json` as `advisoryExceptions`) |
 | `foss/extra-components.json` | Shipped parts no lock file lists (e.g. the Rust standard library) |
-| `foss/appimage-packages.json` | The reviewed Ubuntu libraries inside the Linux AppImage |
+| `foss/appimage-packages.json` | The reviewed Ubuntu libraries inside the Linux AppImage, and which of its files are Lattice's own (`own`) or written by the build (`generated`) |
 | `foss/notices-config.json` → `embedded` | Which packages an HTML export copies into the user's file; Legattice writes their notices into `src/lib/export-notices.generated.txt` |
 | `foss/notice-additions.json` | Licences found *inside* packages by the Legattice scan and decided in its ledger; generated there, copied here (see below) |
 | `foss/notices-config.json` | Legattice's settings for Lattice's notices: product, introduction, targets, inputs |
 | `foss/notices.json` | Generated with the notices by Legattice: every shipped package, its evaluated licence and texts, as data |
-| `scripts/foss/foss.mjs` | The command line; every check starts here |
-| `scripts/foss/*.mjs` | The parts: running the audit tools, the AppImage check, the release plan |
+| `scripts/foss/foss.mjs` | The release plan and the release gate: which kind of build, and whether it may be published |
+| `scripts/foss/release-plan.mjs`, `markdown.mjs` | Their logic, and Markdown for the job summaries |
 | `scripts/foss/assert-bundled.sh` | Unpacks each finished installer and checks the notices are inside |
 | `scripts/foss/foss.trace-cov.md` | Which requirement each part covers, and which test proves it |
 
