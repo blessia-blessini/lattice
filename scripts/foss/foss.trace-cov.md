@@ -139,8 +139,9 @@ Format: `IMPL-ID` **covers** `REQ-ID` / `ARCH-ID`
 - STST `assert-bundled.sh`, CI step 390 — locally verified only for MSIX (an old package fails, a package
   with the files passes next to a decoy LICENSE, no package fails); NSIS, deb, AppImage and dmg run on CI.
 - UTST `audit.test.mjs` (REQ-LTTCE-FOS-00007) — the two command lines (npm through the shell as one constant
-  line, cargo on `src-tauri/Cargo.lock`), a 10-minute limit of its own that settles a never-ending run and stops the child, also with a real
-  grandchild holding the output pipes; a run stopped at the limit or by a signal fails even with
+  line, cargo on `src-tauri/Cargo.lock`), a 10-minute limit of its own that settles a never-ending run and stops the child; with a real
+  grandchild holding the output pipes, the limit settles the run and the process still exits (own Node
+  process, grandchild proven by a marker file); whitespace-only stderr falls back to the error message; a run stopped at the limit or by a signal fails even with
   partial output; a report printed with exit 1 kept; the error line of stderr (else its
   last line) when a tool cannot run, and "no output"; `writeAuditReports` writes each report (both passed on when both report) and leaves a tool
   that could not report out, with its error. Parsing, exceptions, statuses and the summary moved to Legattice

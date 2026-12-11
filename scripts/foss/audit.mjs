@@ -62,8 +62,9 @@ export const AUDIT_TOOLS = Object.freeze([
  * report, not a failure. A run stopped at the time limit or by a signal is a
  * failure, even with partial output. The limit is a timer of its own: it
  * settles the run at the limit even when a grandchild (npm under the shell,
- * cargo-audit under cargo) keeps the output pipes open, and stops the direct
- * child; a grandchild left running ends with the CI job.
+ * cargo-audit under cargo) keeps the output pipes open, stops the direct
+ * child and closes this side of its pipes, so this process can still exit; a
+ * grandchild left running ends with the CI job.
  * @param {typeof AUDIT_TOOLS[number]} tool
  * @param {string} root repository root
  * @param {typeof execFileAsync} [exec] injectable for tests
@@ -72,15 +73,19 @@ export const AUDIT_TOOLS = Object.freeze([
  * @throws {Error} when the tool cannot run or prints nothing
  */
 export async function runAuditTool(tool, root, exec = execFileAsync, limitMs = AUDIT_TIMEOUT_MS) {
-    const running = exec(tool.file, tool.args, { cwd: root, shell: tool.shell, maxBuffer: 64 * 1024 * 1024 });
     let timer;
-    const limit = new Promise((_, reject) => {
-        timer = setTimeout(() => {
-            running.child?.kill();
-            reject(Object.assign(new Error('time limit'), { killed: true }));
-        }, limitMs);
-    });
     try {
+        const running = exec(tool.file, tool.args, { cwd: root, shell: tool.shell, maxBuffer: 64 * 1024 * 1024 });
+        const limit = new Promise((_, reject) => {
+            timer = setTimeout(() => {
+                const child = running.child;
+                child?.kill();
+                // A grandchild may hold the pipes; closing this side lets this process exit.
+                for (const stream of [child?.stdin, child?.stdout, child?.stderr]) stream?.destroy();
+                child?.unref?.();
+                reject(Object.assign(new Error('time limit'), { killed: true }));
+            }, limitMs);
+        });
         const { stdout } = await Promise.race([running, limit]);
         if (stdout.trim()) return stdout;
         throw Object.assign(new Error('no output'), { stdout, stderr: '' });
@@ -89,7 +94,7 @@ export async function runAuditTool(tool, root, exec = execFileAsync, limitMs = A
         if (e.signal) throw new Error(`${tool.label} failed: stopped by ${e.signal}`);
         if (typeof e.stdout === 'string' && e.stdout.trim()) return e.stdout;
         // cargo puts a "help:" line after its "error:" line; the error says more.
-        const lines = (e.stderr || e.message || '').toString().trim().split('\n').map((l) => l.trim());
+        const lines = (e.stderr?.toString().trim() || e.message || '').toString().trim().split('\n').map((l) => l.trim());
         throw new Error(`${tool.label} failed: ${lines.find((l) => /^error\b/i.test(l)) ?? lines.pop()}`);
     } finally {
         clearTimeout(timer);

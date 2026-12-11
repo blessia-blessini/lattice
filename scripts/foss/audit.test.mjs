@@ -29,6 +29,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { execFile } from 'child_process';
+import { pathToFileURL } from 'url';
 import { promisify } from 'util';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AUDIT_TIMEOUT_MS, AUDIT_TOOLS, runAuditTool, writeAuditReports } from './audit.mjs';
@@ -61,16 +62,36 @@ describe('runAuditTool', () => {
         expect(kill).toHaveBeenCalledOnce();
     });
 
-    // Review cycle 2, finding 1: execFile's own timeout kills only the direct child and then waits for
-    // the output pipes, which a grandchild may still hold. A real process tree, no injected exec: the
-    // limit must hold whatever the OS does with the pipes (on Windows execFile settled here too).
-    it('settles at the limit even when a grandchild keeps the output pipes open', async () => {
-        const grandchild = "require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 3000)'], { stdio: 'inherit' }); setTimeout(() => {}, 3000)";
-        const tool = { label: 'tree', file: process.execPath, args: ['-e', grandchild], shell: false };
-        const started = Date.now();
-        await expect(runAuditTool(tool, process.cwd(), promisify(execFile), 300)).rejects.toThrow('tree failed: did not finish within 0.3 seconds');
-        expect(Date.now() - started).toBeLessThan(2500);
-    });
+    // Review cycles 2 and 3, finding 1: a grandchild that holds the output pipes must neither keep
+    // runAuditTool waiting nor keep the process alive afterwards (foss.mjs exits by draining the event
+    // loop). The whole case runs in a Node process of its own, which must exit long before the
+    // grandchild would; a marker file proves the grandchild was running.
+    it('settles at the limit and lets the process exit while a grandchild keeps the pipes open', async () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-tree-'));
+        const marker = path.join(dir, 'grandchild.pid');
+        let grandchildPid = null;
+        try {
+            fs.writeFileSync(path.join(dir, 'grandchild.cjs'), "require('fs').writeFileSync(process.argv[2], String(process.pid)); setTimeout(() => {}, 20000);\n");
+            fs.writeFileSync(path.join(dir, 'child.cjs'), "require('child_process').spawn(process.execPath, [require('path').join(__dirname, 'grandchild.cjs'), process.argv[2]], { stdio: 'inherit' }); setTimeout(() => {}, 20000);\n");
+            fs.writeFileSync(path.join(dir, 'outer.mjs'), [
+                `import { runAuditTool } from ${JSON.stringify(pathToFileURL(path.join(import.meta.dirname, 'audit.mjs')).href)};`,
+                `const tool = { label: 'tree', file: process.execPath, args: [${JSON.stringify(path.join(dir, 'child.cjs'))}, ${JSON.stringify(marker)}], shell: false };`,
+                "try { await runAuditTool(tool, process.cwd(), undefined, 1500); } catch (e) { console.log(e.message); }",
+                '',
+            ].join('\n'));
+            const started = Date.now();
+            const { stdout } = await promisify(execFile)(process.execPath, [path.join(dir, 'outer.mjs')], { timeout: 15000 });
+            expect(stdout.trim()).toBe('tree failed: did not finish within 1.5 seconds');
+            expect(Date.now() - started).toBeLessThan(10000); // the grandchild lives 20 s
+            grandchildPid = Number(fs.readFileSync(marker, 'utf8'));
+            expect(grandchildPid).toBeGreaterThan(0);
+        } finally {
+            if (grandchildPid) {
+                try { process.kill(grandchildPid); } catch { /* already gone */ }
+            }
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    }, 20000);
 
     it('fails a run stopped at the time limit, even with partial output', async () => {
         const stopped = async () => { throw Object.assign(new Error('timeout'), { killed: true, signal: 'SIGTERM', stdout: '{"partial', stderr: '' }); };
@@ -94,6 +115,8 @@ describe('runAuditTool', () => {
         const other = async () => { throw Object.assign(new Error('spawn'), { stdout: '', stderr: 'Fetching advisory database\nnetwork unreachable\n' }); };
         await expect(runAuditTool(CARGO, '/repo', other)).rejects.toThrow('cargo audit failed: network unreachable');
         await expect(runAuditTool(NPM, '/repo', async () => ({ stdout: '  ' }))).rejects.toThrow('npm audit failed: no output');
+        const blank = async () => { throw Object.assign(new Error('spawn npm ENOENT'), { stdout: '', stderr: '\n' }); };
+        await expect(runAuditTool(NPM, '/repo', blank)).rejects.toThrow('npm audit failed: spawn npm ENOENT');
     });
 });
 

@@ -221,7 +221,7 @@ jobs:
       run: |
         set -uo pipefail
         name="cargo-audit-x86_64-unknown-linux-gnu-v${CARGO_AUDIT_VERSION}"
-        if curl -fsSL --retry 3 -o "$RUNNER_TEMP/$name.tgz" \
+        if curl -fsSL --retry 3 --connect-timeout 30 --max-time 300 -o "$RUNNER_TEMP/$name.tgz" \
              "https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv${CARGO_AUDIT_VERSION}/$name.tgz" \
            && echo "${CARGO_AUDIT_SHA256}  $RUNNER_TEMP/$name.tgz" | sha256sum -c --quiet - \
            && tar -xzf "$RUNNER_TEMP/$name.tgz" -C "$RUNNER_TEMP" \
