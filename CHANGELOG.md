@@ -7,6 +7,7 @@ Edit the section for your next version **before** pushing the release tag like v
 ## v0.3.65
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- DOCS: Code of conduct names the maintainer instead of TheOwner
 - DOCS: Publish the code of conduct for human and AI contributors
 - fix: updated to v0.3.65
 - REFACTOR: FOSS logic moves into Legattice (BL-12); Lattice calls Legattice v1 and its release-files
