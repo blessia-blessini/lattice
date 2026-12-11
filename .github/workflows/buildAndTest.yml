@@ -315,8 +315,8 @@ jobs:
   ################################################################
   # JOBS 1b-1d: FOSS COMPLIANCE (REQ-LTTCE-FOS-00002 / 00004 / 00007 /
   #   00008 / 00009). foss-compliance.yml also runs on every pull
-  #   request to dev and every push to dev; here it writes the SBOMs
-  #   (sbom: true, which only a build passes).
+  #   request to dev and every push to dev. The release files (SBOMs,
+  #   notices) are written after the builds, by release-gate (965).
   #
   #   The licence check runs BESIDE the build legs (ARCH-LTTCE-FOS-00009);
   #   the legs always ship the committed notices, and release-gate (after
@@ -342,8 +342,6 @@ jobs:
     needs: setup
     if: needs.setup.outputs.use_legattice != 'true'
     uses: ./.github/workflows/foss-compliance.yml
-    with:
-      sbom: true
 
   foss-scan:
     needs: setup
@@ -353,19 +351,21 @@ jobs:
     permissions:
       contents: read
       actions: read
-    # @main on purpose, an accepted risk (same owner): ARCH-LTTCE-FOS-00009.
-    # An input or secret passed below must be declared on Legattice's main
-    # first, or GitHub refuses the call and every run of this workflow fails
+    # @v1: Legattice's major version (ARCH-LTTCE-FOS-00009), the same ref as
+    # foss-compliance.yml step 101 and release-gate step 963 -- change all
+    # three together. An input or secret passed below must be declared in
+    # Legattice at v1 first, or GitHub refuses the call and every run of this workflow fails
     # at its start -- also one that does not use Legattice: the call is
     # checked when the run starts, before this job's condition.
-    uses: blessia-blessini/legattice/.github/workflows/scan.yml@main
+    uses: blessia-blessini/legattice/.github/workflows/scan.yml@v1
     with:
       repository: ${{ github.repository }}
       ref: ${{ github.sha }}
-      # Beside the 10 build legs: 10 + 12 = 22 jobs; GitHub runs 20 at once,
-      # so 2 wait for a free slot (the 2 test-only Ubuntu 26.04 legs added
-      # them; shards stayed at 12).
-      shards: '12'
+      # At most 11 shards, so none waits for a slot: GitHub runs 20 jobs at
+      # once; the shards start after the broker (~3 min), when the iOS leg
+      # (~1 min) is done and 9 of the 10 build legs still run: 9 + 11 = 20.
+      # (At 12, one shard waited for a free slot.)
+      shards: '11'
       # Every tag build — final release and candidate — stops on an undecided
       # topic, so a candidate shows what the release would hit; a build by
       # hand on a branch only lists them (REQ-LTTCE-FOS-00009).
@@ -388,7 +388,6 @@ jobs:
     if: needs.setup.outputs.use_legattice == 'true'
     uses: ./.github/workflows/foss-compliance.yml
     with:
-      sbom: true
       fresh_additions: ${{ needs.foss-scan.outputs.results_artifact }}
 
   ################################################################
@@ -1031,10 +1030,14 @@ jobs:
     if: ${{ !cancelled() && needs.setup.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
+    # scripts/foss for the gate; foss/ and the root files (package.json,
+    # THIRD-PARTY-NOTICES.md) for the release files (965).
     - name: 960. Checkout (release gate)
       uses: actions/checkout@v6
       with:
-        sparse-checkout: scripts/foss
+        sparse-checkout: |
+          scripts/foss
+          foss
 
     - name: 961. Install Node
       uses: actions/setup-node@v6
@@ -1053,6 +1056,55 @@ jobs:
         NOTICES_RESULT: ${{ needs.foss-compliance-release.result }}
         NOTICES_CHANGED: ${{ needs.foss-compliance-release.outputs.changed }}
       run: node scripts/foss/foss.mjs release-gate
+
+    ################################################################
+    # 963-966 / The release files (REQ-LTTCE-FOS-00002), made on EVERY
+    #   build -- not only on a release -- so a branch build already
+    #   shows that they can be made. Legattice's release-files writes
+    #   lattice_<version>_sbom.zip (one SBOM per built target, from the
+    #   committed foss/notices.json with the ledger's decisions, plus the
+    #   AppImage SBOMs of step 392) and a copy of THIRD-PARTY-NOTICES.md;
+    #   publish-release-site (903.1) attaches them. After 962, so a
+    #   blocked build reports why first. Runs whether or not the build
+    #   used the Legattice scan: the committed notices are what shipped.
+    ################################################################
+    - name: 963. Checkout Legattice (the release-files tool)
+      uses: actions/checkout@v6
+      with:
+        repository: blessia-blessini/legattice
+        # v1, as scan.yml@v1 above (ARCH-LTTCE-FOS-00009).
+        ref: v1
+        path: legattice-tool
+        persist-credentials: false
+
+    - name: 964. Download AppImage SBOMs
+      uses: actions/download-artifact@v8
+      with:
+        pattern: FOSS-APPIMAGE-*
+        path: appimage-sboms
+        merge-multiple: true
+
+    - name: 965. Release files (SBOM archive, notices)
+      shell: bash
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        # A build of some legs only has the AppImage SBOMs of the Linux legs it built.
+        appimage=(appimage-sboms/*.cdx.json)
+        include=()
+        if [ "${#appimage[@]}" -gt 0 ]; then include=(--include "$(IFS=,; echo "${appimage[*]}")"); fi
+        # Every target of the build matrix except iOS, which is not built yet.
+        node scripts/foss/foss.mjs release-files --legattice legattice-tool --out-dir release-files \
+          --targets x86_64-pc-windows-msvc,aarch64-pc-windows-msvc,x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin,aarch64-linux-android \
+          "${include[@]}"
+        ls -l release-files
+
+    - name: 966. Upload release files
+      uses: actions/upload-artifact@v7
+      with:
+        name: RELEASE-FILES
+        path: release-files/
+        if-no-files-found: error
 
   ################################################################################################################################
   ################################################################################################################################
@@ -1181,23 +1233,14 @@ jobs:
         merge-multiple: true
 
     ################################################################
-    # 901.7 / Download the FOSS compliance files (job foss-compliance):
-    #         THIRD-PARTY-NOTICES.md + lattice-<target>.cdx.json
+    # 901.7 / Download the release files release-gate made (963-966):
+    #         lattice_<version>_sbom.zip + THIRD-PARTY-NOTICES.md
     ################################################################
-    - name: 901.7. Download FOSS compliance files
+    - name: 901.7. Download the release files
       uses: actions/download-artifact@v8
       with:
-        name: FOSS
-        path: foss-out
-
-    # The AppImage SBOMs (lattice-linux-*-appimage.cdx.json) from step 392; 903.1
-    # packs every *.cdx.json in foss-out into the release's SBOM archive.
-    - name: 901.8. Download AppImage SBOMs
-      uses: actions/download-artifact@v8
-      with:
-        pattern: FOSS-APPIMAGE-*
-        path: foss-out
-        merge-multiple: true
+        name: RELEASE-FILES
+        path: release-files
 
     ################################################################
     # 902 / Checkout lattice-docs-releases
@@ -1232,10 +1275,13 @@ jobs:
     # 903.1 / Add the FOSS compliance files (REQ-LTTCE-FOS-00002).
     #         In staging/ they are attested (903.5), listed in
     #         SHA256SUMS.txt (903.6) and attached to the release (904)
-    #         like every installer. The SBOMs -- one per target, the
-    #         AppImage ones from 901.8 included -- go into ONE archive,
+    #         like every installer. Legattice's release-files wrote
+    #         them in release-gate (965): the SBOMs -- one per target,
+    #         the AppImage ones included -- in ONE archive,
     #         lattice_<version>_sbom.zip, so the download list shows
     #         the installers plus one SBOM bundle, not ten JSON files.
+    #         The archive is named after package.json's version; a
+    #         name that does not match the tag fails here.
     ################################################################
     - name: 903.1. Add third-party notices and the SBOM archive
       shell: bash
@@ -1243,16 +1289,14 @@ jobs:
         VERSION: ${{ steps.version.outputs.VERSION }}
       run: |
         set -euo pipefail
-        test -s foss-out/THIRD-PARTY-NOTICES.md
-        cp foss-out/THIRD-PARTY-NOTICES.md staging/
-        shopt -s nullglob
-        sboms=(foss-out/*.cdx.json)
-        [ "${#sboms[@]}" -gt 0 ] || { echo "::error::no SBOM (*.cdx.json) in foss-out"; exit 1; }
-        SBOM_ZIP="$PWD/staging/lattice_${VERSION#v}_sbom.zip"
-        # -j: file names only, no folders; -X: no extra file attributes.
-        zip -j -X -q "$SBOM_ZIP" "${sboms[@]}"
-        echo "${#sboms[@]} SBOM(s) in $(basename "$SBOM_ZIP"):"
-        zip -sf "$SBOM_ZIP"
+        test -s release-files/THIRD-PARTY-NOTICES.md
+        SBOM_ZIP="release-files/lattice_${VERSION#v}_sbom.zip"
+        if [ ! -s "$SBOM_ZIP" ]; then
+          echo "::error::$SBOM_ZIP missing: the release files do not match the tag $VERSION"
+          ls -l release-files
+          exit 1
+        fi
+        cp release-files/THIRD-PARTY-NOTICES.md "$SBOM_ZIP" staging/
         ls -lh staging/
 
     ################################################################
@@ -2018,7 +2062,7 @@ jobs:
         KIND: ${{ needs.setup.outputs.kind }}
       run: |
         set -euo pipefail
-        NOTICES="THIRD-PARTY-NOTICES.md foss/notices.json foss/appimage-notices.md src/lib/export-notices.generated.txt"
+        NOTICES="THIRD-PARTY-NOTICES.md foss/notices.json src/lib/export-notices.generated.txt"
         SHORT=$(git rev-parse --short=12 HEAD)
         BRANCH="foss-notices-${SHORT}"
         AFTER="merge it."
@@ -2048,7 +2092,7 @@ jobs:
         # the branch is pushed by then and a re-run reuses it.
         if ! URL=$(gh pr create --base "$BASE" --head "$BRANCH" \
           --title "CHORE: Bring the notices of the ${REF_NAME} scan (${SHORT}) to ${BASE}" \
-          --body "The Legattice scan of ${REF_NAME} at ${SHORT} decided other notice additions than the committed ones. This brings \`foss/notice-additions.json\` and the notices generated from it (\`THIRD-PARTY-NOTICES.md\`, \`foss/notices.json\`, \`foss/appimage-notices.md\`, \`src/lib/export-notices.generated.txt\`) to ${BASE} as the scan made them; ${AFTER} Made by run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}." \
+          --body "The Legattice scan of ${REF_NAME} at ${SHORT} decided other notice additions than the committed ones. This brings \`foss/notice-additions.json\` and the notices generated from it (\`THIRD-PARTY-NOTICES.md\`, \`foss/notices.json\`, \`src/lib/export-notices.generated.txt\`) to ${BASE} as the scan made them; ${AFTER} Made by run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}." \
           2> pr-create-error.txt); then
           cat pr-create-error.txt >&2
           SETTINGS="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/settings/actions"

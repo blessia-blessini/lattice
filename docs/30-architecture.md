@@ -2284,23 +2284,30 @@ folder of its own; WebView2 honours it over the folder Tauri passes. Ignored off
  every CI run                            every desktop build leg            tag vX.Y.Z
 ┌───────────────────────────────────┐   ┌──────────────────────────────┐   ┌──────────────────────────────┐
 │ job foss-compliance (ubuntu)       │   │ 350 tauri build: bundle      │   │ publish-release-site         │
-│  cargo fetch --locked, npm ci      │   │   .resources = LICENSE +     │   │  needs foss-compliance       │
-│  foss notices --check(drift)──FAIL │   │   THIRD-PARTY-NOTICES.md     │   │  903.1 notices + SBOMs into  │
-│   (Legattice, checked out at 101)  │   │ 355 MSIX: same resource map  │   │        staging/ → attested,  │
+│  cargo fetch --locked, npm ci      │   │   .resources = LICENSE +     │   │  needs release-gate          │
+│  foss notices --check(drift)──FAIL │   │   THIRD-PARTY-NOTICES.md     │   │  903.1 release files (965)   │
+│   (Legattice, checked out at 101)  │   │ 355 MSIX: same resource map  │   │   into staging/ → attested,  │
 │  foss check          (gate) ──FAIL │   │                              │   │                              │
-│  foss sbom → artifact FOSS ────────┼───┼──────────────────────────────┼──►│        SHA256SUMS, release   │
+│                                    │   │                              │   │        SHA256SUMS, release   │
 │  144 vitest scripts/foss           │   │ 390 assert-bundled.sh: unpack│   │  905 release page links them │
 │  145 foss audit (on tags) ──FAIL   │   │   every package, cmp files   │   └──────────────────────────────┘
-└───────────────────────────────────┘   │ (100/101: built WITHOUT      │
+└───────────────────────────────────┘   │ 392 AppImage SBOM → release- │
+                                        │   gate 965 (release-files)   │
+                                        │ (100/101: built WITHOUT      │
                                         │  scripts/foss + foss; 389    │
                                         │  adds scripts/foss for 390)  │
                                         └──────────────────────────────┘
 ```
 
 <!--ARCH-LTTCE-FOS-00004-->
-**ARCH-LTTCE-FOS-00004** — covers REQ-LTTCE-FOS-00004. The gate is one Node 24 script without npm
-dependencies, `scripts/foss/foss.mjs`, next to `scripts/tauri-wrapper.js`: build tooling, not an app
-feature. It reads the **shipped** graph from `foss/notices.json`, which Legattice's `notices` command
+**ARCH-LTTCE-FOS-00004** — covers REQ-LTTCE-FOS-00004. The gate is Legattice's `gate` command (Legattice
+LGT-REQ-19, BL-12 step 2), run by `scripts/foss/foss.mjs check` — one Node 24 script without npm dependencies,
+next to `scripts/tauri-wrapper.js`: build tooling, not an app feature — which calls it by path like the
+notices (`--legattice <clone>`, default `../legattice`). It fails on a component or AppImage package outside
+the policy, on a notice addition that cannot be applied (on a `v*` tag, `--block`, also on one for a version no
+longer shipped), and on a package list newer than the notices, each reported apart in the job summary; Lattice
+adds only, until the export notices move too (BL-12 step 3), that every export topic has its addition. The gate
+reads the **shipped** graph from `foss/notices.json`, which Legattice's `notices` command
 writes beside the notices (ARCH-LTTCE-FOS-00002) — every component with its licence already evaluated
 against `foss/policy.json`:
 
@@ -2315,8 +2322,9 @@ against `foss/policy.json`:
 
 Lattice keeps no copy of that inventory code: it was moved to Legattice, which serves every product the same
 way, and Lattice calls it by path (`foss.mjs notices --legattice <clone>`, default `../legattice`) — it
-neither installs nor imports it. Lattice keeps `policy.mjs` and `spdx-expr.mjs` for what only it has: the
-Debian packages of the AppImage (ARCH-LTTCE-FOS-00006). The policy evaluates each component's SPDX expression (`spdx-expr.mjs`: `OR`, `AND`, `WITH`,
+neither installs nor imports it. Since BL-12 step 1 that includes the policy for the Debian packages of the
+AppImage (ARCH-LTTCE-FOS-00006): Lattice lists them for Legattice (settings `systemPackages`), and keeps no
+copy of the policy or SPDX code. Legattice evaluates each component's SPDX expression (`OR`, `AND`, `WITH`,
 parentheses, legacy `/`) against `foss/policy.json`: *allowed*, *obligation* (MPL-2.0 — and a file carrying
 MPL Exhibit B fails, it may not be combined with AGPL code), *denied* (third-party GPL/AGPL would remove the
 commercial option), anything else *review* = fail unless excepted with an expiry date. For `A OR B` the
@@ -2324,22 +2332,21 @@ best category wins, then a licence whose text the package ships, then the policy
 Clarifications name one component version and the SHA-256 of the file that proves the licence.
 
 The job `foss-compliance` (`.github/workflows/foss-compliance.yml`) runs on every CI run in parallel with
-the build legs — `buildAndTest.yml` calls it as a reusable workflow; `publish-release-site` needs it, so a
+the build legs — `buildAndTest.yml` calls it as a reusable workflow; `release-gate` needs it (and `publish-release-site` needs `release-gate`), so a
 violation blocks the release without delaying the builds. It checks Legattice out at call time (step 101:
-`blessia-blessini/legattice`, `main`, no credentials) and runs `notices --check` **before** the gate
+`blessia-blessini/legattice`, `v1`, no credentials) and runs `notices --check` **before** the gate
 (step 138), since the gate reads `foss/notices.json` and would otherwise judge an old inventory. Locally,
 the full `build-test` run executes the gate over the committed `foss/notices.json` (skipped on CI, where
-the job does it once); the notices check needs a Legattice clone and runs on CI only. The job also runs the unit tests of
+the job does it once, and skipped with a note without a Legattice clone beside Lattice); the notices check
+needs cargo and the npm packages as well and runs on CI only. The job also runs the unit tests of
 `scripts/foss/` (step 144).
 
 *Pull requests.* The same file also triggers on every pull request into `dev`, Dependabot's included: the
 Dependabot security update of KaTeX (PR #39) was merged without any check and left the notices stale on
 `dev`. It also triggers on every **push** to `dev`: pull requests are for outside contributors, and the
 maintainer's own work reaches `dev` by direct pushes, which the pull-request trigger never sees. That run cannot
-stop the push — it reports right after it, as a red check on the commit. Only a build writes the SBOMs
-(142/143): the caller passes the `workflow_call` input `sbom: true`, and on a pull request or a push to `dev`
-there are no inputs. `github.event_name` cannot tell these apart — a called workflow sees the caller's
-event, and builds also start on a push. On a pull request the job only reads — its token has `contents: read`,
+stop the push — it reports right after it, as a red check on the commit. It writes no SBOMs: a build writes
+them after its legs, in `release-gate` (step 965, below). On a pull request the job only reads — its token has `contents: read`,
 and `npm ci --ignore-scripts` keeps a new dependency version's own scripts from running. Gate, notices
 check, unit tests and audit run even when an earlier one failed, so one run reports them all; only the gate
 waits for up-to-date notices. A failing
@@ -2364,12 +2371,15 @@ unit-tested there. The deep scan of the actual sources (ORT, ScanCode) is Legatt
 
 ```text
 foss/notices-config.json   product, licence, intro, targets, inputs (Legattice docs/notices.md)
-foss/appimage-notices.md   written first by foss.mjs notices (ARCH-LTTCE-FOS-00006), an "extraSections" input
+foss/appimage-packages.json  the AppImage's Ubuntu packages, settings "systemPackages" (ARCH-LTTCE-FOS-00006)
    └─ foss.mjs notices → node <legattice>/src/scan/cli.mjs notices --product <lattice> [--check]
         ├─► THIRD-PARTY-NOTICES.md   the notices users read
         └─► foss/notices.json        the same, as data: components, evaluations, text keys, texts
-             ├─ foss.mjs check / sbom / audit   (ARCH-LTTCE-FOS-00004 / 00002 / 00007)
-             └─ export-notices.mjs               (ARCH-LTTCE-FOS-00005)
+             ├─ foss.mjs check → Legattice gate (ARCH-LTTCE-FOS-00004)
+             ├─ foss.mjs sbom → Legattice sbom  (ARCH-LTTCE-FOS-00002)
+             ├─ foss.mjs release-files → Legattice release-files (ARCH-LTTCE-FOS-00002)
+             ├─ foss.mjs audit                  (ARCH-LTTCE-FOS-00007)
+        └─► src/lib/export-notices.generated.txt  Legattice, settings "embedded" (ARCH-LTTCE-FOS-00005)
 ```
 
 Legattice renders the notices (a pure function: no clock, no paths, sorted, LF), the union over all targets.
@@ -2385,11 +2395,16 @@ adding a component does not renumber the others.
 
 The generated files are **committed**: Tauri refuses to build when a listed resource is missing, a
 dependency bump shows up as a reviewable diff, and `notices --check` (CI) fails with the regeneration
-commands when one is stale. `foss.mjs sbom` writes one CycloneDX 1.6 document per target; its serial number is derived
-from the content, so it is reproducible too. A release publishes them, the AppImage SBOMs of step 392
-included, as **one archive** `lattice_<version>_sbom.zip` (step 903.1, `zip -j -X`: file names only, no extra
-attributes; no SBOM at all fails the step), listed as one row on the release page (905); the archive itself is
-not byte-reproducible (zip stores file times), the documents inside it are.
+commands when one is stale. `foss.mjs release-files` (and `foss.mjs sbom`, for a local run) has Legattice write one CycloneDX 1.6 document per target from
+`foss/notices.json` (Legattice's docs/notices.md, 6): a licence a ledger decision added is in it as the concluded
+expression (declared AND added), the declared one and the topics as properties. Its serial number is derived
+from the content, so it is reproducible too. Every build — not only a release — has Legattice's `release-files`
+(Legattice's docs/notices.md, 6.1) put them, the AppImage SBOMs of step 392 included (`--include`), into
+**one archive** `lattice_<version>_sbom.zip` beside a copy of the committed `THIRD-PARTY-NOTICES.md`: job
+`release-gate`, steps 963–966, after its verdict (962), artifact `RELEASE-FILES`. So a branch build already
+shows that the release files can be made. A release attaches both (step 903.1, which fails when the archive's
+version — `package.json`'s — does not match the tag), listed as one row on the release page (905). Legattice
+writes the archive with a fixed date, so the same commit gives the same bytes.
 
 <!--ARCH-LTTCE-FOS-00001-->
 **ARCH-LTTCE-FOS-00001** — covers REQ-LTTCE-FOS-00001. `tauri.conf.json` → `bundle.resources` maps
@@ -2424,24 +2439,27 @@ escape it.
 **ARCH-LTTCE-FOS-00005** — covers REQ-LTTCE-FOS-00005.
 
 ```text
-foss/export-embedded.json   lockKey per copied package (node_modules/katex, node_modules/github-markdown-css)
-   └─ foss.mjs notices → export-notices.mjs: selectEmbedded (match foss/notices.json by name + locked version)
-        └─ renderExportNotices (texts of foss/notices.json) → src/lib/export-notices.generated.txt
+foss/notices-config.json "embedded"   lockKey per copied package (node_modules/katex, node_modules/github-markdown-css),
+                                      header/footer lines, forbidden "*/" and "</style"
+   └─ foss.mjs notices → Legattice notices: match by name + locked version, texts of notices.json
+        └─ src/lib/export-notices.generated.txt
              └─ export-document.ts  ?raw import → cssNoticeComment → first item of the export's <style>
 ```
 
-The notice text is produced by the same `notices` run, from the `foss/notices.json` Legattice wrote with
-`THIRD-PARTY-NOTICES.md` — same copyright lines, same licence texts — and `notices --check` holds both
-to the committed copies, so a KaTeX bump that leaves the export notice stale fails the `foss-compliance`
-job like any other drift; a unit test also re-renders it from the committed `foss/notices.json`. Matching
+The notice text is produced by Legattice's `notices` run (Legattice LGT-REQ-20, BL-12 step 3; its
+docs/notices.md 2.5), from the same data as `THIRD-PARTY-NOTICES.md` — same copyright lines, same licence
+texts — and `notices --check` holds all three to the committed copies, so a KaTeX bump that leaves the
+export notice stale fails the `foss-compliance` job like any other drift. Lattice keeps only the list and
+the frame (first and last lines) in its settings. Matching
 by the version `package-lock.json` installs at the listed key, not by name alone, picks the copy the export
 really imports when two versions are installed. The generated file sits in `src/lib/`, not in `foss/`: build legs check
 out without the FOSS tooling (step 100), and the export needs only the text.
 
-It is placed as a `/*! … */` comment so a minifier keeps it; the generator and `cssNoticeComment` both
-refuse a `*/` in the text, and `joinStylesheets` keeps refusing `</style`. A unit test parses the imports
+It is placed as a `/*! … */` comment so a minifier keeps it; Legattice refuses the strings the settings
+forbid (`*/`, `</style`), `cssNoticeComment` refuses a `*/` too, and `joinStylesheets` keeps refusing
+`</style`. A unit test parses the imports
 of `export-document.ts` and fails when it copies material from a package not listed in
-`foss/export-embedded.json`, so a new embedded sheet cannot ship without its notice. The CLI export check
+"embedded" of `foss/notices-config.json`, so a new embedded sheet cannot ship without its notice. The CLI export check
 (`export_demo.rs` `check_notices`) asserts the notices on the file the real binary writes, on every
 desktop CI leg.
 
@@ -2452,10 +2470,11 @@ desktop CI leg.
  Linux leg (linux-desktop, linux-arm-desktop)                         every CI run (foss-compliance)
  340 scripts/appimage-exclude.sh                                     foss check: foss/appimage-packages.json
      remove the TIFF loader (rebuild loader cache), empty typelibs      evaluated as 'shared-library';
- 341 scripts/appimage-stage-licences.sh                                 extra-components (runtime, AppRun) as
-     copyright files of the owners of loader, GIO-module and schema     'separate-program'
-     folders; /usr/share/common-licenses → <stage>/tauri.conf.json    foss notices: section "Linux AppImage
- 350 tauri build --config <stage>/tauri.conf.json                         system libraries" + written offer
+ 341 scripts/appimage-stage-licences.sh                                 (Legattice, settings systemPackages);
+     copyright files of the owners of loader, GIO-module and schema     extra-components (runtime, AppRun) as
+     folders; /usr/share/common-licenses → <stage>/tauri.conf.json      'separate-program'
+ 350 tauri build --config <stage>/tauri.conf.json                     foss notices: section "Linux AppImage
+                                                                        system libraries" + written offer
      → linuxdeploy-plugin-gtk copies loaders, modules, schemas + libs; Tauri adds <stage>
  391 --appimage-extract → foss.mjs appimage --appimage <file> (appimage.mjs)
      runtime (ELF before the squashfs) → type2-runtime commit = the reviewed one?
@@ -2464,7 +2483,7 @@ desktop CI leg.
                                   else dpkg -S (usr/lib: by name in lib dirs; else exact path; this
                                   arch only; follow file links) → owner has a copyright folder?
      dpkg-query versions        → lattice-<label>-appimage.cdx.json (pkg:deb purls)
- 392 upload FOSS-APPIMAGE-<platform>  → 901.8 → 903.1 release assets
+ 392 upload FOSS-APPIMAGE-<platform>  → release-gate 964/965 (release-files) → 903.1 release assets
 ```
 
 *The reviewed list.* `foss/appimage-packages.json` holds, per Ubuntu package, the SPDX licence of the
@@ -2481,7 +2500,9 @@ records the one x64-only package (libatomic1).
 package into the bundle, where the LGPL would require a relinkable form of Lattice's own build — so for
 them the LGPL stays *review*, and tests hold that line. D-Bus (GPL-2.0-or-later OR AFL-2.1) has no single
 option that fits both outbound licences and passes by a dated exception with version `*`, which
-`validatePolicy` admits for ecosystem `debian` only.
+`validatePolicy` admits for ecosystem `debian` only. Since BL-12 step 1 Legattice applies this policy to the
+list (settings `systemPackages` in `foss/notices-config.json`) and writes the section with the written offer;
+`foss check` and the AppImage check read its result per package from `foss/notices.json`.
 
 *Owner resolution.* linuxdeploy copies libraries by name and dereferences symlinks, so a file such as
 `libgobject-2.0.so` in the AppImage corresponds to a symlink the -dev package owns. `resolveOwners` follows
@@ -2533,15 +2554,17 @@ package file is looked up by `resolveOwners`: under `usr/lib/` by name in the sy
 (`parseDpkgSearch` with the Debian architecture), so a multiarch copy cannot vouch for a file.
 
 <!--ARCH-LTTCE-FOS-00007-->
-**ARCH-LTTCE-FOS-00007** — covers REQ-LTTCE-FOS-00007. `foss.mjs audit [--block]` (`audit.mjs`), step 145
-of `foss-compliance.yml`, so it runs on every pull request into `dev`, every push to `dev` and in every build:
+**ARCH-LTTCE-FOS-00007** — covers REQ-LTTCE-FOS-00007. `foss.mjs audit [--block]` (`audit.mjs` runs the two
+tools; Legattice's `audit` command sorts the findings, its docs/notices.md, 7), step 145 of `foss-compliance.yml`,
+so it runs on every pull request into `dev`, every push to `dev` and in every build:
 
 ```text
- npm audit --json --package-lock-only ─► parseNpmAudit   ─┐   shipped = foss/notices.json, all 8 targets
- cargo audit --json --file Cargo.lock ─► parseCargoAudit ─┼─► evaluateFindings ◄── foss/advisory-exceptions.json
-                                                           │     blocking | excepted | development | informational
-                                                           └─► console, ::warning / ::error annotations, job summary
- exit: no --block → 0 always;  --block (tag v*) → 1 blocking finding, 2 an audit could not run
+ npm audit --json --package-lock-only ─► npm-audit.json   ─┐          shipped = foss/notices.json, all 8 targets
+ cargo audit --json --file Cargo.lock ─► cargo-audit.json ─┴─► Legattice audit ◄── foss/advisory-exceptions.json
+   (a temporary folder; a tool that       (--npm-report,        │  (settings "advisoryExceptions")
+    cannot run: its error line, and       --cargo-report)       │  blocking | excepted | development | informational
+    no report → "not audited")                                  └─► console, ::warning / ::error annotations, job summary
+ exit: no --block → 0;  --block (tag v*) → 1 on a blocking finding or a missing report;  2 Legattice could not run
 ```
 
 - **npm**: the whole lock file, development packages included. One finding per installed copy (`nodes`,
@@ -2586,8 +2609,8 @@ own checks never wait for the slow scan. Applying them is part of Legattice's `n
                               │                              each file by SHA-1 in the package, lines quoted
                               ├─► THIRD-PARTY-NOTICES.md: "Also in its code" per component, texts in "Licence texts"
                               └─► foss/notices.json: additions per component, problems, unused additions
-                                     ├─► foss.mjs check: problems fail the gate; unused additions warn, fail with --block (v* tag)
-                                     └─► export-notices: the additions export-embedded.json names by topic
+                                     ├─► Legattice gate (foss.mjs check): problems fail; unused additions warn, fail with --block (v* tag)
+                                     └─► export notices (Legattice, "embedded"): the additions its topics name
 ```
 
 - **Trust, not re-scan**: Lattice does not re-run ScanCode. It checks that each file it quotes is byte for byte
@@ -2595,7 +2618,7 @@ own checks never wait for the slow scan. Applying them is part of Legattice's `n
   adversary who can edit the repository) and that each added licence fits `foss/policy.json`; either failing
   fails `check` and `notices`. File paths must be relative, forward-slash, without `.`/`..` segments, drives or
   backslashes — one rule on every OS — and a file is read only if its real path (links resolved) stays inside
-  the package. A topic named in `export-embedded.json` without an addition fails `check`, not only `notices`.
+  the package. A topic named in "embedded" without an addition fails `notices` (Legattice), before the gate.
 - **Quoting**: ranges of one file at most 10 lines apart are quoted as one span (a licence block reported in
   pieces), ranges further apart separately, so no stretch of unrelated code lands in the notices; a span over
   200 lines, a binary file (a NUL byte), a line over 400 characters (minified code, source maps) or a range
@@ -2609,7 +2632,7 @@ own checks never wait for the slow scan. Applying them is part of Legattice's `n
   console, job summary and `::warning` annotation — so Dependabot pull requests keep passing, and a failure on a
   release: step 140 passes `--block` on `v*` tags, like the audit (ARCH-LTTCE-FOS-00007). The notices of that
   component are missing until a new scan renews the decision.
-- **Exports**: `export-embedded.json` names per component the ledger topics that concern the copied material
+- **Exports**: "embedded" in `foss/notices-config.json` names per component the ledger topics that concern the copied material
   (`topics`) — KaTeX's fonts (OFL-1.1), not KaTeX's code — because which files an export copies is not
   something the scan knows.
 
@@ -2656,9 +2679,10 @@ outputs:
 
 - **`build-and-test`** needs only `setup`: it always builds with the committed notices (no step 102 any
   more), so it never waits for the scan. Step 390 checks the installers against those committed files.
-- **`foss-scan`** (`if: use_legattice`) calls `blessia-blessini/legattice/.github/workflows/scan.yml@main` on
-  `github.sha` with `shards: '12'` — 10 build legs + 12 shards = 22 jobs, of which GitHub runs 20 at once for a public
-  repository on the free plan, so 2 wait for a free slot; broker and merge run before and after the shards. `block_at: low` for a
+- **`foss-scan`** (`if: use_legattice`) calls `blessia-blessini/legattice/.github/workflows/scan.yml@v1` on
+  `github.sha` with `shards: '11'` — GitHub runs 20 jobs at once for a public repository on the free plan; the shards start
+  after the broker (~3 min), when the iOS leg is done and 9 of the 10 build legs still run: 9 + 11 = 20, so none
+  waits for a slot (at 12, one did); broker and merge run before and after the shards. `block_at: low` for a
   `release` and a `candidate`, `none` for a build by hand: on a tag build its merge job fails while any topic is
   open, reopened or pending removal; on a branch build the topics are only listed. The release gate's fix text
   (`SCAN_FIX` in `release-plan.mjs`) then lists the steps: topics in the merge job's summary, ready drafts in the
@@ -2666,7 +2690,7 @@ outputs:
   store and say "asked for by this run". `permissions: contents: read, actions: read` (the store, `ort-store`).
   The merge job keeps the store before it lists the topics, so a release blocked on topics still leaves it.
   **Merge order for a new input or secret:** GitHub refuses to call a workflow with an input or secret it does
-  not declare, so one added to Legattice's `scan.yml` must be on Legattice's `main` before Lattice passes it (as
+  not declare, so one added to Legattice's `scan.yml` must be in Legattice at `v1` (the tag moved to a commit that has it) before Lattice passes it (as
   with `fresh`, 2026-11-12, and the ledger secrets, 2026-12-06) — otherwise **every** run of `buildAndTest.yml`
   fails at its start, also one that does not use Legattice: the call is checked when the run starts, before
   `foss-scan`'s condition.
@@ -2684,7 +2708,7 @@ outputs:
   is skipped and nothing is compared): `foss-compliance.yml` with `fresh_additions` first checks the committed
   notices against the committed additions and the shipped components (`notices --check`, step 135b — stale
   notices fail the job), then compares the scan's additions with the committed file (`compare-additions`, step
-  135c) as output `changed`, puts them in place (135d), regenerates both notices files and uploads them
+  135c, Legattice's command of that name) as output `changed`, puts them in place (135d), regenerates both notices files and uploads them
   (`release-notices`). The comparison is by content: `source` (which scan, which ledger commit) is
   ignored. The notices text itself is not diffed, because it names that ledger commit, which changes with every
   ledger push (seen 2026-11-12, run 43324816118). A difference does not fail the job.
@@ -2715,13 +2739,13 @@ outputs:
   the ledger from the ledger repository's `main` as it is then) and everything that depends on it —
   `foss-compliance-release`, `notices-to-dev`, `release-gate`, `publish-release-site`; the build legs are not
   rebuilt.
-- **`@main`, not pinned — an accepted risk** (decided 2026-10-29): Legattice and Lattice have the same owner, so
-  whoever can change Legattice's `main` can change Lattice too. Pinning the caller to a commit would not be
-  enough on its own: `scan.yml` checks out Legattice's code together with the ledger from `main`, and only the
-  ledger must follow `main` (decisions made between a stop and its re-run). Accepted consequence: a Legattice
-  push can stop or change a Lattice release without a Lattice commit; the scan records the Legattice commit it
-  used. Since 2026-12-06 the ledger comes from its own repository (private ledger, above), so that argument
-  against pinning no longer holds; the decision stands until it is reconsidered.
+- **`@v1`, Legattice's major version** (since Legattice 1.0.0, 2026-12-11; before, `@main` as an accepted risk,
+  decided 2026-10-29). Three places name it and change together: `scan.yml@v1` (job `foss-scan`), the Legattice
+  checkout of `foss-compliance.yml` (step 101) and that of `release-gate` (step 963). `v1` moves with every
+  compatible Legattice release, so a fix reaches Lattice without a Lattice commit, but a breaking change needs
+  a `v2` and a Lattice commit to take it. `scan.yml` checks its own code out at the called commit
+  (`job.workflow_sha`), the ledger still from the ledger repository's `main` (decisions made between a stop and
+  its re-run). The scan records the Legattice commit it used.
 
 *Time.* The legs take 20–28 minutes. A deep scan takes about 30–35 minutes (broker 3.5, slowest shard about 25,
 merge 3, measured on v0.3.56/57 with 16 shards; somewhat more with 12); an optimal one is estimated at 10–15

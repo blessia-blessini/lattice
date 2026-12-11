@@ -7,6 +7,7 @@ Edit the section for your next version **before** pushing the release tag like v
 ## v0.3.64
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- REFACTOR: FOSS logic moves into Legattice (BL-12); Lattice calls Legattice v1 and its release-files
 - CHORE: Update serde_json to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650)
 - FEAT: Third-party notices made by Legattice; Lattice's own copy of that code removed
 - CHORE: bimped version and changelog

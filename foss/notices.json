@@ -35905,6 +35905,2041 @@
       }
     }
   ],
+  "systemPackages": [
+    {
+      "ecosystem": "debian",
+      "name": "dconf-gsettings-backend",
+      "source": "dconf",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "GIO module libdconfsettings.so; GPL-3 covers debian/* only.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "glib-networking",
+      "source": "glib-networking",
+      "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "GIO modules for TLS (GnuTLS) and proxies.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "gsettings-desktop-schemas",
+      "source": "gsettings-desktop-schemas",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "GSettings schemas (data), read by GTK.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libatk-bridge2.0-0t64",
+      "source": "at-spi2-core",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libatk1.0-0t64",
+      "source": "at-spi2-core",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libatomic1",
+      "source": "gcc-14",
+      "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64"
+      ],
+      "note": "GCC runtime library: GPL-3.0-or-later with the GCC Runtime Library Exception, which permits shipping it with programs under any licence.",
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libatspi2.0-0t64",
+      "source": "at-spi2-core",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libavahi-client3",
+      "source": "avahi",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libavahi-common3",
+      "source": "avahi",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libblkid1",
+      "source": "util-linux",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "util-linux: \"Files: *\" is GPL-2+, but libblkid/* is LGPL-2.1+.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libbrotli1",
+      "source": "brotli",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libbsd0",
+      "source": "libbsd",
+      "license": "BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND LicenseRef-Public-Domain",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libbz2-1.0",
+      "source": "bzip2",
+      "license": "bzip2-1.0.6",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libcairo-gobject2",
+      "source": "cairo",
+      "license": "LGPL-2.1-only OR MPL-1.1",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libcairo2",
+      "source": "cairo",
+      "license": "LGPL-2.1-only OR MPL-1.1",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libcap2",
+      "source": "libcap2",
+      "license": "BSD-3-Clause OR GPL-2.0-only",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libcolord2",
+      "source": "colord",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "colord: \"Files: *\" is GPL-2+, but lib/colord/* (the library) is LGPL-2.1+.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libcups2t64",
+      "source": "cups",
+      "license": "Apache-2.0",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "CUPS: Apache-2.0 with an exception that only adds permissions (GPL2/LGPL2 combination).",
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libcurl3t64-gnutls",
+      "source": "curl",
+      "license": "curl",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libdatrie1",
+      "source": "libdatrie",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libdbus-1-3",
+      "source": "dbus",
+      "license": "(GPL-2.0-or-later OR AFL-2.1) AND MIT AND TCL",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "D-Bus: GPL-2+ or AFL-2.1 at the recipient's choice; see the dated exception in foss/policy.json.",
+      "evaluation": {
+        "pass": true,
+        "category": "review",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libduktape207",
+      "source": "duktape",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libdw1t64",
+      "source": "elfutils",
+      "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "elfutils: \"Files: *\" is GPL-3+, but lib*, backends/* (the libraries) are LGPL-3+ or GPL-2+.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libelf1t64",
+      "source": "elfutils",
+      "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "elfutils: \"Files: *\" is GPL-3+, but lib*, backends/* (the libraries) are LGPL-3+ or GPL-2+.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libenchant-2-2",
+      "source": "enchant-2",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libepoxy0",
+      "source": "libepoxy",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libevdev2",
+      "source": "libevdev",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libffi8",
+      "source": "libffi",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libgcrypt20",
+      "source": "libgcrypt20",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "libgcrypt: library LGPL-2.1+, manual and tools GPL-2+.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libgdk-pixbuf-2.0-0",
+      "source": "gdk-pixbuf",
+      "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later AND CC0-1.0",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libglib2.0-0t64",
+      "source": "glib2.0",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libglib2.0-dev",
+      "source": "glib2.0",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "Only gschema.dtd (data); same copyright file as libglib2.0-0t64.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libgnutls30t64",
+      "source": "gnutls28",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "GnuTLS: main library LGPL-2.1+; utilities and gnutls-extra GPL-3+ (not shipped).",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libgraphite2-3",
+      "source": "graphite2",
+      "license": "LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libgssapi-krb5-2",
+      "source": "krb5",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libgstreamer-gl1.0-0",
+      "source": "gst-plugins-base1.0",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libgstreamer-plugins-base1.0-0",
+      "source": "gst-plugins-base1.0",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libgstreamer1.0-0",
+      "source": "gstreamer1.0",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libgtk-3-0t64",
+      "source": "gtk+3.0",
+      "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later AND MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libgtk-3-common",
+      "source": "gtk+3.0",
+      "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later AND MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "GTK GSettings schemas (data); same copyright file as libgtk-3-0t64.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libgudev-1.0-0",
+      "source": "libgudev",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libharfbuzz-icu0",
+      "source": "harfbuzz",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libhogweed6t64",
+      "source": "nettle",
+      "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libhyphen0",
+      "source": "hyphen",
+      "license": "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libicu74",
+      "source": "icu",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libidn2-0",
+      "source": "libidn2",
+      "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "libidn2: \"Files: *\" is GPL-3+, but *.c *.h (the library) are LGPL-3+ or GPL-2+.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libjavascriptcoregtk-4.1-0",
+      "source": "webkit2gtk",
+      "license": "BSD-2-Clause AND LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "WebKitGTK: BSD-2-Clause and LGPL-2+ files (JavaScriptCore, WebCore).",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libjpeg-turbo8",
+      "source": "libjpeg-turbo",
+      "license": "IJG AND BSD-3-Clause AND Zlib",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libk5crypto3",
+      "source": "krb5",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libkeyutils1",
+      "source": "keyutils",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "keyutils: \"Files: *\" is GPL-2+, but keyutils.* (the library) is LGPL-2+.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libkrb5-3",
+      "source": "krb5",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libkrb5support0",
+      "source": "krb5",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "liblcms2-2",
+      "source": "lcms2",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libldap2",
+      "source": "openldap",
+      "license": "OLDAP-2.8",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "liblz4-1",
+      "source": "lz4",
+      "license": "BSD-2-Clause",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "liblzma5",
+      "source": "xz-utils",
+      "license": "LicenseRef-Public-Domain",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libmanette-0.2-0",
+      "source": "libmanette",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libmd0",
+      "source": "libmd",
+      "license": "BSD-3-Clause AND BSD-2-Clause AND LicenseRef-Public-Domain",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libmount1",
+      "source": "util-linux",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "util-linux: \"Files: *\" is GPL-2+, but libmount/* is LGPL-2.1+.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libnettle8t64",
+      "source": "nettle",
+      "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libnghttp2-14",
+      "source": "nghttp2",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "liborc-0.4-0t64",
+      "source": "orc",
+      "license": "BSD-2-Clause",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libp11-kit0",
+      "source": "p11-kit",
+      "license": "BSD-3-Clause",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libpango-1.0-0",
+      "source": "pango1.0",
+      "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libpangocairo-1.0-0",
+      "source": "pango1.0",
+      "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libpangoft2-1.0-0",
+      "source": "pango1.0",
+      "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libpcre2-8-0",
+      "source": "pcre2",
+      "license": "BSD-3-Clause WITH PCRE2-exception",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libpixman-1-0",
+      "source": "pixman",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libpng16-16t64",
+      "source": "libpng1.6",
+      "license": "libpng-2.0",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libproxy1v5",
+      "source": "libproxy",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libpsl5t64",
+      "source": "libpsl",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "librsvg2-2",
+      "source": "librsvg",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "librsvg2-common",
+      "source": "librsvg",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "SVG gdk-pixbuf loader; same copyright file as librsvg2-2.",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "librtmp1",
+      "source": "rtmpdump",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "rtmpdump: the librtmp library is LGPL-2.1+; the rtmpdump tools are GPL-2 (not shipped).",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libsasl2-2",
+      "source": "cyrus-sasl2",
+      "license": "BSD-3-Clause-Attribution",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libseccomp2",
+      "source": "libseccomp",
+      "license": "LGPL-2.1-only",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libsecret-1-0",
+      "source": "libsecret",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libselinux1",
+      "source": "libselinux",
+      "license": "LicenseRef-Public-Domain",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libsharpyuv0",
+      "source": "libwebp",
+      "license": "BSD-3-Clause",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libsoup-3.0-0",
+      "source": "libsoup3",
+      "license": "LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libsqlite3-0",
+      "source": "sqlite3",
+      "license": "LicenseRef-Public-Domain",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libssh-4",
+      "source": "libssh",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "libssh: LGPL-2.1+ with an exception that only adds permissions (OpenSSL linking).",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libssl3t64",
+      "source": "openssl",
+      "license": "Apache-2.0",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libsystemd0",
+      "source": "systemd",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libtasn1-6",
+      "source": "libtasn1-6",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "libtasn1: library LGPL-2.1+; build system, tests and tools GPL-3+ (not shipped).",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libthai0",
+      "source": "libthai",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libudev1",
+      "source": "systemd",
+      "license": "LGPL-2.1-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libunistring5",
+      "source": "libunistring",
+      "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libunwind8",
+      "source": "libunwind",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libwayland-cursor0",
+      "source": "wayland",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libwayland-egl1",
+      "source": "wayland",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libwayland-server0",
+      "source": "wayland",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libwebkit2gtk-4.1-0",
+      "source": "webkit2gtk",
+      "license": "BSD-2-Clause AND LGPL-2.0-or-later",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": "WebKitGTK: BSD-2-Clause and LGPL-2+ files (JavaScriptCore, WebCore).",
+      "evaluation": {
+        "pass": true,
+        "category": "obligation",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libwebp7",
+      "source": "libwebp",
+      "license": "BSD-3-Clause",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libwebpdemux2",
+      "source": "libwebp",
+      "license": "BSD-3-Clause",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libwebpmux3",
+      "source": "libwebp",
+      "license": "BSD-3-Clause",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxau6",
+      "source": "libxau",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxcb-render0",
+      "source": "libxcb",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxcb-shm0",
+      "source": "libxcb",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxcomposite1",
+      "source": "libxcomposite",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxcursor1",
+      "source": "libxcursor",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxdamage1",
+      "source": "libxdamage",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxdmcp6",
+      "source": "libxdmcp",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxext6",
+      "source": "libxext",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxfixes3",
+      "source": "libxfixes",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxi6",
+      "source": "libxi",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxinerama1",
+      "source": "libxinerama",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxkbcommon0",
+      "source": "libxkbcommon",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxml2",
+      "source": "libxml2",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxrandr2",
+      "source": "libxrandr",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxrender1",
+      "source": "libxrender",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libxslt1.1",
+      "source": "libxslt",
+      "license": "MIT",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    },
+    {
+      "ecosystem": "debian",
+      "name": "libzstd1",
+      "source": "libzstd",
+      "license": "BSD-3-Clause OR GPL-2.0-only",
+      "linkage": "shared-library",
+      "platforms": [
+        "linux-x64",
+        "linux-arm64"
+      ],
+      "note": null,
+      "evaluation": {
+        "pass": true,
+        "category": "allowed",
+        "clarified": false,
+        "problems": []
+      }
+    }
+  ],
   "texts": {
     "text-02f3b7db": "MIT License\n\nCopyright (c) 2024 Viva Republica, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
     "text-03aff879": "/// This is derived from [Finagle][finagle], which is distributed under the Apache V2\n/// license. Copyright 2017, Twitter Inc.",
@@ -36134,7 +38169,5 @@
   },
   "problems": [],
   "unusedAdditions": [],
-  "warnings": [
-    "unused policy entry exceptions: debian:libdbus-1-3@*"
-  ]
+  "warnings": []
 }

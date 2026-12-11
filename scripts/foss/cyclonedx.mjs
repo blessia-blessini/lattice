@@ -24,7 +24,8 @@
 
 /// CycloneDX SBOM (cyclonedx.mjs)
 ///
-/// One CycloneDX 1.6 JSON document per target triple. Deterministic: the
+/// The AppImage's CycloneDX 1.6 document (foss.mjs appimage); the SBOMs per
+/// target are Legattice's `sbom`. Deterministic: the
 /// serial number is derived from the content, and no timestamp is written,
 /// so rebuilding the same commit gives the same file.
 

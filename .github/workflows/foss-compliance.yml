@@ -27,13 +27,13 @@
 #   production closure (foss/policy.json: fits AGPL-3.0-or-later
 #   AND the commercial licence) as Legattice evaluates them into
 #   foss/notices.json, the notices drift check, the
-#   tooling's unit tests, the vulnerability audit (blocking on a
-#   release tag only) and, in a build, one CycloneDX SBOM per
-#   built target. One definition, three ways in:
+#   tooling's unit tests and the vulnerability audit (blocking on a
+#   release tag only). The SBOMs are written after the builds, by
+#   release-gate (buildAndTest.yml). One definition, three ways in:
 #   - called by "Build and Test Matrix" (job foss-compliance), in
-#     parallel with the build legs; publish-release-site needs it,
-#     so a release that breaks the policy is never published.
-#     Only this way writes the SBOMs (input sbom, default true);
+#     parallel with the build legs; release-gate needs it (and
+#     publish-release-site needs release-gate), so a release that
+#     breaks the policy is never published.
 #   - on every pull request to dev, Dependabot's included, so a
 #     dependency update that changes the notices is caught before
 #     it is merged (FU-8: katex, PR #39);
@@ -56,10 +56,6 @@ permissions:
 on:
   workflow_call:
     inputs:
-      sbom:
-        description: 'Write and upload the SBOMs (artifact FOSS) for the release'
-        type: boolean
-        default: true
       fresh_additions:
         description: 'Build with Legattice (REQ-LTTCE-FOS-00009): artifact of the Legattice scan of this commit; its notice additions replace the committed ones, the notices are regenerated, uploaded as release-notices and compared with the committed ones (output changed)'
         type: string
@@ -89,7 +85,8 @@ jobs:
       uses: actions/checkout@v6
       with:
         repository: blessia-blessini/legattice
-        ref: main
+        # v1: Legattice's major version, as buildAndTest.yml calls it (ARCH-LTTCE-FOS-00009).
+        ref: v1
         path: legattice-tool
         persist-credentials: false
 
@@ -134,7 +131,7 @@ jobs:
     - name: 135c. Compare its notice additions with the committed ones
       id: additions
       if: inputs.fresh_additions
-      run: node scripts/foss/foss.mjs compare-additions --fresh legattice-results/topics/notice-additions.json
+      run: node scripts/foss/foss.mjs compare-additions --legattice legattice-tool --fresh legattice-results/topics/notice-additions.json
 
     - name: 135d. Use its notice additions
       if: inputs.fresh_additions
@@ -169,7 +166,6 @@ jobs:
         path: |
           THIRD-PARTY-NOTICES.md
           foss/notices.json
-          foss/appimage-notices.md
           src/lib/export-notices.generated.txt
         if-no-files-found: error
 
@@ -180,35 +176,12 @@ jobs:
       shell: bash
       env:
         GATE_MODE: ${{ startsWith(github.ref, 'refs/tags/v') && '--block' || '' }}
-      run: node scripts/foss/foss.mjs check $GATE_MODE
-
-    # 142/143 only when called by a build: inputs exist only for
-    # workflow_call, so on a pull request or a push to dev inputs.sbom
-    # is empty. github.event_name cannot tell them apart -- a called
-    # workflow sees the caller's event, and builds start on push too.
-    - name: 142. SBOMs (CycloneDX, one per built target)
-      if: inputs.sbom
-      shell: bash
-      run: |
-        set -euo pipefail
-        # Every target of the build matrix except iOS, which is not built yet.
-        node scripts/foss/foss.mjs sbom --out-dir foss-out --targets \
-          x86_64-pc-windows-msvc,aarch64-pc-windows-msvc,x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin,aarch64-linux-android
-        cp THIRD-PARTY-NOTICES.md foss-out/
-        ls -l foss-out
-
-    - name: 143. Upload FOSS compliance files
-      if: inputs.sbom
-      uses: actions/upload-artifact@v7
-      with:
-        name: FOSS
-        path: foss-out/
-        if-no-files-found: error
+      run: node scripts/foss/foss.mjs check --legattice legattice-tool $GATE_MODE
 
     ################################################################
     # 144 / Unit tests of scripts/foss/ (*.test.mjs). Here, not in
     #       the build legs: those check out without scripts/foss/
-    #       (build-and-test step 100). After 140-142, so the gate
+    #       (build-and-test step 100). After 140, so the gate
     #       reads the production-only node_modules it was built for.
     ################################################################
     - name: 144. FOSS tooling unit tests
@@ -223,8 +196,9 @@ jobs:
 
     ################################################################
     # 145 / Vulnerability audit (REQ-LTTCE-FOS-00007): npm audit
-    #       (GitHub advisory database) and cargo audit (RustSec)
-    #       against the shipped components. Reports only -- job
+    #       (GitHub advisory database) and cargo audit (RustSec);
+    #       Legattice's audit sorts their findings against the
+    #       shipped components. Reports only -- job
     #       summary and annotations -- except on a release tag, where
     #       a vulnerable shipped component without an exception in
     #       foss/advisory-exceptions.json, or an audit that could not
@@ -253,4 +227,4 @@ jobs:
         else
           echo "::warning::cargo-audit ${CARGO_AUDIT_VERSION} could not be installed"
         fi
-        node scripts/foss/foss.mjs audit $AUDIT_MODE
+        node scripts/foss/foss.mjs audit --legattice legattice-tool $AUDIT_MODE

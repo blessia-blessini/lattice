@@ -139,9 +139,9 @@ const GITHUB_MARKDOWN_RULE: &str = ".markdown-body pre {";
 const KEYWORD_TOKEN: &str = "class=\"tok-keyword";
 
 /// How the `<style>` element of an export opens: with the third-party notices
-/// as a preserved CSS comment (REQ-LTTCE-FOS-00005). Mirrors the heading of
-/// `scripts/foss/export-notices.mjs`, which this harness cannot import; if one
-/// changes, change both.
+/// as a preserved CSS comment (REQ-LTTCE-FOS-00005). Mirrors the first line of
+/// "header" in "embedded" of `foss/notices-config.json`, which this harness does
+/// not read; if one changes, change both.
 const NOTICES_OPENING: &str = "<style>\n/*!\nThird-party notices\n";
 
 /// The copyright holders of the two third-party stylesheets an export copies:

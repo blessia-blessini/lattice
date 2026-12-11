@@ -29,10 +29,9 @@ import os from 'os';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { commandCompareAdditions, commandReleaseGate, commandReleasePlan, parseArgs } from './foss.mjs';
-import { additionsDifference, canonicalJson, deepScanSetting, gateCheatSheet, gateReasons, LEGATTICE_URL, licenceCheckPlan, releaseKind, SCAN_FIX } from './release-plan.mjs';
+import { deepScanSetting, gateCheatSheet, gateReasons, LEGATTICE_URL, licenceCheckPlan, releaseKind, SCAN_FIX } from './release-plan.mjs';
 
 const quiet = { log: () => {}, warn: () => {}, error: () => {} };
-const addition = (topic, extra = {}) => ({ topic, package: { ecosystem: 'npm', name: 'katex', version: '1' }, licences: ['OFL-1.1'], files: [{ path: 'a', sha1: '0'.repeat(40), lines: [[1, 1]] }], copyrights: [], ...extra });
 
 
 describe('releaseKind', () => {
@@ -188,44 +187,12 @@ describe('gateReasons', () => {
 });
 
 
-describe('additionsDifference', () => {
-    it('ignores the source, and names topics that are new, gone or changed', () => {
-        const committed = { source: { date: '2026-10-28' }, additions: [addition('LT-0000000001'), addition('LT-0000000002')] };
-        expect(additionsDifference(committed, { source: { date: '2026-11-01' }, additions: committed.additions }).equal).toBe(true);
-        const fresh = { additions: [addition('LT-0000000001', { copyrights: ['Copyright X'] }), addition('LT-0000000003')] };
-        expect(additionsDifference(committed, fresh)).toEqual({ equal: false, added: ['LT-0000000003'], removed: ['LT-0000000002'], changed: ['LT-0000000001'] });
-    });
-
-    it('ignores the order of keys, at any depth, but not the order of list items', () => {
-        const one = addition('LT-0000000001');
-        const reordered = Object.fromEntries(Object.entries({ ...one, package: { version: '1', name: 'katex', ecosystem: 'npm' } }).reverse());
-        expect(Object.keys(reordered)).not.toEqual(Object.keys(one));
-        expect(additionsDifference({ additions: [one] }, { additions: [reordered] }).equal).toBe(true);
-        const two = addition('LT-0000000001', { licences: ['OFL-1.1', 'MIT'] });
-        const swapped = addition('LT-0000000001', { licences: ['MIT', 'OFL-1.1'] });
-        expect(additionsDifference({ additions: [two] }, { additions: [swapped] }).changed).toEqual(['LT-0000000001']);
-    });
-});
-
-
-describe('canonicalJson', () => {
-    it('sorts object keys recursively and keeps arrays and scalars', () => {
-        expect(canonicalJson({ b: 1, a: { d: [3, { y: 1, x: 2 }], c: null } })).toBe('{"a":{"c":null,"d":[3,{"x":2,"y":1}]},"b":1}');
-        expect(canonicalJson('s')).toBe('"s"');
-        expect(canonicalJson(undefined)).toBeUndefined();
-    });
-});
-
-
 describe('release-plan and compare-additions commands', () => {
     let root;
     let out;
     beforeEach(() => {
         root = fs.mkdtempSync(path.join(os.tmpdir(), 'release-plan-'));
         out = path.join(root, 'github-output');
-        fs.mkdirSync(path.join(root, 'foss'));
-        fs.writeFileSync(path.join(root, 'foss', 'notice-additions.json'),
-            JSON.stringify({ format: 1, source: { product: { repository: 'o/p', ref: 'v0.3.50' } }, additions: [addition('LT-0000000001')] }));
     });
     afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -289,41 +256,22 @@ describe('release-plan and compare-additions commands', () => {
         expect(fs.readFileSync(summary, 'utf8')).toMatch(/\*\*Stopped\*\*/);
     });
 
-    it('compare-additions: changed=false on the same additions (source ignored), changed=true and the topics on others', () => {
+    // The comparison itself is Legattice's and tested there (its docs/notices.md, 4.4).
+    it('compare-additions has Legattice compare by path, and stops with 2 without it', () => {
+        const legattice = path.join(root, 'legattice');
+        const cli = path.join(legattice, 'src', 'scan', 'cli.mjs');
+        fs.mkdirSync(path.dirname(cli), { recursive: true });
+        fs.writeFileSync(cli, '');
+        const calls = [];
+        const run = (exe, args, options) => {
+            calls.push({ args, options });
+            return { status: 0, signal: null };
+        };
         const fresh = path.join(root, 'fresh.json');
-        fs.writeFileSync(fresh, JSON.stringify({ format: 1, source: { date: 'later' }, additions: [addition('LT-0000000001')] }));
-        expect(commandCompareAdditions({ root, fresh, env: { GITHUB_OUTPUT: out } }, quiet)).toBe(0);
-        expect(outputs()).toEqual({ changed: 'false' });
-        fs.rmSync(out);
-        fs.writeFileSync(fresh, JSON.stringify({ format: 1, source: {}, additions: [addition('LT-0000000001'), addition('LT-0000000002')] }));
-        const summary = path.join(root, 'summary.md');
-        const logged = [];
-        expect(commandCompareAdditions({ root, fresh, env: { GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary } }, { ...quiet, log: (m) => logged.push(m) })).toBe(0);
-        expect(outputs()).toEqual({ changed: 'true' });
-        expect(logged.join('\n')).toMatch(/new: LT-0000000002/);
-        expect(fs.readFileSync(summary, 'utf8')).toMatch(/### Notice additions changed[\s\S]*LT-0000000002/);
-    });
-
-    // Run 43324816118 (2026-11-12): the same 28 additions, only the Legattice ledger
-    // commit differed -- and the notices text names it (Legattice's additionsIntro). A text diff
-    // of the notices called that a change; the comparison must be by content.
-    it('compare-additions: the same additions from another Legattice ledger commit are no change', () => {
-        const committedSource = { product: { repository: 'o/p', ref: 'a' }, date: '2026-11-08', legattice: '7dbda7b1', run: 'r1' };
-        const scanSource = { product: { repository: 'o/p', ref: 'b' }, date: '2026-11-12', legattice: 'a9b81f34', run: 'r2' };
-        fs.writeFileSync(path.join(root, 'foss', 'notice-additions.json'),
-            JSON.stringify({ format: 1, source: committedSource, additions: [addition('LT-0000000001')] }));
-        const fresh = path.join(root, 'fresh.json');
-        fs.writeFileSync(fresh, JSON.stringify({ format: 1, source: scanSource, additions: [addition('LT-0000000001')] }));
-        expect(commandCompareAdditions({ root, fresh, env: { GITHUB_OUTPUT: out } }, quiet)).toBe(0);
-        expect(outputs()).toEqual({ changed: 'false' });
-    });
-
-    it('compare-additions with no committed file: every fresh addition is new', () => {
-        fs.rmSync(path.join(root, 'foss', 'notice-additions.json'));
-        const fresh = path.join(root, 'fresh.json');
-        fs.writeFileSync(fresh, JSON.stringify({ format: 1, source: {}, additions: [addition('LT-0000000001')] }));
-        commandCompareAdditions({ root, fresh, env: { GITHUB_OUTPUT: out } }, quiet);
-        expect(outputs()).toEqual({ changed: 'true' });
+        expect(commandCompareAdditions({ root, legattice, fresh, run }, quiet)).toBe(0);
+        expect(calls[0].args).toEqual([cli, 'compare-additions', '--product', root, '--scanned', fresh]);
+        expect(calls[0].options.timeout).toBeGreaterThan(0); // every wait has a limit
+        expect(commandCompareAdditions({ root, legattice: path.join(root, 'none'), fresh, run: () => { throw new Error('must not run'); } }, { ...quiet, error: () => {} })).toBe(2);
     });
 
     it('parses the new commands and refuses them without their option', () => {

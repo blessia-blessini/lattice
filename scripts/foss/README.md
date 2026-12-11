@@ -31,10 +31,10 @@ Run them from the repository root.
 
 | Command | What it does |
 | :--- | :--- |
-| `npm run foss:check` | Licence check over the committed `foss/notices.json`. Fails if a shipped package has no licence, a forbidden one, or one the policy does not know yet. |
+| `npm run foss:check` | Licence check over the committed `foss/notices.json`, by Legattice's `gate` command. Fails if a shipped package has no licence, a forbidden one, or one the policy does not know yet, or if the notices are older than `foss/appimage-packages.json`. Needs the Legattice clone too. |
 | `npm run foss:notices` | **Writes**, with Legattice, `THIRD-PARTY-NOTICES.md` and `foss/notices.json`, and with them the AppImage section and the short notices that go into exported HTML files. Run it after every dependency change and commit the result. |
 | `node scripts/foss/foss.mjs notices --check` | Only *compares*: fails if the committed notices no longer match the lock files. |
-| `npm run foss:audit` | Vulnerability audit. Only reports, never fails. Needs the network and the `cargo-audit` program. |
+| `npm run foss:audit` | Vulnerability audit: runs `npm audit` and `cargo audit`, and Legattice's `audit` command sorts what they find. Only reports, never fails. Needs the network, the `cargo-audit` program and the Legattice clone. |
 
 `foss:notices` needs the Legattice clone (once: `git clone https://github.com/blessia-blessini/legattice ../legattice`
 in the Lattice clone; another folder with `-- --legattice <folder>`) and the sources of all packages on disk:
@@ -145,7 +145,7 @@ cargo fetch --locked --manifest-path src-tauri/Cargo.toml
 npm run foss:notices
 ```
 
-and commit `THIRD-PARTY-NOTICES.md`, `foss/notices.json`, `foss/appimage-notices.md` and
+and commit `THIRD-PARTY-NOTICES.md`, `foss/notices.json` and
 `src/lib/export-notices.generated.txt` together with the lock file change.
 
 **…the licence check fails.** Look at the package and its licence. Then either drop the package,
@@ -177,16 +177,15 @@ decision was made about. Do not edit the SHA-1 by hand: run the Legattice scan a
 | Path | What |
 | :--- | :--- |
 | `foss/policy.json` | Which licences are allowed, denied, or need review; clarifications and exceptions |
-| `foss/advisory-exceptions.json` | Accepted vulnerability advisories, each with a reason and an expiry date |
+| `foss/advisory-exceptions.json` | Accepted vulnerability advisories, each with a reason and an expiry date (named in `foss/notices-config.json` as `advisoryExceptions`) |
 | `foss/extra-components.json` | Shipped parts no lock file lists (e.g. the Rust standard library) |
 | `foss/appimage-packages.json` | The reviewed Ubuntu libraries inside the Linux AppImage |
-| `foss/export-embedded.json` | Which packages an HTML export copies into the user's file |
+| `foss/notices-config.json` → `embedded` | Which packages an HTML export copies into the user's file; Legattice writes their notices into `src/lib/export-notices.generated.txt` |
 | `foss/notice-additions.json` | Licences found *inside* packages by the Legattice scan and decided in its ledger; generated there, copied here (see below) |
 | `foss/notices-config.json` | Legattice's settings for Lattice's notices: product, introduction, targets, inputs |
 | `foss/notices.json` | Generated with the notices by Legattice: every shipped package, its evaluated licence and texts, as data |
-| `foss/appimage-notices.md` | Generated: the AppImage section of the notices |
 | `scripts/foss/foss.mjs` | The command line; every check starts here |
-| `scripts/foss/*.mjs` | The parts: the licence rules (for the AppImage's Ubuntu libraries), the export notices, the audit, the AppImage check, the release plan |
+| `scripts/foss/*.mjs` | The parts: running the audit tools, the AppImage check, the release plan |
 | `scripts/foss/assert-bundled.sh` | Unpacks each finished installer and checks the notices are inside |
 | `scripts/foss/foss.trace-cov.md` | Which requirement each part covers, and which test proves it |
 

@@ -1,10 +1,16 @@
 {
-  "$comment": "Settings of the third-party notices, made by Legattice (command notices / action notices, see its docs/notices.md): THIRD-PARTY-NOTICES.md and foss/notices.json. The cargo targets are also the targets of Lattice's own FOSS commands (scripts/foss/foss.mjs). foss/appimage-notices.md is written by foss.mjs appimage-notices (REQ-LTTCE-FOS-00006).",
+  "$comment": "Settings of the third-party notices, made by Legattice (command notices / action notices, see its docs/notices.md): THIRD-PARTY-NOTICES.md and foss/notices.json. The cargo targets are also the targets of Lattice's own FOSS commands (scripts/foss/foss.mjs). systemPackages: the Ubuntu packages the Linux AppImage carries (foss/appimage-packages.json), judged by Legattice with foss/policy.json and written as their own section (REQ-LTTCE-FOS-00006).",
   "format": 1,
   "product": {
     "name": "Lattice",
     "licence": "AGPL-3.0-or-later"
   },
+  "regenerate": [
+    "git clone https://github.com/blessia-blessini/legattice ../legattice   # once",
+    "npm ci --ignore-scripts",
+    "cargo fetch --locked --manifest-path src-tauri/Cargo.toml",
+    "npm run foss:notices"
+  ],
   "intro": [
     "Lattice is licensed under the GNU Affero General Public License, version 3 or (at your option) any later version (AGPL-3.0-or-later); see the file LICENSE. Its copyright holder also offers Lattice under a separate commercial licence.",
     "Lattice includes the third-party components listed below. Each is used under the licence shown, and its copyright notices and licence text are reproduced here as that licence requires."
@@ -57,7 +63,56 @@
     "manifest": "package.json"
   },
   "extraComponents": "foss/extra-components.json",
+  "advisoryExceptions": "foss/advisory-exceptions.json",
   "policy": "foss/policy.json",
   "additions": "foss/notice-additions.json",
-  "extraSections": "foss/appimage-notices.md"
+  "systemPackages": {
+    "list": "foss/appimage-packages.json",
+    "heading": "Linux AppImage system libraries",
+    "intro": [
+      "The Linux AppImage also carries the system libraries and data files below, taken from the Ubuntu release it is built on. Each library is a separate file that the dynamic linker loads at run time; you may replace it with a modified version. The data files (GSettings schemas) are read by GTK; the notes name them. The Debian copyright file of each package is inside the AppImage under `usr/share/doc/<package>/copyright`, and the licence texts those files refer to under `usr/share/common-licenses/`. The exact package versions in an AppImage are listed in its SBOM, published next to the AppImage on the release page.",
+      "The AppImage runtime (the program that mounts the AppImage, with the libraries statically linked into it), AppRun and its GTK hook are separate programs; they are listed with the other components above.",
+      "**Written offer.** For every library below that is under the GNU LGPL, the GNU GPL or the MPL, and for the LGPL library in the AppImage runtime, Lattice's copyright holder offers, for at least three years after the release that contains it, to provide the complete corresponding source code of the version in that release, on request to `blessia AT blessini.com`, for no more than the cost of providing it. The sources of the Ubuntu packages below are also available from Ubuntu: `https://launchpad.net/ubuntu/+source/<source package>/<version>`; those of the AppImage runtime and its libfuse from `https://github.com/AppImage/type2-runtime` at the commit named in the component list, with the libfuse version and patch its build scripts name."
+    ],
+    "platforms": [
+      "linux-x64",
+      "linux-arm64"
+    ]
+  },
+  "embedded": [
+    {
+      "$comment": "Third-party material that src/lib/export-document.ts copies into every exported HTML document (REQ-LTTCE-FOS-00005). Each component names the installed npm package by its package-lock.json key, so the version is the one the export really imports. Legattice's notices command writes their notices into the output, which the export puts at the top of its <style> element as a CSS comment; a key that matches no shipped npm package fails the run, and a unit test fails when export-document.ts copies material from a package not listed here. 'topics' names the notice additions (foss/notice-additions.json, REQ-LTTCE-FOS-00008) that concern the copied material: KaTeX's fonts are under the SIL OFL-1.1 (ledger topic LT-cb1928bbb9), its code is not copied.",
+      "output": "src/lib/export-notices.generated.txt",
+      "header": [
+        "Third-party notices",
+        "",
+        "This document was exported by Lattice, which copied material from the following third-party",
+        "components into it. Each is used under the licence shown; its copyright notices and licence",
+        "text follow.",
+        ""
+      ],
+      "footer": [
+        "",
+        "Styles taken from Lattice itself are covered by the additional permission for exported",
+        "documents in Lattice's licensing statement: https://github.com/blessia-blessini/lattice#licensing"
+      ],
+      "forbidden": [
+        "*/",
+        "</style"
+      ],
+      "components": [
+        {
+          "lockKey": "node_modules/katex",
+          "material": "stylesheet and fonts",
+          "topics": [
+            "LT-cb1928bbb9"
+          ]
+        },
+        {
+          "lockKey": "node_modules/github-markdown-css",
+          "material": "stylesheet"
+        }
+      ]
+    }
+  ]
 }

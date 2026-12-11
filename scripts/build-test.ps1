@@ -363,11 +363,15 @@ try {
         exit $frontendResult
     }
 
-    # 2c. FOSS: licence gate over the committed foss/notices.json (REQ-LTTCE-FOS-00004).
-    #     Local only: on CI the dedicated foss-compliance job runs it once per build.
-    #     Whether the notices are up to date is checked there too, with Legattice
-    #     (foss.mjs notices --check), not here: that needs a Legattice clone.
-    if ($env:GITHUB_ACTIONS -ne "true") {
+    # 2c. FOSS: licence gate over the committed foss/notices.json (REQ-LTTCE-FOS-00004),
+    #     by Legattice's gate command: needs Legattice cloned beside Lattice (../legattice),
+    #     skipped with a note without it. Local only: on CI the dedicated foss-compliance
+    #     job runs it once per build. Whether the notices are up to date is checked there
+    #     too (foss.mjs notices --check), not here: that needs cargo and the npm packages.
+    if ($env:GITHUB_ACTIONS -ne "true" -and -not (Test-Path (Join-Path $PSScriptRoot "..\..\legattice\src\scan\cli.mjs"))) {
+        Write-Output "FOSS licence gate skipped: no Legattice clone beside Lattice (git clone https://github.com/blessia-blessini/legattice ../legattice); CI runs it."
+    }
+    elseif ($env:GITHUB_ACTIONS -ne "true") {
         Write-Output "Running FOSS licence gate..."
         Push-Location ..
         try {

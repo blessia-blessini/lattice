@@ -326,14 +326,14 @@ StaticRuntime mock) and produces a separate frontend coverage report.
 
 ### Step 2c — FOSS licence gate (local runs only)
 ```
-node scripts/foss/foss.mjs check            # every shipped component of foss/notices.json vs foss/policy.json
+node scripts/foss/foss.mjs check            # Legattice's gate: every shipped component of foss/notices.json vs foss/policy.json
 ```
-REQ-LTTCE-FOS-00004. About a second: it reads the committed `foss/notices.json`. Skipped when
+REQ-LTTCE-FOS-00004. About a second: Legattice's `gate` command reads the committed `foss/notices.json`.
+Skipped, with a note, when there is no Legattice clone beside Lattice (`../legattice`). Skipped when
 `GITHUB_ACTIONS=true`: on CI the job `foss-compliance` runs it once instead of once per leg. Whether the
 notices match the lock files (`foss.mjs notices --check`, REQ-LTTCE-FOS-00002) is checked on CI only, in
 that job (step 138): it runs Legattice, which the job checks out (step 101), about 45 s (`cargo metadata`
-for 8 targets). Locally the export notices are still re-rendered from the committed `foss/notices.json` by
-a unit test (`export-notices.test.mjs`). The unit
+for 8 targets); it covers the export notices too (Legattice, settings "embedded"). The unit
 tests of `scripts/foss/` (`*.test.mjs`) run with the frontend suite in step 2b locally; on CI the build legs
 check out without `scripts/foss/` and `foss/` (proving the product does not depend on them, steps 100/101),
 so the `foss-compliance` job runs those tests instead (step 144). The unit tests of `scripts/release/`
@@ -344,7 +344,7 @@ Legattice clone beside the Lattice clone (`../legattice`) or named by `--legatti
 components or the stale files and the commands that regenerate them.
 
 **On CI, step 145 of `foss-compliance`** (`foss.mjs audit`, REQ-LTTCE-FOS-00007) runs `npm audit` and
-`cargo audit` against the shipped components: on a pull request, a push to `dev` and in a branch build it only reports (job
+`cargo audit`, and Legattice's `audit` sorts their findings against the shipped components: on a pull request, a push to `dev` and in a branch build it only reports (job
 summary, `::warning` annotations); on a `v*` tag it fails on a vulnerable shipped component without an
 exception in `foss/advisory-exceptions.json`, and so blocks the release. It needs the network and
 cargo-audit, so `build-test` does not run it; `npm run foss:audit` does, with cargo-audit on `PATH`. Its

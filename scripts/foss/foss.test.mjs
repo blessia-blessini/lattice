@@ -35,17 +35,16 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildSbom, purlFor } from './cyclonedx.mjs';
-import { EXPORT_NOTICES_FILE } from './export-notices.mjs';
 import {
-    APPIMAGE_NOTICES_FILE, collect, commandAudit, commandCheck, commandNotices, commandSbom, loadNoticesData, loadTargets, main, NOTICES_DATA_FILE,
-    parseArgs, runLegatticeNotices, writeStepSummary,
+    commandAudit, commandCheck, commandNotices, commandReleaseFiles, commandSbom, loadNoticesData, loadTargets, main, NOTICES_DATA_FILE,
+    parseArgs, runLegattice, writeStepSummary,
 } from './foss.mjs';
 import { escapeInline } from './markdown.mjs';
 
 const REAL_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const TODAY = '2026-10-20';
+/** Legattice's results for the real AppImage list (settings "systemPackages"), from the committed foss/notices.json. */
+const REAL_SYSTEM = JSON.parse(fs.readFileSync(path.join(REAL_ROOT, 'foss', 'notices.json'), 'utf8')).systemPackages;
 const TARGETS = [{ triple: 'x86_64-pc-windows-msvc', label: 'win-x64' }, { triple: 'x86_64-unknown-linux-gnu', label: 'linux-x64' }];
-const WIN = TARGETS.slice(0, 1);
 const quiet = { log: () => {}, warn: () => {}, error: () => {} };
 
 // Hermetic job summary: on CI these tests run inside the foss-compliance job,
@@ -80,7 +79,7 @@ function component({ ecosystem, name, version, declared = 'MIT', pass = true, pr
 /**
  * A minimal repository: the real policy, AppImage list and settings, two
  * targets, a foss/notices.json with one crate and two npm packages (one of
- * them development-only, so absent), and the export list naming leftpad.
+ * them development-only, so absent).
  * @returns {(change?: object) => void} rewrites foss/notices.json
  */
 function makeRepo(root, { democrate = {} } = {}) {
@@ -91,7 +90,6 @@ function makeRepo(root, { democrate = {} } = {}) {
     fs.cpSync(path.join(REAL_ROOT, 'foss'), path.join(root, 'foss'), { recursive: true });
     const config = JSON.parse(fs.readFileSync(path.join(root, 'foss', 'notices-config.json'), 'utf8'));
     write('foss/notices-config.json', { ...config, cargo: { ...config.cargo, targets: TARGETS } });
-    write('foss/export-embedded.json', { components: [{ lockKey: 'node_modules/leftpad', material: 'padding' }] });
     write('package.json', { name: 'lattice', version: '9.9.9', dependencies: { leftpad: '^1' }, devDependencies: { vitest: '*' } });
     write('package-lock.json', {
         lockfileVersion: 3,
@@ -107,6 +105,7 @@ function makeRepo(root, { democrate = {} } = {}) {
             component({ ecosystem: 'other', name: 'Rust standard library (std, core, alloc)', version: '1.90.0', declared: 'MIT OR Apache-2.0' }),
         ],
         texts: { 'text-democrate': 'MIT text of democrate', 'text-leftpad': 'ISC text of leftpad', 'text-Rust standard library (std, core, alloc)': 'std' },
+        systemPackages: REAL_SYSTEM,
         problems: [],
         unusedAdditions: [],
         ...change,
@@ -139,9 +138,15 @@ function fakeLegattice(dir, status = 0) {
 
 
 describe('parseArgs', () => {
-    it('gives sbom every target, or those of --targets', () => {
-        expect(parseArgs(['sbom', '--out-dir', 'x'], TARGETS).targets).toEqual(TARGETS);
-        expect(parseArgs(['sbom', '--out-dir', 'x', '--targets', 'x86_64-pc-windows-msvc'], TARGETS).targets).toEqual(WIN);
+    it('passes --targets of sbom on as given (Legattice checks them), none meaning every target', () => {
+        expect(parseArgs(['sbom', '--out-dir', 'x']).targets).toBeNull();
+        expect(parseArgs(['sbom', '--out-dir', 'x', '--targets', 'a,b', '--legattice', '../tool'])).toMatchObject({ targets: 'a,b', legattice: '../tool' });
+    });
+
+    it('takes --out-dir, --targets and a comma list of --include for release-files, none meaning no extra SBOM', () => {
+        expect(parseArgs(['release-files', '--out-dir', 'x'])).toMatchObject({ command: 'release-files', outDir: 'x', targets: null, include: [] });
+        expect(parseArgs(['release-files', '--out-dir', 'x', '--targets', 'a,b', '--include', 'one.cdx.json, two.cdx.json,', '--legattice', '../tool']))
+            .toMatchObject({ targets: 'a,b', include: ['one.cdx.json', 'two.cdx.json'], legattice: '../tool' });
     });
 
     it('reports only by default and blocks with --block (audit, check)', () => {
@@ -150,13 +155,14 @@ describe('parseArgs', () => {
         expect(parseArgs(['check', '--block'])).toMatchObject({ command: 'check', block: true });
     });
 
-    it('takes the Legattice clone for notices', () => {
+    it('takes the Legattice clone for notices and check', () => {
         expect(parseArgs(['notices', '--check', '--legattice', '../tool'])).toMatchObject({ command: 'notices', check: true, legattice: '../tool' });
         expect(parseArgs(['notices'])).toMatchObject({ check: false, legattice: null });
+        expect(parseArgs(['check', '--legattice', '../tool'])).toMatchObject({ command: 'check', legattice: '../tool' });
     });
 
     // CI run 47921485479: the setup and release-gate jobs check out scripts/foss/ only, without foss/.
-    it('runs release-plan without foss/ — only sbom reads the targets', async () => {
+    it('runs release-plan without foss/', async () => {
         const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'foss-bare-'));
         try {
             vi.stubEnv('LEGATTICE_URL', '');
@@ -173,14 +179,16 @@ describe('parseArgs', () => {
         [[], /unknown command/],
         [['notices', '--out-dir', 'x'], /unexpected/],
         [['notices', '--legattice'], /unexpected/],
-        [['check', '--legattice', 'x'], /unexpected/],
+        [['check', '--check'], /unexpected/],
         [['sbom'], /out-dir/],
-        [['sbom', '--out-dir', 'x', '--targets', 'riscv64gc-unknown-linux-gnu'], /unknown target/],
+        [['release-files'], /release-files needs --out-dir/],
+        [['release-files', '--out-dir', 'x', '--include'], /unexpected/],
+        [['sbom', '--out-dir', 'x', '--include', 'a.cdx.json'], /unexpected/],
         [['check', '--targets', 'x86_64-pc-windows-msvc'], /unexpected/],
         [['notices', '--targets', 'x86_64-pc-windows-msvc'], /unexpected/],
         [['audit', '--targets', 'x86_64-pc-windows-msvc'], /unexpected/],
     ])('rejects %j', (argv, message) => {
-        expect(() => parseArgs(argv, TARGETS)).toThrow(message);
+        expect(() => parseArgs(argv)).toThrow(message);
     });
 });
 
@@ -203,184 +211,62 @@ describe('the CLI over a synthetic repository', () => {
         notices({ format: 2 });
         expect(() => loadNoticesData(root)).toThrow(/not format 1.*npm run foss:notices/);
         fs.rmSync(path.join(root, NOTICES_DATA_FILE));
-        expect(() => collect({ root, today: TODAY })).toThrow(/not found: run "npm run foss:notices"/);
+        expect(() => loadNoticesData(root)).toThrow(/not found: run "npm run foss:notices"/);
     });
 
-    it('passes the gate and lists crate, npm package and the Rust standard library', () => {
-        const inv = collect({ root, today: TODAY });
-        expect(inv.entries.map((e) => e.component.name).sort()).toEqual(['Rust standard library (std, core, alloc)', 'democrate', 'leftpad']);
-        expect(inv.entries.find((e) => e.component.name === 'leftpad')).toMatchObject({
-            component: { ecosystem: 'npm', version: '1.2.0', linkage: 'linked', repository: 'https://example.org/leftpad' },
-            evaluation: { pass: true, expression: 'ISC' },
-            platforms: ['win-x64', 'linux-x64'],
-        });
-        const logged = [];
-        expect(commandCheck(inv, { ...quiet, log: (m) => logged.push(m) })).toBe(0);
-        expect(logged[0]).toBe(`foss check: 3 components (1 cargo, 1 npm, 1 other) from ${NOTICES_DATA_FILE}`);
-    });
-
-    it('fails the gate for a component the policy denies', () => {
-        makeRepo(root, { democrate: { declared: 'GPL-3.0-only', pass: false, problems: ['GPL-3.0-only is denied'] } });
-        const errors = [];
-        expect(commandCheck(collect({ root, today: TODAY }), { ...quiet, error: (m) => errors.push(m) })).toBe(1);
-        expect(errors.join('\n')).toMatch(/cargo:democrate@0\.1\.0 \(linked\): GPL-3\.0-only is denied/);
-    });
-
-    it('fails the gate on a notice addition Legattice could not apply, reported apart from the policy (REQ-LTTCE-FOS-00008)', () => {
-        notices({ problems: ['notice addition LT-2c62835b1c: src/ewma.rs differs from the file the decision was made on'] });
-        const errors = [];
-        expect(commandCheck(collect({ root, today: TODAY }), { ...quiet, error: (m) => errors.push(m) })).toBe(1);
-        expect(errors.join('\n')).toMatch(/src\/ewma\.rs differs from the file the decision was made on/);
-        expect(errors.join('\n')).toMatch(/1 notice addition\(s\) cannot be applied/);
-        expect(errors.join('\n')).not.toMatch(/violate foss\/policy\.json/);
-    });
-
-    it('warns about a notice addition for a version that is not shipped, in the job summary too, and fails a release (--block)', () => {
-        notices({ unusedAdditions: ['unused notice addition LT-2c62835b1c (cargo:democrate@0.0.9)'] });
-        const inv = collect({ root, today: TODAY });
-        const warnings = [];
-        const logged = [];
-        const summary = path.join(root, 'summary.md');
-        const env = { GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: summary };
-        expect(commandCheck(inv, { ...quiet, warn: (m) => warnings.push(m), log: (m) => logged.push(m) }, { env })).toBe(0);
-        expect(warnings.join('\n')).toMatch(/unused notice addition LT-2c62835b1c \(cargo:democrate@0\.0\.9\)/);
-        expect(logged.join('\n')).toMatch(/^::warning title=Notice addition not applied::unused notice addition LT-2c62835b1c/m);
-        expect(fs.readFileSync(summary, 'utf8')).toMatch(/### Notice additions not applied[\s\S]*LT-2c62835b1c/);
-
-        const errors = [];
-        const blocked = path.join(root, 'blocked.md');
-        expect(commandCheck(inv, { ...quiet, error: (m) => errors.push(m) }, { block: true, env: { GITHUB_STEP_SUMMARY: blocked } })).toBe(1);
-        expect(errors.join('\n')).toMatch(/\[FAIL\] unused notice addition LT-2c62835b1c/);
-        // Reported as what it is, not as a component outside the licence policy (review cycle 2).
-        expect(errors.join('\n')).toMatch(/1 notice addition\(s\) cannot be applied \(foss\/notice-additions\.json\)/);
-        expect(errors.join('\n')).not.toMatch(/violate foss\/policy\.json/);
-        const text = fs.readFileSync(blocked, 'utf8');
-        expect(text).toMatch(/### Notice additions cannot be applied[\s\S]*LT-2c62835b1c[\s\S]*Run the Legattice scan/);
-        expect(text).not.toMatch(/Licence gate failed/);
-    });
-
-    it('fails the gate cleanly when an export topic has no notice addition (exit 1, not a crash)', () => {
-        fs.writeFileSync(path.join(root, 'foss', 'export-embedded.json'),
-            JSON.stringify({ components: [{ lockKey: 'node_modules/leftpad', material: 'padding', topics: ['LT-cb1928bbb9'] }] }));
-        const errors = [];
-        expect(commandCheck(collect({ root, today: TODAY }), { ...quiet, error: (m) => errors.push(m) })).toBe(1);
-        expect(errors.join('\n')).toMatch(/topic LT-cb1928bbb9 of "node_modules\/leftpad" has no notice addition/);
-    });
-
-    describe('notices', () => {
+    // The gate's own cases (policy, AppImage packages, stale notices, notice
+    // additions, --block) are Legattice's tests now (test/notices/gate.test.mjs).
+    describe('check (REQ-LTTCE-FOS-00004: Legattice\'s gate)', () => {
         let legattice;
         beforeEach(() => {
             legattice = path.join(root, 'legattice');
         });
-        const notices = (options, log = quiet) => commandNotices({ root, today: TODAY, legattice, env: {}, ...options }, log);
+        const check = (options, log = quiet) => commandCheck({ root, legattice, ...options }, log);
 
-        it('calls Legattice by path on this repository, then writes the AppImage section and the export notices', () => {
+        it('runs Legattice\'s gate by path on this repository, and passes --block on for a release', () => {
             const { calls, run } = fakeLegattice(legattice);
-            expect(notices({ check: false, run })).toBe(0);
-            expect(calls).toHaveLength(1);
-            expect(calls[0].exe).toBe(process.execPath);
-            expect(calls[0].args).toEqual([path.join(legattice, 'src', 'scan', 'cli.mjs'), 'notices', '--product', root]);
+            expect(check({ run })).toBe(0);
+            expect(calls[0].args).toEqual([path.join(legattice, 'src', 'scan', 'cli.mjs'), 'gate', '--product', root]);
             expect(calls[0].options.timeout).toBeGreaterThan(0); // every wait has a limit
-            expect(fs.readFileSync(path.join(root, APPIMAGE_NOTICES_FILE), 'utf8')).toMatch(/AppImage/);
-            const text = fs.readFileSync(path.join(root, EXPORT_NOTICES_FILE), 'utf8');
-            expect(text).toMatch(/^- leftpad 1\.2\.0 \(padding\): ISC$/m);
-            expect(text).toMatch(/ISC text of leftpad/);
-            expect(text).not.toMatch(/democrate/); // only what the export embeds
+            expect(check({ run, block: true })).toBe(0);
+            expect(calls[1].args.at(-1)).toBe('--block');
         });
 
-        it('with --check, passes --check on and compares: up to date, CRLF too, then drift', () => {
-            const { calls, run } = fakeLegattice(legattice);
-            expect(notices({ check: false, run })).toBe(0);
-            expect(notices({ check: true, run })).toBe(0);
-            expect(calls[1].args.at(-1)).toBe('--check');
-            const exportFile = path.join(root, EXPORT_NOTICES_FILE);
-            const text = fs.readFileSync(exportFile, 'utf8');
-            fs.writeFileSync(exportFile, text.replace(/\n/g, '\r\n'));
-            expect(notices({ check: true, run })).toBe(0);
-            fs.writeFileSync(exportFile, text.replace('padding', 'something else'));
-            const errors = [];
-            expect(notices({ check: true, run }, { ...quiet, error: (m) => errors.push(m) })).toBe(1);
-            expect(errors).toHaveLength(1);
-            expect(errors[0]).toContain(EXPORT_NOTICES_FILE);
-            expect(errors[0]).toMatch(/npm run foss:notices/);
-        });
-
-        it('reports a stale AppImage section too, in the same run', () => {
-            const { run } = fakeLegattice(legattice);
-            expect(notices({ check: false, run })).toBe(0);
-            fs.appendFileSync(path.join(root, APPIMAGE_NOTICES_FILE), 'drift\n');
-            const errors = [];
-            expect(notices({ check: true, run }, { ...quiet, error: (m) => errors.push(m) })).toBe(1);
-            expect(errors.join('\n')).toContain(APPIMAGE_NOTICES_FILE);
-        });
-
-        it('says on the run page how to regenerate stale notices — the Dependabot case', () => {
+        it('fails when the gate fails, and stops with 2 when Legattice is not there', () => {
             const { run } = fakeLegattice(legattice, 1);
-            const summary = path.join(root, 'step-summary.md');
-            expect(commandNotices({ root, today: TODAY, legattice, check: true, run, env: { GITHUB_STEP_SUMMARY: summary } }, quiet)).toBe(1);
-            const md = fs.readFileSync(summary, 'utf8');
-            expect(md).toMatch(/^### Third-party notices are out of date$/m);
-            expect(md).toMatch(/In PowerShell 7 \(any terminal works\), in your Lattice clone/);
-            expect(md).toMatch(/^git clone https:\/\/github\.com\/blessia-blessini\/legattice \.\.\/legattice {3}# once$/m);
-            expect(md).toMatch(/^npm ci --ignore-scripts$/m);
-            expect(md).toMatch(/^cargo fetch --locked --manifest-path src-tauri\/Cargo\.toml$/m);
-            expect(md).toMatch(/^npm run foss:notices$/m);
-            expect(md).toContain(`\`${NOTICES_DATA_FILE}\``);
-            expect(md).toContain(`\`${EXPORT_NOTICES_FILE}\``);
-        });
-
-        it('stops with 2 when Legattice is not there, or did not finish', () => {
+            expect(check({ run })).toBe(1);
             const errors = [];
-            expect(notices({ check: true, run: () => { throw new Error('must not run'); } }, { ...quiet, error: (m) => errors.push(m) })).toBe(2);
-            expect(errors[0]).toMatch(/Legattice not found at .*git clone .*--legattice/);
-            const { run } = fakeLegattice(legattice, { status: null, signal: 'SIGTERM', error: new Error('spawnSync node ETIMEDOUT') });
-            expect(runLegatticeNotices({ root, legattice, check: true, run }, quiet)).toBe(2);
-        });
-
-        it('fails, without writing the export notices, when an export topic has no notice addition', () => {
-            const { run } = fakeLegattice(legattice);
-            fs.writeFileSync(path.join(root, 'foss', 'export-embedded.json'),
-                JSON.stringify({ components: [{ lockKey: 'node_modules/leftpad', material: 'padding', topics: ['LT-cb1928bbb9'] }] }));
-            const errors = [];
-            expect(notices({ check: false, run }, { ...quiet, error: (m) => errors.push(m) })).toBe(1);
-            expect(errors[0]).toMatch(/topic LT-cb1928bbb9/);
-            expect(fs.existsSync(path.join(root, EXPORT_NOTICES_FILE))).toBe(false);
-        });
-
-        // Review cycle 1, nit 1: an export package missing from foss/notices.json (a new
-        // dependency, notices not regenerated) still says on the run page what to run.
-        it('says how to regenerate when foss/notices.json lacks a package the export copies', () => {
-            const { run } = fakeLegattice(legattice);
-            fs.writeFileSync(path.join(root, 'foss', 'export-embedded.json'),
-                JSON.stringify({ components: [{ lockKey: 'node_modules/vitest', material: 'x' }] }));
-            const summary = path.join(root, 'step-summary.md');
-            expect(commandNotices({ root, today: TODAY, legattice, check: true, run, env: { GITHUB_STEP_SUMMARY: summary } }, quiet)).toBe(1);
-            const md = fs.readFileSync(summary, 'utf8');
-            expect(md).toMatch(/^### Third-party notices are out of date$/m);
-            expect(md).toMatch(/node_modules\/vitest.*not a shipped npm package/);
-            expect(md).toMatch(/^npm run foss:notices$/m);
+            expect(check({ legattice: path.join(root, 'none'), run: () => { throw new Error('must not run'); } }, { ...quiet, error: (m) => errors.push(m) })).toBe(2);
+            expect(errors[0]).toMatch(/^foss gate: Legattice not found at .*git clone https:\/\/github\.com\/blessia-blessini\/legattice none.*--legattice/);
         });
     });
 
-    describe('on GitHub Actions, the job summary (REQ-LTTCE-FOS-00002, FU-8)', () => {
-        let summary;
+    // What the notices hold -- the AppImage section and the export notices
+    // (settings "systemPackages", "embedded") -- is Legattice's and tested there.
+    describe('notices (REQ-LTTCE-FOS-00002, -00005: Legattice\'s notices)', () => {
+        let legattice;
         beforeEach(() => {
-            summary = path.join(root, 'step-summary.md');
-            vi.stubEnv('GITHUB_STEP_SUMMARY', summary);
+            legattice = path.join(root, 'legattice');
         });
-        afterEach(() => vi.unstubAllEnvs());
-        const read = () => (fs.existsSync(summary) ? fs.readFileSync(summary, 'utf8') : '');
+        const notices = (options, log = quiet) => commandNotices({ root, legattice, ...options }, log);
 
-        it('lists the components that fail the licence gate', () => {
-            makeRepo(root, { democrate: { declared: 'GPL-3.0-only', pass: false, problems: ['GPL-3.0-only is denied'] } });
-            expect(commandCheck(collect({ root, today: TODAY }), quiet)).toBe(1);
-            expect(read()).toMatch(/^### Licence gate failed$/m);
-            expect(read()).toMatch(/^- `cargo:democrate@0\.1\.0 \(linked\): .*denied.*`$/m);
+        it('calls Legattice by path on this repository, and passes --check on', () => {
+            const { calls, run } = fakeLegattice(legattice);
+            expect(notices({ check: false, run })).toBe(0);
+            expect(calls[0].exe).toBe(process.execPath);
+            expect(calls[0].args).toEqual([path.join(legattice, 'src', 'scan', 'cli.mjs'), 'notices', '--product', root]);
+            expect(calls[0].options.timeout).toBeGreaterThan(0); // every wait has a limit
+            expect(notices({ check: true, run })).toBe(0);
+            expect(calls[1].args.at(-1)).toBe('--check');
         });
 
-        it('stays silent when the gate passes', () => {
-            expect(commandCheck(collect({ root, today: TODAY }), quiet)).toBe(0);
-            expect(read()).toBe('');
+        it('passes Legattice\'s failure on, and stops with 2 when Legattice is not there or did not finish', () => {
+            expect(notices({ check: true, run: fakeLegattice(legattice, 1).run })).toBe(1);
+            const errors = [];
+            expect(notices({ check: true, legattice: path.join(root, 'none'), run: () => { throw new Error('must not run'); } }, { ...quiet, error: (m) => errors.push(m) })).toBe(2);
+            expect(errors[0]).toMatch(/^foss notices: Legattice not found at .*git clone .*--legattice/);
+            const { run } = fakeLegattice(legattice, { status: null, signal: 'SIGTERM', error: new Error('spawnSync node ETIMEDOUT') });
+            expect(runLegattice({ root, legattice, args: ['notices', '--product', root, '--check'], run }, quiet)).toBe(2);
         });
     });
 
@@ -399,101 +285,55 @@ describe('the CLI over a synthetic repository', () => {
         expect(warn).toHaveBeenCalledWith(expect.stringContaining('cannot write the job summary'));
     });
 
-    it('writes one SBOM per target, with the components on that target', () => {
+    // What the SBOMs hold is Legattice's and tested there (its docs/notices.md, 6).
+    it('has Legattice write the SBOMs by path, passing --targets on, and stops with 2 without it', () => {
+        const legattice = path.join(root, 'legattice');
         const out = path.join(root, 'sbom');
-        expect(commandSbom(collect({ root, today: TODAY }), { root, targets: TARGETS, outDir: out }, quiet)).toBe(0);
-        const read = (label) => JSON.parse(fs.readFileSync(path.join(out, `lattice-${label}.cdx.json`), 'utf8'));
-        const win = read('win-x64');
-        expect(win.metadata.component).toMatchObject({ name: 'lattice', version: '9.9.9' });
-        expect(win.components.map((c) => c.purl ?? c.name)).toEqual(expect.arrayContaining(['pkg:cargo/democrate@0.1.0', 'pkg:npm/leftpad@1.2.0']));
-        expect(read('linux-x64').components.map((c) => c.purl ?? c.name)).not.toContain('pkg:cargo/democrate@0.1.0');
+        const { calls, run } = fakeLegattice(legattice);
+        expect(commandSbom({ root, legattice, outDir: out, targets: null, run }, quiet)).toBe(0);
+        expect(calls[0].args).toEqual([path.join(legattice, 'src', 'scan', 'cli.mjs'), 'sbom', '--product', root, '--out-dir', out]);
+        expect(calls[0].options.timeout).toBeGreaterThan(0); // every wait has a limit
+        expect(commandSbom({ root, legattice, outDir: out, targets: 'x86_64-pc-windows-msvc', run }, quiet)).toBe(0);
+        expect(calls[1].args.slice(-2)).toEqual(['--targets', 'x86_64-pc-windows-msvc']);
+        expect(commandSbom({ root, legattice, outDir: out, targets: null, run: fakeLegattice(legattice, 1).run }, quiet)).toBe(1);
+        expect(commandSbom({ root, legattice: path.join(root, 'none'), outDir: out, targets: null, run: () => { throw new Error('must not run'); } }, { ...quiet, error: () => {} })).toBe(2);
     });
 
-    describe('the vulnerability audit (REQ-LTTCE-FOS-00007)', () => {
-        // leftpad and democrate ship; vitest is a development package.
-        const npmReport = {
-            auditReportVersion: 2,
-            vulnerabilities: {
-                leftpad: { via: [{ source: 1, name: 'leftpad', title: 'Pads too far', url: 'https://github.com/advisories/GHSA-2222-3333-4444', severity: 'high' }], nodes: ['node_modules/leftpad'] },
-                vitest: { via: [{ source: 2, name: 'vitest', title: 'Mock injection', url: 'https://github.com/advisories/GHSA-qxg6-89mg-rqv8', severity: 'moderate' }], nodes: ['node_modules/vitest'] },
-            },
+    // What the release files hold is Legattice's and tested there (its docs/notices.md, 6.1).
+    it('has Legattice write the release files by path, passing --targets and --include on, and stops with 2 without it', () => {
+        const legattice = path.join(root, 'legattice');
+        const out = path.join(root, 'release-files');
+        const cli = path.join(legattice, 'src', 'scan', 'cli.mjs');
+        const { calls, run } = fakeLegattice(legattice);
+        expect(commandReleaseFiles({ root, legattice, outDir: out, targets: null, include: [], run }, quiet)).toBe(0);
+        expect(calls[0].args).toEqual([cli, 'release-files', '--product', root, '--out-dir', out]);
+        expect(calls[0].options.timeout).toBeGreaterThan(0); // every wait has a limit
+        const a = path.join(root, 'a-appimage.cdx.json');
+        const b = path.join(root, 'b-appimage.cdx.json');
+        expect(commandReleaseFiles({ root, legattice, outDir: out, targets: 'x86_64-pc-windows-msvc', include: [a, b], run }, quiet)).toBe(0);
+        expect(calls[1].args.slice(-4)).toEqual(['--targets', 'x86_64-pc-windows-msvc', '--include', `${a},${b}`]);
+        expect(commandReleaseFiles({ root, legattice, outDir: out, targets: null, include: [], run: fakeLegattice(legattice, 2).run }, quiet)).toBe(2);
+        expect(commandReleaseFiles({ root, legattice: path.join(root, 'none'), outDir: out, targets: null, include: [], run: () => { throw new Error('must not run'); } }, { ...quiet, error: () => {} })).toBe(2);
+    });
+
+    // Sorting the findings is Legattice's (its docs/notices.md, 7); audit.test.mjs tests the tools.
+    it('has Legattice sort the tools\' reports, passing --block on, and gives it no report a tool could not write', async () => {
+        const legattice = path.join(root, 'legattice');
+        const { calls, run } = fakeLegattice(legattice);
+        const warn = [];
+        const exec = async (file) => {
+            if (file === 'cargo') throw Object.assign(new Error('spawn'), { stdout: '', stderr: 'error: no such command: audit\n' });
+            return { stdout: '{"auditReportVersion":2,"vulnerabilities":{}}' };
         };
-        const cargoReport = {
-            vulnerabilities: { list: [{ advisory: { id: 'RUSTSEC-2026-0001', title: 'Overflow', aliases: ['CVE-2026-1234'] }, package: { name: 'democrate', version: '0.1.0' } }] },
-            warnings: { unmaintained: [{ kind: 'unmaintained', advisory: { id: 'RUSTSEC-2024-0436', title: 'no longer maintained' }, package: { name: 'paste', version: '1.0.15' } }] },
-        };
-        const runners = { npm: async () => npmReport, cargo: async () => cargoReport };
-        const exceptions = (list) => fs.writeFileSync(path.join(root, 'foss', 'advisory-exceptions.json'), JSON.stringify({ exceptions: list }));
-        const capture = () => {
-            const lines = { log: [], warn: [], error: [] };
-            return { lines, log: { log: (m) => lines.log.push(m), warn: (m) => lines.warn.push(m), error: (m) => lines.error.push(m) } };
-        };
-        let inv;
-        beforeEach(() => {
-            inv = collect({ root, today: TODAY });
-        });
-
-        it('only reports outside a release: warnings, annotations and the job summary', async () => {
-            const summary = path.join(root, 'step-summary.md');
-            const { lines, log } = capture();
-            const env = { GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: summary };
-            expect(await commandAudit(inv, { root, block: false, today: TODAY, env, runners }, log)).toBe(0);
-            expect(lines.warn).toEqual(expect.arrayContaining([
-                '  [WARN] npm:leftpad@1.2.0 GHSA-2222-3333-4444 (high) Pads too far',
-                '  [WARN] cargo:democrate@0.1.0 RUSTSEC-2026-0001 Overflow',
-            ]));
-            expect(lines.error).toEqual([]);
-            expect(lines.log).toContain('::warning title=Vulnerable shipped component::npm:leftpad@1.2.0 GHSA-2222-3333-4444 (high) Pads too far');
-            expect(lines.log).toContain('  [DEVELOPMENT] npm:vitest@4.0.0 GHSA-qxg6-89mg-rqv8 (moderate) Mock injection');
-            expect(lines.log).toContain('  [INFORMATIONAL] cargo:paste@1.0.15 RUSTSEC-2024-0436 no longer maintained');
-            const md = fs.readFileSync(summary, 'utf8');
-            expect(md).toMatch(/^### Vulnerability audit$/m);
-            expect(md).toMatch(/^\| blocking \| npm:leftpad@1\.2\.0 \|/m);
-            expect(md).toMatch(/^\| development \| npm:vitest@4\.0\.0 \|/m);
-        });
-
-        it('annotates nothing outside GitHub Actions', async () => {
-            const { lines, log } = capture();
-            expect(await commandAudit(inv, { root, block: false, today: TODAY, env: {}, runners }, log)).toBe(0);
-            expect(lines.log.some((l) => l.startsWith('::'))).toBe(false);
-        });
-
-        it('blocks a release on a vulnerable shipped component', async () => {
-            const { lines, log } = capture();
-            expect(await commandAudit(inv, { root, block: true, today: TODAY, env: { GITHUB_ACTIONS: 'true' }, runners }, log)).toBe(1);
-            expect(lines.error).toContain('  [FAIL] npm:leftpad@1.2.0 GHSA-2222-3333-4444 (high) Pads too far');
-            expect(lines.error.at(-1)).toMatch(/2 vulnerable shipped component\(s\); a release is blocked/);
-            expect(lines.log).toContain('::error title=Vulnerable shipped component::cargo:democrate@0.1.0 RUSTSEC-2026-0001 Overflow');
-        });
-
-        it('lets a release through with a valid exception for each, and not once one expired', async () => {
-            const leftpad = { ecosystem: 'npm', package: 'leftpad', advisory: 'GHSA-2222-3333-4444', reason: 'padding never user-controlled', expires: '2026-12-31' };
-            const democrate = { ecosystem: 'cargo', package: 'democrate', advisory: 'CVE-2026-1234', reason: 'function not called', expires: TODAY };
-            exceptions([leftpad, democrate]);
-            expect(await commandAudit(inv, { root, block: true, today: TODAY, env: {}, runners }, quiet)).toBe(0);
-            expect(await commandAudit(inv, { root, block: true, today: '2027-01-01', env: {}, runners }, quiet)).toBe(1);
-        });
-
-        it('blocks a release it could not audit, and only warns elsewhere', async () => {
-            const offline = { npm: async () => npmReport, cargo: async () => { throw new Error('cargo audit failed: error: no such command: `audit`'); } };
-            exceptions([{ ecosystem: 'npm', package: 'leftpad', advisory: 'GHSA-2222-3333-4444', reason: 'r', expires: '2099-01-01' }]);
-            const { lines, log } = capture();
-            expect(await commandAudit(inv, { root, block: false, today: TODAY, env: {}, runners: offline }, log)).toBe(0);
-            expect(lines.warn).toContain('  [WARN] not audited: cargo audit failed: error: no such command: `audit`');
-            expect(await commandAudit(inv, { root, block: true, today: TODAY, env: {}, runners: offline }, quiet)).toBe(2);
-        });
-
-        it('warns about an exception that matches nothing', async () => {
-            exceptions([{ ecosystem: 'cargo', package: 'gone', advisory: 'RUSTSEC-2020-0001', reason: 'r', expires: '2099-01-01' }]);
-            const { lines, log } = capture();
-            await commandAudit(inv, { root, block: false, today: TODAY, env: {}, runners }, log);
-            expect(lines.warn).toContain('  [WARN] unused advisory exception cargo:gone RUSTSEC-2020-0001');
-        });
-
-        it('refuses a malformed exceptions file', async () => {
-            exceptions([{ ecosystem: 'npm', package: 'leftpad', advisory: 'GHSA-2222-3333-4444', reason: 'no expiry' }]);
-            await expect(commandAudit(inv, { root, block: false, today: TODAY, env: {}, runners }, quiet)).rejects.toThrow(/needs ecosystem/);
-        });
+        expect(await commandAudit({ root, legattice, block: true, exec, run }, { ...quiet, warn: (m) => warn.push(m) })).toBe(0);
+        expect(calls[0].args.slice(0, 5)).toEqual([path.join(legattice, 'src', 'scan', 'cli.mjs'), 'audit', '--product', root, '--npm-report']);
+        expect(calls[0].args.slice(5)).toEqual([expect.stringMatching(/npm-audit\.json$/), '--block']);
+        expect(calls[0].options.timeout).toBeGreaterThan(0); // every wait has a limit
+        expect(warn).toEqual(['  [WARN] cargo audit failed: error: no such command: audit']);
+        // The reports live in a temporary folder that is removed again.
+        expect(fs.existsSync(path.dirname(calls[0].args[5]))).toBe(false);
+        expect(await commandAudit({ root, legattice, block: false, exec, run: fakeLegattice(legattice, 1).run }, quiet)).toBe(1);
+        expect(await commandAudit({ root, legattice: path.join(root, 'none'), block: false, exec, run: () => { throw new Error('must not run'); } }, { ...quiet, error: () => {} })).toBe(2);
     });
 });
 

@@ -34,7 +34,8 @@
 ///   Legattice deep (earlier results ignored) when ForceDeepScan is ticked;
 ///   a wrong LEGATTICE_URL, or an empty one while Legattice is used, stops it.
 /// After the builds, the release gate (gateReasons) says what blocks the
-/// publication; and whether two notice-additions files agree.
+/// publication. Whether a scan changed the notice additions is Legattice's
+/// `compare-additions` (foss.mjs compare-additions).
 ///
 /// Pure: no file system, no git.
 
@@ -254,47 +255,3 @@ export function gateCheatSheet({ reasons, run, repository, sha }) {
     return lines;
 }
 // gateCheatSheet END ******************************************
-
-
-//**************************************************************
-// canonicalJson
-//**************************************************************
-/**
- * JSON text of a value with every object's keys sorted, so two values with
- * the same content give the same text whatever order their keys were written
- * in. Array order is kept: it is content.
- * @param {unknown} value
- * @returns {string}
- */
-export function canonicalJson(value) {
-    const sorted = (v) => {
-        if (Array.isArray(v)) return v.map(sorted);
-        if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])]));
-        return v;
-    };
-    return JSON.stringify(sorted(value));
-}
-// canonicalJson END *******************************************
-
-
-//**************************************************************
-// additionsDifference
-//**************************************************************
-/**
- * Whether two notice-additions files say the same, ignoring `source` (which
- * scan, when) and the order of keys: the topics only in one of them, and
- * those that differ. Its answer blocks a release (REQ-LTTCE-FOS-00009).
- * @param {{additions: object[]}} committed foss/notice-additions.json
- * @param {{additions: object[]}} fresh the scan's notice-additions.json
- * @returns {{equal: boolean, added: string[], removed: string[], changed: string[]}} topic ids
- */
-export function additionsDifference(committed, fresh) {
-    const byTopic = (data) => new Map((data?.additions ?? []).map((a) => [a.topic, canonicalJson(a)]));
-    const before = byTopic(committed);
-    const after = byTopic(fresh);
-    const added = [...after.keys()].filter((t) => !before.has(t)).sort();
-    const removed = [...before.keys()].filter((t) => !after.has(t)).sort();
-    const changed = [...after.keys()].filter((t) => before.has(t) && before.get(t) !== after.get(t)).sort();
-    return { equal: !added.length && !removed.length && !changed.length, added, removed, changed };
-}
-// additionsDifference END *************************************

@@ -33,21 +33,23 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-    APPIMAGE_LIST_FILE, bundlerParts, checkRuntime, classifyShippedFile, evaluateAppImageList, followFileLinks, globToRegExp,
+    APPIMAGE_LIST_FILE, bundlerParts, checkRuntime, classifyShippedFile, followFileLinks, globToRegExp,
     inventoryAppImage, listCopyrightFolders, listShippedFiles, loadAppImageFiles, loadAppImageList, parseDpkgSearch,
-    readRuntimeCommit, referencedLicenceTexts, renderAppImageSection, resolveOwners, runDpkgTool, validateAppImageFiles,
+    readRuntimeCommit, referencedLicenceTexts, resolveOwners, runDpkgTool, validateAppImageFiles,
     validateAppImageList,
 } from './appimage.mjs';
-import { commandAppImage } from './foss.mjs';
-import { loadPolicy } from './policy.mjs';
+import { commandAppImage, systemEvaluations } from './foss.mjs';
 
 const REAL_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const TODAY = '2026-10-21';
 const quiet = { log: () => {}, warn: () => {}, error: () => {} };
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const COPYRIGHT_A = 'Files: *\nLicense: LGPL-2.1+\n On Debian systems, the complete text can be found in /usr/share/common-licenses/LGPL-2.1.\n';
 const COPYRIGHT_B = 'Files: *\nLicense: Expat\n';
-const policy = () => loadPolicy(path.join(REAL_ROOT, 'foss', 'policy.json'));
+const readReal = (rel) => JSON.parse(fs.readFileSync(path.join(REAL_ROOT, rel), 'utf8'));
+/** Legattice's results for `list` (as in foss/notices.json "systemPackages"): all pass, except those in `failing`. */
+const results = (list, failing = {}) => new Map(list.map((p) => [p.package, failing[p.package]
+    ? { pass: false, category: 'denied', clarified: false, problems: [failing[p.package]] }
+    : { pass: true, category: 'allowed', clarified: false, problems: [] }]));
 
 
 //**************************************************************
@@ -152,9 +154,11 @@ describe('validateAppImageList', () => {
 describe('foss/appimage-packages.json on the real tree', () => {
     const list = loadAppImageList(REAL_ROOT);
 
-    it('fits the policy as shared libraries, every package', () => {
-        const failing = evaluateAppImageList(list, policy(), TODAY).filter((e) => !e.evaluation.pass);
-        expect(failing.map((e) => `${e.item.package}: ${e.evaluation.problems.join('; ')}`)).toEqual([]);
+    it('has a passing policy result from Legattice in the committed foss/notices.json, every package and only those', () => {
+        const judged = systemEvaluations(readReal('foss/notices.json'));
+        expect([...judged.keys()].sort()).toEqual(list.map((p) => p.package).sort());
+        const failing = [...judged].filter(([, ev]) => !ev.pass);
+        expect(failing.map(([pkg, ev]) => `${pkg}: ${ev.problems.join('; ')}`)).toEqual([]);
     });
 
     it('does not list the TIFF path that brought GPL-2.0-or-later libjbig in', () => {
@@ -202,8 +206,13 @@ describe('referencedLicenceTexts', () => {
     });
 });
 
-describe('renderAppImageSection', () => {
-    const lines = renderAppImageSection(evaluateAppImageList(LIST(), policy(), TODAY)).join('\n');
+describe('the AppImage section of the notices (settings "systemPackages", written by Legattice)', () => {
+    const { heading, intro, list } = readReal('foss/notices-config.json').systemPackages;
+    const lines = [`## ${heading}`, ...intro].join('\n');
+
+    it('takes the AppImage package list', () => {
+        expect(list).toBe(APPIMAGE_LIST_FILE);
+    });
 
     it('carries the written offer with the contact and the Ubuntu source archive', () => {
         expect(lines).toMatch(/^## Linux AppImage system libraries$/m);
@@ -226,11 +235,6 @@ describe('renderAppImageSection', () => {
     it('says where the copyright files and the licence texts they point to are', () => {
         expect(lines).toContain('`usr/share/doc/<package>/copyright`');
         expect(lines).toContain('`usr/share/common-licenses/`');
-    });
-
-    it('lists one row per package, with "all" or the platforms it ships on', () => {
-        expect(lines).toMatch(/^\| liba1 \| a \| LGPL-2\.1-or-later \| all \|  \|$/m);
-        expect(lines).toMatch(/^\| libx64only \| x \| MIT \| linux-x64 \|  \|$/m);
     });
 });
 
@@ -441,9 +445,9 @@ describe('an unpacked AppImage', () => {
     afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
     const inventory = (overrides = {}) => inventoryAppImage({
         root, label: 'linux-x64', list: LIST(), globs: GLOBS(), bundler: BUNDLER(), runtimeCommit: 'fedfad5',
-        policy: policy(), today: TODAY, owners: owners(), versions, ...overrides,
+        evaluations: results(LIST()), owners: owners(), versions, ...overrides,
     });
-    const run = (label = 'linux-x64', ownerMap = OWNERS, list = LIST()) => inventory({ label, list, owners: owners(ownerMap) });
+    const run = (label = 'linux-x64', ownerMap = OWNERS, list = LIST(), failing = {}) => inventory({ label, list, owners: owners(ownerMap), evaluations: results(list, failing) });
 
     it('lists every regular file and the copyright folders with their hashes', () => {
         makeAppRoot(root);
@@ -518,13 +522,16 @@ describe('an unpacked AppImage', () => {
         expect(run('linux-arm64', OWNERS, list).problems).toEqual(['liba1: listed for linux-x64 only, but the linux-arm64 AppImage carries it']);
     });
 
-    it('fails for a listed licence the policy denies', () => {
+    it('fails for a listed package whose licence Legattice found outside the policy', () => {
         makeAppRoot(root);
-        const list = validateAppImageList({ packages: [
-            { package: 'liba1', source: 'a', license: 'GPL-2.0-or-later', copyrightSha256: sha(COPYRIGHT_A) },
-            { package: 'libb2', source: 'b', license: 'MIT', copyrightSha256: sha(COPYRIGHT_B) },
-        ] });
-        expect(run('linux-x64', OWNERS, list).problems).toEqual([expect.stringMatching(/^liba1: licence "GPL-2\.0-or-later" is denied/)]);
+        expect(run('linux-x64', OWNERS, LIST(), { liba1: 'licence "GPL-2.0-or-later" is denied' }).problems).toEqual(['liba1: licence "GPL-2.0-or-later" is denied']);
+    });
+
+    it('fails for a carried package foss/notices.json has no result for: stale notices are not a pass', () => {
+        makeAppRoot(root);
+        const evaluations = results(LIST());
+        evaluations.delete('libb2');
+        expect(inventory({ evaluations }).problems).toEqual([expect.stringMatching(/^libb2: foss\/notices\.json has no policy result for it; run "npm run foss:notices"/)]);
     });
 
     it('fails for a file no package owns, and for one whose owner brought no copyright folder — the typelib case', () => {
@@ -560,6 +567,10 @@ describe('commandAppImage', () => {
             generated: ['AppRun', 'usr/lib/**/*.cache'],
             packages: LIST().map(({ platforms, ...p }) => (p.package === 'libx64only' ? { ...p, platforms } : p)),
         }));
+        // Legattice's results for the fixture's packages, where the command reads them.
+        const notices = readReal('foss/notices.json');
+        notices.systemPackages = [...results(LIST())].map(([name, evaluation]) => ({ ecosystem: 'debian', name, evaluation }));
+        fs.writeFileSync(path.join(repo, 'foss', 'notices.json'), JSON.stringify(notices));
         makeAppRoot(app);
         image = path.join(repo, 'lattice.AppImage');
         const reviewed = bundlerParts(JSON.parse(fs.readFileSync(path.join(repo, 'foss', 'extra-components.json'), 'utf8')).components).runtimeCommit;
@@ -578,7 +589,7 @@ describe('commandAppImage', () => {
     it('writes the AppImage SBOM with deb purls and exits 0, warning about the hook this AppImage lacks', () => {
         const out = path.join(repo, 'out');
         const { seen, log } = capture();
-        expect(commandAppImage({ root: repo, appImage: image, appRoot: app, label: 'linux-arm64', outDir: out, today: TODAY, probes: probes() }, log)).toBe(0);
+        expect(commandAppImage({ root: repo, appImage: image, appRoot: app, label: 'linux-arm64', outDir: out, probes: probes() }, log)).toBe(0);
         expect(seen.warn).toEqual([expect.stringMatching(/apprun-hooks\/linuxdeploy-plugin-gtk\.sh .*not in this AppImage/)]);
         const bom = JSON.parse(fs.readFileSync(path.join(out, 'lattice-linux-arm64-appimage.cdx.json'), 'utf8'));
         expect(bom.metadata.component).toMatchObject({ name: 'lattice', version: '9.9.9' });
@@ -592,7 +603,7 @@ describe('commandAppImage', () => {
     it('exits 1 and still writes the SBOM when the AppImage fails the check', () => {
         const out = path.join(repo, 'out');
         const { seen, log } = capture();
-        expect(commandAppImage({ root: repo, appImage: image, appRoot: app, label: 'linux-x64', outDir: out, today: TODAY, probes: probes({}) }, log)).toBe(1);
+        expect(commandAppImage({ root: repo, appImage: image, appRoot: app, label: 'linux-x64', outDir: out, probes: probes({}) }, log)).toBe(1);
         expect(seen.error.at(-1)).toMatch(/4 problem\(s\)/);
         expect(fs.existsSync(path.join(out, 'lattice-linux-x64-appimage.cdx.json'))).toBe(true);
     });
@@ -600,7 +611,7 @@ describe('commandAppImage', () => {
     it('fails when the AppImage runtime is another commit', () => {
         writeRuntime(image, '0123456');
         const { seen, log } = capture();
-        expect(commandAppImage({ root: repo, appImage: image, appRoot: app, label: 'linux-x64', outDir: path.join(repo, 'out'), today: TODAY, probes: probes() }, log)).toBe(1);
+        expect(commandAppImage({ root: repo, appImage: image, appRoot: app, label: 'linux-x64', outDir: path.join(repo, 'out'), probes: probes() }, log)).toBe(1);
         expect(seen.error).toContainEqual(expect.stringMatching(/type2-runtime 0123456, reviewed is/));
     });
 });
