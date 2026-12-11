@@ -29,7 +29,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AUDIT_TOOLS, runAuditTool, writeAuditReports } from './audit.mjs';
+import { AUDIT_TIMEOUT_MS, AUDIT_TOOLS, runAuditTool, writeAuditReports } from './audit.mjs';
 
 const [NPM, CARGO] = AUDIT_TOOLS;
 
@@ -45,6 +45,13 @@ describe('runAuditTool', () => {
         await runAuditTool(CARGO, '/repo', exec);
         expect(calls[0]).toMatchObject({ file: 'npm audit --json --package-lock-only', args: [], options: { cwd: '/repo', shell: true } });
         expect(calls[1]).toMatchObject({ file: 'cargo', args: ['audit', '--json', '--file', path.join('src-tauri', 'Cargo.lock')], options: { shell: false } });
+        // every wait has a limit
+        expect(calls.map((c) => c.options.timeout)).toEqual([AUDIT_TIMEOUT_MS, AUDIT_TIMEOUT_MS]);
+    });
+
+    it('fails a run stopped at the time limit, even with partial output', async () => {
+        const stopped = async () => { throw Object.assign(new Error('timeout'), { killed: true, signal: 'SIGTERM', stdout: '{"partial', stderr: '' }); };
+        await expect(runAuditTool(CARGO, '/repo', stopped)).rejects.toThrow('cargo audit failed: did not finish within 10 minutes');
     });
 
     it('accepts a report from a tool that exits 1 because it found something', async () => {
@@ -79,5 +86,13 @@ describe('writeAuditReports', () => {
         expect(args).toEqual(['--npm-report', path.join(dir, 'npm-audit.json')]);
         expect(fs.readFileSync(path.join(dir, 'npm-audit.json'), 'utf8')).toBe('{"auditReportVersion":2}');
         expect(errors).toEqual(['cargo audit failed: error: no such command: `audit`']);
+    });
+
+    it('writes both reports and passes both on when both tools report', async () => {
+        const exec = async (file) => ({ stdout: file === 'cargo' ? '{"database":{}}' : '{"auditReportVersion":2}' });
+        const { args, errors } = await writeAuditReports({ root: '/repo', dir, exec });
+        expect(args).toEqual(['--npm-report', path.join(dir, 'npm-audit.json'), '--cargo-report', path.join(dir, 'cargo-audit.json')]);
+        expect(fs.readFileSync(path.join(dir, 'cargo-audit.json'), 'utf8')).toBe('{"database":{}}');
+        expect(errors).toEqual([]);
     });
 });

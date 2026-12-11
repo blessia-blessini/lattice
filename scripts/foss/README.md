@@ -45,7 +45,7 @@ in the Lattice clone; another folder with `-- --legattice <folder>`) and the sou
 
 | Where | Licence check + notices check | Vulnerability audit |
 | :--- | :--- | :--- |
-| On your machine, full `build-test` | the licence check runs (a failure fails the build-test); the notices check does not — it needs Legattice | does not run |
+| On your machine, full `build-test` | the licence check runs when Legattice is cloned beside Lattice (`../legattice`), skipped with a note without it (a failure fails the build-test); the notices check does not run — it also needs cargo and the npm packages | does not run |
 | Pull request into `dev` | runs; a failure turns the check red | reports only |
 | Push to `dev` | runs **right after** the push; a failure turns the commit's check red. It cannot undo the push — fix it in the next commit | reports only |
 | A build by hand on a branch ("Run workflow") | runs | reports only |
@@ -191,7 +191,7 @@ decision was made about. Do not edit the SHA-1 by hand: run the Legattice scan a
 
 The full design — why it works this way and what was considered instead — is in
 `docs/30-architecture.md`, section *Feature: Third-Party Licence Compliance*. The binding
-requirements are REQ-LTTCE-FOS-00001 to 00007 in `docs/10-System-Requirements.md`.
+requirements are REQ-LTTCE-FOS-00001 to 00009 in `docs/10-System-Requirements.md`.
 
 These scripts use only what Node itself provides — no npm packages of their own — because a tool
 that checks the dependencies should not add any. Legattice follows the same rule.

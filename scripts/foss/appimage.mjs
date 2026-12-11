@@ -29,7 +29,7 @@
 /// which neither Cargo.lock nor package-lock.json can see. They are reviewed
 /// once, per package, in foss/appimage-packages.json: the licence of the
 /// library the package ships, and the SHA-256 of its Debian copyright file —
-/// so a changed file reopens the review. This module
+/// so a changed file reopens the review.
 /// Legattice judges that list with the policy and writes its section of
 /// THIRD-PARTY-NOTICES.md (settings "systemPackages" in
 /// foss/notices-config.json; each package's result is in foss/notices.json).

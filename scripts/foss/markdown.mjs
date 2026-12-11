@@ -22,7 +22,7 @@
 // END OF NOTE
 ////////////////////////////////////////////////////////////////////////////////
 
-/// Markdown for the job summaries and the AppImage notices (markdown.mjs)
+/// Markdown for the job summaries (markdown.mjs)
 ///
 /// Pure.
 

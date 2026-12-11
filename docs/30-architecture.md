@@ -293,7 +293,7 @@ graph TD
     T["Pushed tag v*.*.* or manual run"] --> S{"Setup: kind, use_legattice, deep, build matrix"};
     S --> L["Build & Test legs: Windows x64/ARM64, macOS ARM64/Intel, Linux x64/ARM64, Android, iOS - committed notices"];
     S -->|use_legattice false| G["FOSS Compliance, lightweight: licence gate, notices drift, SBOMs, vulnerability audit"];
-    S -->|use_legattice true| FS["Legattice scan: broker, 12 shards, merge - keeps the ort-store"];
+    S -->|use_legattice true| FS["Legattice scan: broker, 11 shards, merge - keeps the ort-store"];
     FS --> FR["FOSS Compliance with the scan's notice additions: changed?"];
     L --> A["Artifacts: installers, documentation, coverage"];
     L --> M["MSIX bundle - tags only"];
@@ -2305,8 +2305,7 @@ LGT-REQ-19, BL-12 step 2), run by `scripts/foss/foss.mjs check` — one Node 24 
 next to `scripts/tauri-wrapper.js`: build tooling, not an app feature — which calls it by path like the
 notices (`--legattice <clone>`, default `../legattice`). It fails on a component or AppImage package outside
 the policy, on a notice addition that cannot be applied (on a `v*` tag, `--block`, also on one for a version no
-longer shipped), and on a package list newer than the notices, each reported apart in the job summary; Lattice
-adds only, until the export notices move too (BL-12 step 3), that every export topic has its addition. The gate
+longer shipped), and on a package list newer than the notices, each reported apart in the job summary. The gate
 reads the **shipped** graph from `foss/notices.json`, which Legattice's `notices` command
 writes beside the notices (ARCH-LTTCE-FOS-00002) — every component with its licence already evaluated
 against `foss/policy.json`:
@@ -2496,11 +2495,11 @@ records the one x64-only package (libatomic1).
 
 *Policy scope.* `foss/policy.json` → `sharedLibrary` admits the LGPL family and MPL-1.1 (obligation), and
 `GPL-3.0-or-later WITH GCC-exception-3.1` as a whole leaf, **only** for components of linkage
-`shared-library` (`classifyLeaf`). A crate is linked into the executable and an npm
+`shared-library`. A crate is linked into the executable and an npm
 package into the bundle, where the LGPL would require a relinkable form of Lattice's own build — so for
-them the LGPL stays *review*, and tests hold that line. D-Bus (GPL-2.0-or-later OR AFL-2.1) has no single
+them the LGPL stays *review*; Legattice's tests hold that line. D-Bus (GPL-2.0-or-later OR AFL-2.1) has no single
 option that fits both outbound licences and passes by a dated exception with version `*`, which
-`validatePolicy` admits for ecosystem `debian` only. Since BL-12 step 1 Legattice applies this policy to the
+Legattice's policy validation admits for ecosystem `debian` only. Since BL-12 step 1 Legattice applies this policy to the
 list (settings `systemPackages` in `foss/notices-config.json`) and writes the section with the written offer;
 `foss check` and the AppImage check read its result per package from `foss/notices.json`.
 
@@ -2666,7 +2665,7 @@ outputs:
                │                                                                                    │
                ├─► foss-compliance  (lightweight; use_legattice false) ────────────────────────────┤
  setup ────────┤                                                                                    ▼
- (kind,        └─► foss-scan: broker ─► 12 shards ─► merge ──► foss-compliance-release ──────► release-gate
+ (kind,        └─► foss-scan: broker ─► 11 shards ─► merge ──► foss-compliance-release ──────► release-gate
   use_legattice,   (Legattice; use_legattice true;  (store      (the scan's notices,                │
   deep)             optimal, or deep when deep)      kept)       compared: changed?)                │
                                                                          │          release, not blocked

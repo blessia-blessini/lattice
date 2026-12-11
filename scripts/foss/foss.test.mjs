@@ -332,6 +332,8 @@ describe('the CLI over a synthetic repository', () => {
         expect(warn).toEqual(['  [WARN] cargo audit failed: error: no such command: audit']);
         // The reports live in a temporary folder that is removed again.
         expect(fs.existsSync(path.dirname(calls[0].args[5]))).toBe(false);
+        expect(await commandAudit({ root, legattice, block: false, exec, run }, { ...quiet, warn: () => {} })).toBe(0);
+        expect(calls[1].args).not.toContain('--block');
         expect(await commandAudit({ root, legattice, block: false, exec, run: fakeLegattice(legattice, 1).run }, quiet)).toBe(1);
         expect(await commandAudit({ root, legattice: path.join(root, 'none'), block: false, exec, run: () => { throw new Error('must not run'); } }, { ...quiet, error: () => {} })).toBe(2);
     });

@@ -112,12 +112,16 @@ describe('packagesCopiedBy (the cross-check parser)', () => {
     });
 });
 
+//**************************************************************
+// listedForExport
+//**************************************************************
 /** The packages of the export notices: settings "embedded" of foss/notices-config.json. */
 function listedForExport() {
     const config = JSON.parse(fs.readFileSync(path.join(REAL_ROOT, 'foss', 'notices-config.json'), 'utf8'));
     const entry = (config.embedded ?? []).find((e) => e.output === 'src/lib/export-notices.generated.txt');
     return (entry?.components ?? []).map((c) => c.lockKey.slice('node_modules/'.length)).sort();
 }
+// listedForExport END *****************************************
 
 describe('the export notices list on the real tree', () => {
     it('names exactly the packages export-document.ts copies into an export', () => {

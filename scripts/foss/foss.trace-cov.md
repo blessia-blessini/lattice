@@ -54,7 +54,7 @@ Format: `IMPL-ID` **covers** `REQ-ID` / `ARCH-ID`
   the owners of the loader, GIO-module and schema folders, and `/usr/share/common-licenses`)
 - IMPL-LTTCE-FOS-00006 **covers** ARCH-LTTCE-FOS-00006
 - IMPL-LTTCE-FOS-00007 **covers** REQ-LTTCE-FOS-00007  (`audit.mjs`: `AUDIT_TOOLS`, `runAuditTool` (a report
-  printed with exit 1 kept; else the tool's error line), `writeAuditReports` into a temporary folder;
+  printed with exit 1 kept; else the tool's error line; a 10-minute limit per tool, a stopped run fails), `writeAuditReports` into a temporary folder;
   `foss.mjs audit [--block] [--legattice D]` → `commandAudit` → `runLegattice` with Legattice's `audit
   --product --npm-report --cargo-report [--block]`, which parses both reports, validates
   `foss/advisory-exceptions.json` (settings `advisoryExceptions`) and sorts the findings against
@@ -75,8 +75,8 @@ Format: `IMPL-ID` **covers** `REQ-ID` / `ARCH-ID`
   tag note, the ignored-ForceDeepScan warning; exit 2 on a wrong `LEGATTICE_URL` or an empty one while Legattice is
   used), `commandReleaseGate` (exit 1 only for a blocked release) and `commandCompareAdditions` (job output
   `changed`); `buildAndTest.yml`: tag-only push trigger, inputs `use_legattice` / `force_deep_scan`, setup job,
-  `foss-compliance` / `foss-scan` (12 shards, `block_at` low on a release and a candidate, `fresh`) / `foss-compliance-release`
-  beside `build-and-test` (committed notices), job `release-gate` (steps 960-962), `publish-release-site` after
+  `foss-compliance` / `foss-scan` (11 shards, `block_at` low on a release and a candidate, `fresh`) / `foss-compliance-release`
+  beside `build-and-test` (committed notices), job `release-gate` (steps 960-966), `publish-release-site` after
   it, steps 903.2a/b, job `notices-to-dev` (every kind; into dev for a tag, the built branch otherwise; branch
   `foss-notices-<commit>`; steps 950-954); `foss-compliance.yml` input `fresh_additions`, output `changed` (by
   content: `compare-additions`), steps 101 (Legattice checked out), 135a-d (135b: the committed notices up to date), 138a-b (regenerated before the gate, uploaded with `foss/notices.json`); Legattice `scan.yml` as a reusable workflow, input `fresh`;
@@ -97,15 +97,13 @@ Format: `IMPL-ID` **covers** `REQ-ID` / `ARCH-ID`
   after the move apart from the generated-by line and the new source links of copyleft components.
 - ITST `foss.test.mjs` — the CLI over a synthetic repository in a temp dir: a hand-written `foss/notices.json`
   and an injected runner in place of Legattice. Targets from `foss/notices-config.json` and malformed ones
-  refused; a missing or other-format `foss/notices.json` refused naming `npm run foss:notices`; `collect` maps
-  the components (expression = declared licence); `check` runs Legattice's `gate` by path with `--product`, a
+  refused; a missing or other-format `foss/notices.json` refused naming `npm run foss:notices`; `check` runs Legattice's `gate` by path with `--product`, a
   time limit and `--block` passed on, its failure passed on (negative test); `notices` calls Legattice's
   `notices` the same way, `--check` passed on; Legattice missing (with the clone command) or not finishing
   exits 2; `sbom` calls Legattice's `sbom` the same way, `--targets` passed on as given, its failure passed on; `release-files` the same way, `--targets` and the `--include` list passed on, `--out-dir` required; a job summary is written only on Actions
   and a failure to write it only warns. Every test starts with `GITHUB_STEP_SUMMARY` cleared, so the fixtures' failing
   gate and stale notices never reach the real summary of the CI job they run in (step 144). Plus CycloneDX
   purls and serial number of `cyclonedx.mjs` (now only the AppImage SBOM's), and `escapeInline` (`markdown.mjs`).
-- UTST `policy.test.mjs` — an admitted licence without a type fails validation.
 - UTST `export-material.test.mjs` (REQ-LTTCE-FOS-00005) — validation, matching and rendering of the export
   notices are Legattice's tests (`embedded.test.mjs`). Here the cross-check parser (`packagesCopiedBy`): asset imports in
   both quote styles and template literals — any Vite query, every `new URL()` target, and package files
@@ -114,13 +112,9 @@ Format: `IMPL-ID` **covers** `REQ-ID` / `ARCH-ID`
   own files, bare packages and code files inside packages ignored. On the real tree: the packages of
   `embedded` in `foss/notices-config.json` equal the packages the parser finds in `export-document.ts`; that
   the committed `src/lib/export-notices.generated.txt` is what they render is `notices --check` (CI step 138).
-- UTST `policy.test.mjs` (REQ-LTTCE-FOS-00006) — `sharedLibrary`: the LGPL passes with its obligation for a
-  shared library and stays *review* for cargo / npm / build-time components; a whole `WITH` leaf is admitted
-  for a shared library only; plain GPL stays denied; types by base id; version `*` for debian only. On the
-  real policy: none of the LGPL family or MPL-1.1 passes for a crate or npm package.
 - UTST/ITST `appimage.test.mjs` (REQ-LTTCE-FOS-00006) — list validation (7 malformed shapes, duplicates,
-  platform default); the real list fits the policy and omits the TIFF path; notices section (written offer,
-  rows, platforms); `parseDpkgSearch` (every path, architecture filter); `resolveOwners` credits the real file's
+  platform default); every listed package has a passing result from Legattice in the committed
+  `foss/notices.json` and the list omits the TIFF path; the `systemPackages` settings (written offer, placeholders); `parseDpkgSearch` (every path, architecture filter); `resolveOwners` credits the real file's
   owner over the -dev symlink's, finds usr/lib files by name in library directories only and other files at
   their exact path;
   `followFileLinks` (POSIX only: chains, directory links untouched, dangling); `inventoryAppImage` on a
@@ -137,9 +131,6 @@ Format: `IMPL-ID` **covers** `REQ-ID` / `ARCH-ID`
   a missing tool or another status); the notices section keeps placeholders in code spans; the real list names the
   module-only packages; `commandAppImage` writes the SBOM with `pkg:deb` purls, warns about an absent bundler
   part, exits 1 on problems and on another runtime commit.
-- UTST `policy.test.mjs` (REQ-LTTCE-FOS-00006) — `separateProgram`: its licences pass with its own note for a
-  separate program only, each linkage keeps to its own section, the section is validated; on the real policy
-  libfuse (LGPL-2.1-only) passes as a separate program and not as a crate.
 - STST CI step 391 on both Linux legs: `foss.mjs appimage --appimage` on the AppImage just built, with the
   runner's dpkg — also the end-to-end check of steps 340 (no TIFF loader, no typelib) and 341 (staged files);
   step 392 uploads its SBOM, release-gate 964/965 and 903.1 publish it inside the release's SBOM archive.
@@ -148,8 +139,9 @@ Format: `IMPL-ID` **covers** `REQ-ID` / `ARCH-ID`
 - STST `assert-bundled.sh`, CI step 390 — locally verified only for MSIX (an old package fails, a package
   with the files passes next to a decoy LICENSE, no package fails); NSIS, deb, AppImage and dmg run on CI.
 - UTST `audit.test.mjs` (REQ-LTTCE-FOS-00007) — the two command lines (npm through the shell as one constant
-  line, cargo on `src-tauri/Cargo.lock`); a report printed with exit 1 kept; the error line of stderr (else its
-  last line) when a tool cannot run, and "no output"; `writeAuditReports` writes each report and leaves a tool
+  line, cargo on `src-tauri/Cargo.lock`), each with the time limit; a run stopped at the limit fails even with
+  partial output; a report printed with exit 1 kept; the error line of stderr (else its
+  last line) when a tool cannot run, and "no output"; `writeAuditReports` writes each report (both passed on when both report) and leaves a tool
   that could not report out, with its error. Parsing, exceptions, statuses and the summary moved to Legattice
   with their tests (its `test/notices/audit.test.mjs`, the review-cycle-1 cases F1, F2, F3, F5 included).
 - ITST `foss.test.mjs` (REQ-LTTCE-FOS-00007) — `commandAudit` with injected tools and an injected runner in

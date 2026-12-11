@@ -36,6 +36,9 @@ import { promisify } from 'util';
 
 const execFileAsync = promisify(execFile);
 
+/** Time limit per tool run: cargo audit fetches the RustSec database first. */
+export const AUDIT_TIMEOUT_MS = 10 * 60 * 1000;
+
 /**
  * The two tools. `npm audit` reads package-lock.json only, development
  * packages included -- Legattice decides what ships. npm goes through a
@@ -56,7 +59,8 @@ export const AUDIT_TOOLS = Object.freeze([
 /**
  * Runs one audit tool and returns what it printed. Both tools exit 1 when
  * they find a vulnerability, so a non-zero exit with output on stdout is a
- * report, not a failure.
+ * report, not a failure. A run stopped at the time limit is a failure, even
+ * with partial output.
  * @param {typeof AUDIT_TOOLS[number]} tool
  * @param {string} root repository root
  * @param {typeof execFileAsync} [exec] injectable for tests
@@ -65,10 +69,11 @@ export const AUDIT_TOOLS = Object.freeze([
  */
 export async function runAuditTool(tool, root, exec = execFileAsync) {
     try {
-        const { stdout } = await exec(tool.file, tool.args, { cwd: root, shell: tool.shell, maxBuffer: 64 * 1024 * 1024 });
+        const { stdout } = await exec(tool.file, tool.args, { cwd: root, shell: tool.shell, maxBuffer: 64 * 1024 * 1024, timeout: AUDIT_TIMEOUT_MS });
         if (stdout.trim()) return stdout;
         throw Object.assign(new Error('no output'), { stdout, stderr: '' });
     } catch (e) {
+        if (e.killed) throw new Error(`${tool.label} failed: did not finish within ${AUDIT_TIMEOUT_MS / 60000} minutes`);
         if (typeof e.stdout === 'string' && e.stdout.trim()) return e.stdout;
         // cargo puts a "help:" line after its "error:" line; the error says more.
         const lines = (e.stderr || e.message || '').toString().trim().split('\n').map((l) => l.trim());
