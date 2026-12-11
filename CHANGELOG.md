@@ -7,6 +7,7 @@ Edit the section for your next version **before** pushing the release tag like v
 ## v0.3.65
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- FIX: Audit time limit holds with a process tree; review cycle 2 of b-v0.3.65
 - FIX: Act on review cycle 1 of b-v0.3.65 (stale FOSS docs and traces, audit time limit, code of conduct)
 - DOCS: Code of conduct names the maintainer instead of TheOwner
 - DOCS: Publish the code of conduct for human and AI contributors

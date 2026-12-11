@@ -2330,8 +2330,9 @@ commercial option), anything else *review* = fail unless excepted with an expiry
 best category wins, then a licence whose text the package ships, then the policy's preference order.
 Clarifications name one component version and the SHA-256 of the file that proves the licence.
 
-The job `foss-compliance` (`.github/workflows/foss-compliance.yml`) runs on every CI run in parallel with
-the build legs — `buildAndTest.yml` calls it as a reusable workflow; `release-gate` needs it (and `publish-release-site` needs `release-gate`), so a
+The job `foss-compliance` (`.github/workflows/foss-compliance.yml`) runs on every CI run — as `foss-compliance`
+in parallel with the build legs when `use_legattice` is false, as `foss-compliance-release` after `foss-scan`
+when it is true — `buildAndTest.yml` calls it as a reusable workflow; `release-gate` needs it (and `publish-release-site` needs `release-gate`), so a
 violation blocks the release without delaying the builds. It checks Legattice out at call time (step 101:
 `blessia-blessini/legattice`, `v1`, no credentials) and runs `notices --check` **before** the gate
 (step 138), since the gate reads `foss/notices.json` and would otherwise judge an old inventory. Locally,

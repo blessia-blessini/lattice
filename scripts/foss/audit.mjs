@@ -59,25 +59,40 @@ export const AUDIT_TOOLS = Object.freeze([
 /**
  * Runs one audit tool and returns what it printed. Both tools exit 1 when
  * they find a vulnerability, so a non-zero exit with output on stdout is a
- * report, not a failure. A run stopped at the time limit is a failure, even
- * with partial output.
+ * report, not a failure. A run stopped at the time limit or by a signal is a
+ * failure, even with partial output. The limit is a timer of its own: it
+ * settles the run at the limit even when a grandchild (npm under the shell,
+ * cargo-audit under cargo) keeps the output pipes open, and stops the direct
+ * child; a grandchild left running ends with the CI job.
  * @param {typeof AUDIT_TOOLS[number]} tool
  * @param {string} root repository root
  * @param {typeof execFileAsync} [exec] injectable for tests
+ * @param {number} [limitMs] the time limit, injectable for tests
  * @returns {Promise<string>} the report
  * @throws {Error} when the tool cannot run or prints nothing
  */
-export async function runAuditTool(tool, root, exec = execFileAsync) {
+export async function runAuditTool(tool, root, exec = execFileAsync, limitMs = AUDIT_TIMEOUT_MS) {
+    const running = exec(tool.file, tool.args, { cwd: root, shell: tool.shell, maxBuffer: 64 * 1024 * 1024 });
+    let timer;
+    const limit = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+            running.child?.kill();
+            reject(Object.assign(new Error('time limit'), { killed: true }));
+        }, limitMs);
+    });
     try {
-        const { stdout } = await exec(tool.file, tool.args, { cwd: root, shell: tool.shell, maxBuffer: 64 * 1024 * 1024, timeout: AUDIT_TIMEOUT_MS });
+        const { stdout } = await Promise.race([running, limit]);
         if (stdout.trim()) return stdout;
         throw Object.assign(new Error('no output'), { stdout, stderr: '' });
     } catch (e) {
-        if (e.killed) throw new Error(`${tool.label} failed: did not finish within ${AUDIT_TIMEOUT_MS / 60000} minutes`);
+        if (e.killed) throw new Error(`${tool.label} failed: did not finish within ${limitMs / 1000} seconds`);
+        if (e.signal) throw new Error(`${tool.label} failed: stopped by ${e.signal}`);
         if (typeof e.stdout === 'string' && e.stdout.trim()) return e.stdout;
         // cargo puts a "help:" line after its "error:" line; the error says more.
         const lines = (e.stderr || e.message || '').toString().trim().split('\n').map((l) => l.trim());
         throw new Error(`${tool.label} failed: ${lines.find((l) => /^error\b/i.test(l)) ?? lines.pop()}`);
+    } finally {
+        clearTimeout(timer);
     }
 }
 // runAuditTool END ********************************************

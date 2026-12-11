@@ -28,7 +28,9 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AUDIT_TIMEOUT_MS, AUDIT_TOOLS, runAuditTool, writeAuditReports } from './audit.mjs';
 
 const [NPM, CARGO] = AUDIT_TOOLS;
@@ -45,13 +47,39 @@ describe('runAuditTool', () => {
         await runAuditTool(CARGO, '/repo', exec);
         expect(calls[0]).toMatchObject({ file: 'npm audit --json --package-lock-only', args: [], options: { cwd: '/repo', shell: true } });
         expect(calls[1]).toMatchObject({ file: 'cargo', args: ['audit', '--json', '--file', path.join('src-tauri', 'Cargo.lock')], options: { shell: false } });
+    });
+
+    it('has a 10-minute limit per tool', () => {
         // every wait has a limit
-        expect(calls.map((c) => c.options.timeout)).toEqual([AUDIT_TIMEOUT_MS, AUDIT_TIMEOUT_MS]);
+        expect(AUDIT_TIMEOUT_MS).toBe(10 * 60 * 1000);
+    });
+
+    it('settles a run that never ends at the limit and stops the child', async () => {
+        const kill = vi.fn();
+        const hanging = () => Object.assign(new Promise(() => {}), { child: { kill } });
+        await expect(runAuditTool(CARGO, '/repo', hanging, 20)).rejects.toThrow('cargo audit failed: did not finish within 0.02 seconds');
+        expect(kill).toHaveBeenCalledOnce();
+    });
+
+    // Review cycle 2, finding 1: execFile's own timeout kills only the direct child and then waits for
+    // the output pipes, which a grandchild may still hold. A real process tree, no injected exec: the
+    // limit must hold whatever the OS does with the pipes (on Windows execFile settled here too).
+    it('settles at the limit even when a grandchild keeps the output pipes open', async () => {
+        const grandchild = "require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 3000)'], { stdio: 'inherit' }); setTimeout(() => {}, 3000)";
+        const tool = { label: 'tree', file: process.execPath, args: ['-e', grandchild], shell: false };
+        const started = Date.now();
+        await expect(runAuditTool(tool, process.cwd(), promisify(execFile), 300)).rejects.toThrow('tree failed: did not finish within 0.3 seconds');
+        expect(Date.now() - started).toBeLessThan(2500);
     });
 
     it('fails a run stopped at the time limit, even with partial output', async () => {
         const stopped = async () => { throw Object.assign(new Error('timeout'), { killed: true, signal: 'SIGTERM', stdout: '{"partial', stderr: '' }); };
-        await expect(runAuditTool(CARGO, '/repo', stopped)).rejects.toThrow('cargo audit failed: did not finish within 10 minutes');
+        await expect(runAuditTool(CARGO, '/repo', stopped)).rejects.toThrow('cargo audit failed: did not finish within 600 seconds');
+    });
+
+    it('fails a run stopped by an outside signal, even with partial output', async () => {
+        const oom = async () => { throw Object.assign(new Error('killed'), { killed: false, signal: 'SIGKILL', stdout: '{"partial', stderr: '' }); };
+        await expect(runAuditTool(NPM, '/repo', oom)).rejects.toThrow('npm audit failed: stopped by SIGKILL');
     });
 
     it('accepts a report from a tool that exits 1 because it found something', async () => {
@@ -92,6 +120,7 @@ describe('writeAuditReports', () => {
         const exec = async (file) => ({ stdout: file === 'cargo' ? '{"database":{}}' : '{"auditReportVersion":2}' });
         const { args, errors } = await writeAuditReports({ root: '/repo', dir, exec });
         expect(args).toEqual(['--npm-report', path.join(dir, 'npm-audit.json'), '--cargo-report', path.join(dir, 'cargo-audit.json')]);
+        expect(fs.readFileSync(path.join(dir, 'npm-audit.json'), 'utf8')).toBe('{"auditReportVersion":2}');
         expect(fs.readFileSync(path.join(dir, 'cargo-audit.json'), 'utf8')).toBe('{"database":{}}');
         expect(errors).toEqual([]);
     });

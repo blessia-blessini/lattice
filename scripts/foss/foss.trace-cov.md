@@ -54,7 +54,7 @@ Format: `IMPL-ID` **covers** `REQ-ID` / `ARCH-ID`
   the owners of the loader, GIO-module and schema folders, and `/usr/share/common-licenses`)
 - IMPL-LTTCE-FOS-00006 **covers** ARCH-LTTCE-FOS-00006
 - IMPL-LTTCE-FOS-00007 **covers** REQ-LTTCE-FOS-00007  (`audit.mjs`: `AUDIT_TOOLS`, `runAuditTool` (a report
-  printed with exit 1 kept; else the tool's error line; a 10-minute limit per tool, a stopped run fails), `writeAuditReports` into a temporary folder;
+  printed with exit 1 kept; else the tool's error line; a 10-minute limit per tool; a run stopped at the limit or by a signal fails), `writeAuditReports` into a temporary folder;
   `foss.mjs audit [--block] [--legattice D]` → `commandAudit` → `runLegattice` with Legattice's `audit
   --product --npm-report --cargo-report [--block]`, which parses both reports, validates
   `foss/advisory-exceptions.json` (settings `advisoryExceptions`) and sorts the findings against
@@ -139,14 +139,15 @@ Format: `IMPL-ID` **covers** `REQ-ID` / `ARCH-ID`
 - STST `assert-bundled.sh`, CI step 390 — locally verified only for MSIX (an old package fails, a package
   with the files passes next to a decoy LICENSE, no package fails); NSIS, deb, AppImage and dmg run on CI.
 - UTST `audit.test.mjs` (REQ-LTTCE-FOS-00007) — the two command lines (npm through the shell as one constant
-  line, cargo on `src-tauri/Cargo.lock`), each with the time limit; a run stopped at the limit fails even with
+  line, cargo on `src-tauri/Cargo.lock`), a 10-minute limit of its own that settles a never-ending run and stops the child, also with a real
+  grandchild holding the output pipes; a run stopped at the limit or by a signal fails even with
   partial output; a report printed with exit 1 kept; the error line of stderr (else its
   last line) when a tool cannot run, and "no output"; `writeAuditReports` writes each report (both passed on when both report) and leaves a tool
   that could not report out, with its error. Parsing, exceptions, statuses and the summary moved to Legattice
   with their tests (its `test/notices/audit.test.mjs`, the review-cycle-1 cases F1, F2, F3, F5 included).
 - ITST `foss.test.mjs` (REQ-LTTCE-FOS-00007) — `commandAudit` with injected tools and an injected runner in
   place of Legattice: calls Legattice's `audit` by path with `--product`, the npm report, `--block` passed on
-  and a time limit; no report for a tool that could not run, its error warned; the temporary folder removed;
+  (and omitted without it) and a time limit; no report for a tool that could not run, its error warned; the temporary folder removed;
   Legattice's failure passed on (1); Legattice missing exits 2.
 - ITST on the real tree: CI step 145 runs `foss.mjs audit` over the real lock files and advisory databases on
   every pull request into dev and in every build; on a `v*` tag with `--block` it is the release gate (STST of
