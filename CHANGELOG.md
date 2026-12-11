@@ -4,9 +4,11 @@ All notable changes to Lattice are documented here.
 Edit the section for your next version **before** pushing the release tag like vX.Y.Z.
 
 
-## v0.3.64
+## v0.3.65
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- DOCS: Publish the code of conduct for human and AI contributors
+- fix: updated to v0.3.65
 - REFACTOR: FOSS logic moves into Legattice (BL-12); Lattice calls Legattice v1 and its release-files
 - CHORE: Update serde_json to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650)
 - FEAT: Third-party notices made by Legattice; Lattice's own copy of that code removed

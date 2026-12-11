@@ -3,6 +3,8 @@
 Thank you for your interest in Lattice. Contributions are welcome — bug reports, ideas, fixes,
 documentation and translations.
 
+Every contributor — human or AI agent — follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Before you start
 
 **Open an issue first** and describe what you want to change and why. This avoids work on something
