@@ -7,7 +7,11 @@ Edit the section for your next version **before** pushing the release tag like v
 ## v0.3.66
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- CHORE: Update with cleaner Change-log
 - CHORE: Set version to 0.3.66 (Legattice 1.1.1)
+- REFACTOR: FINISH the move of logic from product (lattice) to reusable 
+  workflow and GitHUB actions repo (legattice)
+- CHORE: Update serde_json to 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650)
 ---
 
 ## v0.3.65
