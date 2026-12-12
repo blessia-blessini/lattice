@@ -2589,8 +2589,8 @@ runs the two tools on the lock files of `foss/notices-config.json` and sorts the
   `publish-release-site`, which needs this job. Without it every would-block finding is a `::warning`
   annotation (visible on the pull request although the check stays green) and all findings go to the job
   summary.
-- **cargo-audit** comes from its GitHub release binary, pinned by version and SHA-256 in the step: no
-  compile, no third-party action. A failed install is left to the audit, whose "not audited" warns on a pull
+- **cargo-audit** comes from its GitHub release binary, pinned by version and SHA-256 in Legattice, which
+  installs it (`audit --install-tools`): no compile, no third-party action, no install lines in Lattice. A failed install is left to the audit, whose "not audited" warns on a pull
   request and blocks a release. The audit needs the network (advisory database, crates.io index), so it is
   not part of `build-test`; locally `npm run foss:audit` works with cargo-audit on `PATH`.
 
@@ -2733,10 +2733,12 @@ outputs:
   `FOSS-TOPICS.md` and `notice-additions.json` next to the notices and SBOMs.
 - **`notices-to-dev`** (every kind; `use_legattice`, `changed == 'true'`; needs `foss-compliance-release`, so only
   after a successful scan — a failed scan opens no pull request, it only reports; not the publication) commits the
-  scan's three files on branch `foss-notices-<short commit id>` and opens a pull request into `dev` for a tag, or
+  scan's files that differ (Legattice's `notices-pull-request`, docs/notices.md 4.6) on branch
+  `foss-notices-<short commit id>` and opens a pull request into `dev` for a tag, or
   into the branch that was built for a build by hand (a pull request into `dev` from another branch would carry
   that branch's other commits too). `GITHUB_TOKEN`, `contents`/`pull-requests: write`; needs the repository
-  setting allowing Actions to create pull requests. A pull request of the same branch in any state, or an already
+  setting allowing Actions to create pull requests; without it the job fails and its summary gives the `gh`
+  commands to allow it and to open the pull request by hand. A pull request of the same branch in any state, or an already
   pushed branch, is reused, so a re-run never opens a second one; a new commit gets its own. Merging is the
   maintainer's approval; for a release, a new tag then builds with the right notices and passes the gate.
 - **Re-run after deciding topics**: "Re-run failed jobs" repeats the failed merge job of `foss-scan` (it reads

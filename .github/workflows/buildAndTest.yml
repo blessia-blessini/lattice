@@ -2029,9 +2029,12 @@ jobs:
   #   A failed scan opens nothing: release-gate reports what to correct.
   #   Re-running is safe: a pull request of the same commit in any state, or
   #   its pushed branch, is reused, never overwritten or opened twice.
-  #   **Needs the repository setting "Allow GitHub Actions to create and
-  #   approve pull requests"**. Pull requests made with GITHUB_TOKEN start no
-  #   workflows; the files were checked by this run already.
+  #   The comparison, branch and pull request are Legattice's
+  #   notices-pull-request (docs/notices.md 4.6). **Needs the repository
+  #   setting "Allow GitHub Actions to create and approve pull requests"**;
+  #   without it the job fails and its summary gives the gh commands to set it
+  #   and to open the pull request by hand. Pull requests made with
+  #   GITHUB_TOKEN start no workflows; the files were checked by this run already.
   ################################################################################################################################
   notices-to-dev:
     needs: [setup, foss-scan, foss-compliance-release]
@@ -2062,65 +2065,33 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         name: release-notices
-        path: .
+        path: made
+
+    # The command that compares and opens the pull request is Legattice's
+    # (docs/notices.md 4.6); it is only run. v1, as scan.yml@v1 (ARCH-LTTCE-FOS-00009).
+    - name: 953. Checkout Legattice (the notices pull request)
+      uses: actions/checkout@v6
+      with:
+        repository: blessia-blessini/legattice
+        ref: v1
+        path: legattice-tool
+        persist-credentials: false
 
     # Runs only when foss-compliance-release found them changed (job if:).
     # Into dev for a tag; into the built branch for a build by hand, since a
     # pull request into dev from another branch would carry its other commits.
-    # One per built commit: the branch is named after it.
-    - name: 954. Open the pull request with the scan's notices
+    # One per built commit: the branch is named after it, made from the
+    # checked-out built commit. When GitHub refuses the pull request, the job
+    # summary has the gh commands to allow it and to open this one by hand.
+    - name: 954. Open the pull request with the scan's notices (Legattice)
       shell: bash
+      timeout-minutes: 10
       env:
         GH_TOKEN: ${{ github.token }}
+        BUILT: ${{ github.sha }}
         REF_NAME: ${{ github.ref_name }}
         BASE: ${{ startsWith(github.ref, 'refs/tags/') && 'dev' || github.ref_name }}
-        KIND: ${{ needs.setup.outputs.kind }}
-      run: |
-        set -euo pipefail
-        NOTICES="THIRD-PARTY-NOTICES.md foss/notices.json src/lib/export-notices.generated.txt"
-        SHORT=$(git rev-parse --short=12 HEAD)
-        BRANCH="foss-notices-${SHORT}"
-        AFTER="merge it."
-        [ "$KIND" = "release" ] && AFTER="merge it, then build again from a new tag: ${REF_NAME} was not published."
-        # Any state: open (waiting), merged (done) or closed (the maintainer
-        # declined it) -- a re-run never opens a second one.
-        EXISTING=$(gh pr list --base "$BASE" --head "$BRANCH" --state all --json state,url --jq '.[0] // empty | "\(.state) \(.url)"')
-        if [ -n "$EXISTING" ]; then
-          echo "Pull request for this commit already exists: $EXISTING"
-          echo "### Notices: pull request into ${BASE} already exists ($EXISTING)" >> "$GITHUB_STEP_SUMMARY"
-          exit 0
-        fi
-        if ! git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null 2>&1; then
-          cp legattice-results/topics/notice-additions.json foss/notice-additions.json
-          git config user.name  "GitHub Actions"
-          git config user.email "actions@github.com"
-          git switch -c "$BRANCH"
-          # shellcheck disable=SC2086
-          git add foss/notice-additions.json $NOTICES
-          git commit -m "CHORE: Bring the notices of the ${REF_NAME} scan (${SHORT}) to ${BASE}" \
-            -m "The Legattice scan of ${REF_NAME} at ${SHORT} decided other notice additions than the committed ones (REQ-LTTCE-FOS-00009); this commits the scan's notices." \
-            -m "Co-authored-by: Blessia-Blessini <273819958+blessia-blessini@users.noreply.github.com>"
-          git push origin "$BRANCH"
-        fi
-        # The repository setting cannot be read with GITHUB_TOKEN (it needs
-        # administration rights), so it is recognised by the refusal itself;
-        # the branch is pushed by then and a re-run reuses it.
-        if ! URL=$(gh pr create --base "$BASE" --head "$BRANCH" \
-          --title "CHORE: Bring the notices of the ${REF_NAME} scan (${SHORT}) to ${BASE}" \
-          --body "The Legattice scan of ${REF_NAME} at ${SHORT} decided other notice additions than the committed ones. This brings \`foss/notice-additions.json\` and the notices generated from it (\`THIRD-PARTY-NOTICES.md\`, \`foss/notices.json\`, \`src/lib/export-notices.generated.txt\`) to ${BASE} as the scan made them; ${AFTER} Made by run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}." \
-          2> pr-create-error.txt); then
-          cat pr-create-error.txt >&2
-          SETTINGS="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/settings/actions"
-          if grep -qi "not permitted to create or approve pull requests" pr-create-error.txt; then
-            WHY="GitHub Actions may not open pull requests in this repository."
-            HOW="Open ${SETTINGS}, box 'Workflow permissions' at the bottom: tick 'Allow GitHub Actions to create and approve pull requests', Save. Then 'Re-run failed jobs' on this run: the branch ${BRANCH} is already pushed and is reused."
-          else
-            WHY="gh pr create failed (see the log above)."
-            HOW="Fix the cause, then 'Re-run failed jobs' on this run, or open the pull request from branch ${BRANCH} into ${BASE} by hand."
-          fi
-          echo "::error title=Notices pull request not opened::${WHY} ${HOW}"
-          { echo "### Notices: pull request NOT opened"; echo; echo "${WHY}"; echo; echo "${HOW}"; } >> "$GITHUB_STEP_SUMMARY"
-          exit 1
-        fi
-        echo "Opened $URL"
-        echo "### Notices: pull request into ${BASE} opened: $URL" >> "$GITHUB_STEP_SUMMARY"
+      run: >-
+        node legattice-tool/src/scan/cli.mjs notices-pull-request --product . --made made
+        --scanned legattice-results/topics/notice-additions.json --base "$BASE"
+        --commit "$BUILT" --ref "$REF_NAME"
