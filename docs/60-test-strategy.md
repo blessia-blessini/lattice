@@ -337,8 +337,10 @@ for 8 targets); it covers the export notices too (Legattice, settings "embedded"
 tests of `scripts/foss/` (`*.test.mjs`) run with the frontend suite in step 2b locally; on CI the build legs
 check out without `scripts/foss/` and `foss/` (proving the product does not depend on them, steps 100/101),
 so the `foss-compliance` job runs those tests instead (step 144). The unit tests of `scripts/release/`
-(`release-mentions.test.mjs`, CSTR-LTTCE-BLD-00002) are checked out everywhere and run with the frontend
-suite, locally and on every build leg. Stale notices are fixed with `npm run foss:notices`, with a
+(`release-mentions.test.mjs`, CSTR-LTTCE-BLD-00002; `release-plan.test.mjs` and `release.test.mjs` for the
+release plan and gate, REQ-LTTCE-FOS-00009) are checked out everywhere and run with the frontend suite, locally
+and on every build leg; step 144 runs them once more with the Legattice checkout, so the copy check of
+`escapeInline` (`release.test.mjs`) runs instead of being skipped. Stale notices are fixed with `npm run foss:notices`, with a
 Legattice clone beside the Lattice clone (`../legattice`). The same job (`foss-compliance.yml`) runs on every pull request into
 `dev`, Dependabot's included, and on every push to `dev`; on failure its job summary lists the failing
 components or the stale files and the commands that regenerate them.

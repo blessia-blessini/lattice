@@ -22,7 +22,7 @@
 // END OF NOTE
 ////////////////////////////////////////////////////////////////////////////////
 
-/// What a build is, for the release FOSS gate (release-plan.mjs)
+/// What a build is, for the release gate (release-plan.mjs)
 ///
 /// IMPL-LTTCE-FOS-00009 — REQ-LTTCE-FOS-00009. The build decides once, in its
 /// setup job, and every later job follows it:

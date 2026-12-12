@@ -87,7 +87,7 @@ try {
         }
 
         # Frontend: run only the vitest suites related to changed .ts/.tsx files,
-        # and .mjs build tooling with its own vitest tests (scripts/foss).
+        # and .mjs build tooling with its own vitest tests (scripts/foss, scripts/release).
         $fe = $changed | Where-Object { $_ -match '\.(ts|tsx|mjs)$' }
         if ($fe -and $failed -eq 0) {
             Write-Output "Frontend: vitest related ($($fe.Count) changed file(s))"

@@ -24,11 +24,11 @@
 
 /// Tests of release-plan.mjs and the commands built on it (REQ-LTTCE-FOS-00009).
 
-import fs from 'fs';
-import os from 'os';
-import path from 'path';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { commandReleaseGate, commandReleasePlan, parseArgs } from './foss.mjs';
+import { commandReleaseGate, commandReleasePlan, parseArgs } from './release.mjs';
 import { deepScanSetting, gateCheatSheet, gateReasons, LEGATTICE_URL, licenceCheckPlan, releaseKind, SCAN_FIX } from './release-plan.mjs';
 
 const quiet = { log: () => {}, warn: () => {}, error: () => {} };
