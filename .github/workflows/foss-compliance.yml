@@ -88,7 +88,7 @@ jobs:
       with:
         repository: blessia-blessini/legattice
         # Legattice's major version, as buildAndTest.yml calls it (ARCH-LTTCE-FOS-00009).
-        ref: main-bl12-appimage.ai   # TEMPORARY: until Legattice 1.1.0 moves v1; revert to v1
+        ref: v1
         path: legattice-tool
         persist-credentials: false
 

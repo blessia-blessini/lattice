@@ -814,7 +814,7 @@ jobs:
       with:
         repository: blessia-blessini/legattice
         # v1, as scan.yml@v1 (ARCH-LTTCE-FOS-00009).
-        ref: main-bl12-appimage.ai   # TEMPORARY: until Legattice 1.1.0 moves v1; revert to v1
+        ref: v1
         path: legattice-tool
         persist-credentials: false
 
@@ -1087,7 +1087,7 @@ jobs:
       with:
         repository: blessia-blessini/legattice
         # v1, as scan.yml@v1 above (ARCH-LTTCE-FOS-00009).
-        ref: main-bl12-appimage.ai   # TEMPORARY: until Legattice 1.1.0 moves v1; revert to v1
+        ref: v1
         path: legattice-tool
         persist-credentials: false
 
