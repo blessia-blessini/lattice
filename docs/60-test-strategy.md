@@ -326,12 +326,12 @@ StaticRuntime mock) and produces a separate frontend coverage report.
 
 ### Step 2c — FOSS licence gate (local runs only)
 ```
-node scripts/foss/foss.mjs check            # Legattice's gate: every shipped component of foss/notices.json vs foss/policy.json
+node ../legattice/src/scan/cli.mjs gate --product .   # Legattice's gate: every shipped component of foss/notices.json vs foss/policy.json
 ```
 REQ-LTTCE-FOS-00004. About a second: Legattice's `gate` command reads the committed `foss/notices.json`.
 Skipped, with a note, when there is no Legattice clone beside Lattice (`../legattice`). Skipped when
 `GITHUB_ACTIONS=true`: on CI the job `foss-compliance` runs it once instead of once per leg. Whether the
-notices match the lock files (`foss.mjs notices --check`, REQ-LTTCE-FOS-00002) is checked on CI only, in
+notices match the lock files (Legattice's `notices --check`, REQ-LTTCE-FOS-00002) is checked on CI only, in
 that job (step 138): it runs Legattice, which the job checks out (step 101), about 45 s (`cargo metadata`
 for 8 targets); it covers the export notices too (Legattice, settings "embedded"). The unit
 tests of `scripts/foss/` (`*.test.mjs`) run with the frontend suite in step 2b locally; on CI the build legs
@@ -339,16 +339,16 @@ check out without `scripts/foss/` and `foss/` (proving the product does not depe
 so the `foss-compliance` job runs those tests instead (step 144). The unit tests of `scripts/release/`
 (`release-mentions.test.mjs`, CSTR-LTTCE-BLD-00002) are checked out everywhere and run with the frontend
 suite, locally and on every build leg. Stale notices are fixed with `npm run foss:notices`, with a
-Legattice clone beside the Lattice clone (`../legattice`) or named by `--legattice <folder>`. The same job (`foss-compliance.yml`) runs on every pull request into
+Legattice clone beside the Lattice clone (`../legattice`). The same job (`foss-compliance.yml`) runs on every pull request into
 `dev`, Dependabot's included, and on every push to `dev`; on failure its job summary lists the failing
 components or the stale files and the commands that regenerate them.
 
-**On CI, step 145 of `foss-compliance`** (`foss.mjs audit`, REQ-LTTCE-FOS-00007) runs `npm audit` and
-`cargo audit`, and Legattice's `audit` sorts their findings against the shipped components: on a pull request, a push to `dev` and in a branch build it only reports (job
+**On CI, step 145 of `foss-compliance`** (Legattice's `audit`, REQ-LTTCE-FOS-00007) runs `npm audit` and
+`cargo audit` and sorts their findings against the shipped components: on a pull request, a push to `dev` and in a branch build it only reports (job
 summary, `::warning` annotations); on a `v*` tag it fails on a vulnerable shipped component without an
 exception in `foss/advisory-exceptions.json`, and so blocks the release. It needs the network and
 cargo-audit, so `build-test` does not run it; `npm run foss:audit` does, with cargo-audit on `PATH`. Its
-unit and CLI tests (`audit.test.mjs`, `foss.test.mjs`) run with the others in step 144 and locally in 2b.
+unit and CLI tests are Legattice's (`test/notices/audit.test.mjs`, `audit-tools.test.mjs`).
 
 **On CI, step 390 of each desktop leg** (`scripts/foss/assert-bundled.sh`, REQ-LTTCE-FOS-00001) unpacks
 every package users download — NSIS by a silent install into a temp folder, MSIX, deb, AppImage, dmg — and
@@ -356,12 +356,13 @@ requires `LICENSE` and `THIRD-PARTY-NOTICES.md` byte-identical to the repository
 tests, so the installed copy never meets the E2E harness. Step 389 first adds `scripts/foss/` to that
 leg's sparse checkout.
 
-**On CI, step 391 of both Linux legs** (`foss.mjs appimage`, REQ-LTTCE-FOS-00006) unpacks the AppImage
+**On CI, step 391 of both Linux legs** (Legattice's `appimage`, REQ-LTTCE-FOS-00006) unpacks the AppImage
 just built and accounts for every file in it: Lattice's own, written by the build, a bundler part named in
 `foss/extra-components.json`, or owned (runner's `dpkg -S`) by a package reviewed in
 `foss/appimage-packages.json` whose copyright file — unchanged — and the licence texts it names are inside.
-The runtime must be the reviewed type2-runtime commit. Its SBOM is uploaded by step 392. The data it reads
-is unit-tested on every run; only the runner's real dpkg and AppImage are left to this step.
+The runtime must be the reviewed type2-runtime commit. Its SBOM is uploaded by step 392. The check's logic is
+unit-tested in Legattice (`test/notices/appimage.test.mjs`, dpkg replaced); Lattice's data it reads is tested
+in `scripts/foss/foss-data.test.mjs`; only the runner's real dpkg and AppImage are left to this step.
 
 ### Step 3 — Linter
 ```
@@ -392,7 +393,7 @@ Step 1d   cargo run --example export_demo                    → CLI export chec
 Step 1e   cargo run --example app_screenshot                 → screenshot (documentation, never fails)
 Step 1f   cargo run --example paste_image_e2e                → paste-image check (Linux only)
 Step 2b   npm run test:coverage                              → frontend coverage (separate)
-Step 2c   node scripts/foss/foss.mjs check                  → FOSS gate (local only)
+Step 2c   node ../legattice/src/scan/cli.mjs gate --product . → FOSS gate (local only)
 Step 3    cargo clippy -- -D warnings                        → linter
 Step 4    cargo llvm-cov report --html                       → combined HTML from 1+1b+1b2+1c
           cargo llvm-cov report                              → text summary to console

@@ -28,7 +28,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { commandCompareAdditions, commandReleaseGate, commandReleasePlan, parseArgs } from './foss.mjs';
+import { commandReleaseGate, commandReleasePlan, parseArgs } from './foss.mjs';
 import { deepScanSetting, gateCheatSheet, gateReasons, LEGATTICE_URL, licenceCheckPlan, releaseKind, SCAN_FIX } from './release-plan.mjs';
 
 const quiet = { log: () => {}, warn: () => {}, error: () => {} };
@@ -187,7 +187,7 @@ describe('gateReasons', () => {
 });
 
 
-describe('release-plan and compare-additions commands', () => {
+describe('release-plan and release-gate commands', () => {
     let root;
     let out;
     beforeEach(() => {
@@ -256,32 +256,15 @@ describe('release-plan and compare-additions commands', () => {
         expect(fs.readFileSync(summary, 'utf8')).toMatch(/\*\*Stopped\*\*/);
     });
 
-    // The comparison itself is Legattice's and tested there (its docs/notices.md, 4.4).
-    it('compare-additions has Legattice compare by path, and stops with 2 without it', () => {
-        const legattice = path.join(root, 'legattice');
-        const cli = path.join(legattice, 'src', 'scan', 'cli.mjs');
-        fs.mkdirSync(path.dirname(cli), { recursive: true });
-        fs.writeFileSync(cli, '');
-        const calls = [];
-        const run = (exe, args, options) => {
-            calls.push({ args, options });
-            return { status: 0, signal: null };
-        };
-        const fresh = path.join(root, 'fresh.json');
-        expect(commandCompareAdditions({ root, legattice, fresh, run }, quiet)).toBe(0);
-        expect(calls[0].args).toEqual([cli, 'compare-additions', '--product', root, '--scanned', fresh]);
-        expect(calls[0].options.timeout).toBeGreaterThan(0); // every wait has a limit
-        expect(commandCompareAdditions({ root, legattice: path.join(root, 'none'), fresh, run: () => { throw new Error('must not run'); } }, { ...quiet, error: () => {} })).toBe(2);
-    });
-
-    it('parses the new commands and refuses them without their option', () => {
+    it('parses both commands and refuses anything else', () => {
         expect(parseArgs(['release-plan', '--ref', 'refs/tags/v1.2.3'])).toMatchObject({ command: 'release-plan', ref: 'refs/tags/v1.2.3' });
         expect(parseArgs(['release-plan', '--ref', ''])).toMatchObject({ ref: '' });
-        expect(parseArgs(['compare-additions', '--fresh', 'f.json'])).toMatchObject({ fresh: 'f.json' });
         expect(() => parseArgs(['release-plan'])).toThrow(/needs --ref/);
         expect(() => parseArgs(['release-plan', '--ref', 'x', '--since', 'v1'])).toThrow(/unexpected/);
-        expect(() => parseArgs(['compare-additions'])).toThrow(/needs --fresh/);
-        expect(() => parseArgs(['check', '--ref', 'x'])).toThrow(/unexpected/);
+        // The commands that only called Legattice are gone: the workflows call it directly.
+        for (const gone of ['check', 'notices', 'sbom', 'release-files', 'appimage', 'audit', 'compare-additions']) {
+            expect(() => parseArgs([gone])).toThrow(/unknown command/);
+        }
         expect(parseArgs(['release-gate'])).toMatchObject({ command: 'release-gate' });
         expect(() => parseArgs(['release-gate', '--ref', 'x'])).toThrow(/unexpected/);
     });

@@ -25,9 +25,18 @@
 /// Markdown for the job summaries (markdown.mjs)
 ///
 /// Pure.
+///
+/// escapeInline is a COPY of Legattice's (src/notices/render.mjs), which is
+/// the one definition: edit it there, then copy it here. Lattice may not
+/// import Legattice (the release plan runs without a checkout of it), so the
+/// copy is guarded instead: foss.test.mjs fails when the two differ, checked
+/// against the Legattice checkout of foss-compliance step 144 and, locally,
+/// ../legattice.
 
-
-
+// DO NOT CHANGE THE CODE HERE -> IT IS "A CACHED COPY" of
+//   legattice's src/notices/render.mjs
+//   Edit it there and then copy here
+//   ==> IF YOU DO NOT COPY IT THE TEST WILL FAIL AND REMIND YOU
 
 //**************************************************************
 // escapeInline
@@ -41,3 +50,9 @@ export function escapeInline(text) {
     return String(text).replace(/([\\`*[\]<>|])/g, '\\$1');
 }
 // escapeInline END ********************************************
+
+// DO NOT CHANGE THE CODE ABOVE  -> IT IS "A CACHED COPY" of
+//   THIS IS MANUAL "DRY" in action
+//   legattice's src/notices/render.mjs
+//   Edit it there and then copy here
+//   ==> IF YOU DO NOT COPY IT THE TEST WILL FAIL AND REMIND YOU

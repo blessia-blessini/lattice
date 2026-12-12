@@ -35,7 +35,7 @@
 ///   a wrong LEGATTICE_URL, or an empty one while Legattice is used, stops it.
 /// After the builds, the release gate (gateReasons) says what blocks the
 /// publication. Whether a scan changed the notice additions is Legattice's
-/// `compare-additions` (foss.mjs compare-additions).
+/// `compare-additions`, called directly by foss-compliance.yml step 135c.
 ///
 /// Pure: no file system, no git.
 
