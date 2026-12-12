@@ -26,19 +26,19 @@
 // about licences, notices, SBOMs, the audit and the AppImage check is
 // Legattice's and tested there.
 
-import fs from 'fs';
-import os from 'os';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { writeStepSummary } from './release.mjs';
+import { main, writeStepSummary } from './release.mjs';
 import { escapeInline } from './markdown.mjs';
 
 
 describe('writeStepSummary', () => {
     let root;
     beforeEach(() => {
-        root = fs.mkdtempSync(path.join(os.tmpdir(), 'foss-summary-'));
+        root = fs.mkdtempSync(path.join(os.tmpdir(), 'release-summary-'));
     });
     afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -103,5 +103,22 @@ describe('legatticeCopySource', () => {
 
     it('is optional without LEGATTICE_DIR', () => {
         expect(legatticeCopySource({}).required).toBe(false);
+    });
+});
+
+
+describe('main', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('refuses an unknown command with exit 2 and the release: prefix', async () => {
+        const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+        expect(await main(['check'])).toBe(2);
+        expect(err).toHaveBeenCalledWith('release: unknown command "check" (release-plan --ref <ref> | release-gate)');
+    });
+
+    it('refuses release-plan without --ref', async () => {
+        const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+        expect(await main(['release-plan'])).toBe(2);
+        expect(err.mock.calls[0][0]).toMatch(/^release: release-plan needs --ref/);
     });
 });

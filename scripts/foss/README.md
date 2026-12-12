@@ -1,10 +1,10 @@
 # FOSS compliance tooling — what it does, in plain words
 
 Lattice is built from several hundred open-source packages written by other people (Rust crates
-and npm packages). Their licences let us ship them, on conditions. The scripts in this folder
-check those conditions automatically, so nobody has to remember them.
+and npm packages). Their licences let us ship them, on conditions. Lattice's builds check those
+conditions automatically, so nobody has to remember them.
 
-They answer four questions:
+The checks answer four questions:
 
 1. **May we use this licence?** Every package Lattice ships must have a licence that fits *both*
    of Lattice's own licences (the AGPL and the commercial one). → the **licence check**
@@ -15,8 +15,8 @@ They answer four questions:
 4. **Do the installers really contain the notices?** → checked on the finished installers
 
 The rules themselves (which licences are allowed, accepted exceptions) are data, not code. They
-live in the folder `foss/` at the repository root; this folder holds only the code that applies
-them.
+live in the folder `foss/` at the repository root. The code that applies them is Legattice's (next
+paragraph); this folder holds only the tests of Lattice's FOSS data and the installer check.
 
 Reading the lock files, choosing each package's licence text and writing `THIRD-PARTY-NOTICES.md` is
 done by **Legattice**, the stand-alone licence tool (github.com/blessia-blessini/legattice), which other
@@ -124,15 +124,15 @@ A run's summary page shows, in this order:
 If the first two headings are absent, the licence and notices checks passed.
 
 
-## The tests of these scripts — and the made-up packages
+## The tests in this folder
 
-Every `*.test.mjs` file here tests the *tool*, using a small **made-up repository** created in a
-temporary folder: a crate called `democrate`, an npm package called `leftpad`, and so on. Some
-tests give `democrate` a forbidden licence on purpose, to prove the licence check really fails.
-
-So if you ever see `democrate` or `leftpad` in a report, it is test data leaking out — not a real
-problem with Lattice's packages. (That once happened: the tests wrote into GitHub's real job
-summary. `scripts/release/release.test.mjs` now clears that for every test.)
+The `*.test.mjs` files here check Lattice's own FOSS data: the AppImage package list and the
+packages an HTML export embeds. The tests of the licence tool itself — with a made-up repository
+holding a crate called `democrate` and an npm package called `leftpad` — moved to Legattice with
+the tool. If you ever see `democrate` or `leftpad` in a Lattice report, it is Legattice's test data
+leaking out, not a problem with Lattice's packages. (That once happened: tests wrote into GitHub's
+real job summary. The tests in `scripts/release/` now pass their own environment to every function
+that writes a summary, never the runner's.)
 
 The checks on Lattice's *real* packages are separate steps of the same job (138, 140, 145). They
 read the real lock files and are not affected by anything the tests do.
@@ -190,7 +190,7 @@ decision was made about. Do not edit the SHA-1 by hand: run the Legattice scan a
 | `foss/notices-config.json` | Legattice's settings for Lattice's notices: product, introduction, targets, inputs |
 | `foss/notices.json` | Generated with the notices by Legattice: every shipped package, its evaluated licence and texts, as data |
 | `scripts/foss/foss-data.test.mjs`, `export-material.test.mjs` | Checks of Lattice's own FOSS data: the AppImage package list, the export's packages against `embedded` |
-| `scripts/release/release.mjs`, `release-plan.mjs` | Not FOSS: the release plan and the release gate — which kind of build, and whether it may be published (trace: `release.trace-cov.md`) |
+| `scripts/release/release.mjs`, `release-plan.mjs` | Not FOSS: the release plan and the release gate — which kind of build, and whether it may be published (trace: `scripts/release/release.trace-cov.md`) |
 | `scripts/release/markdown.mjs` | Markdown for those job summaries; `escapeInline` is a copy of Legattice's, kept identical by a test |
 | `scripts/foss/assert-bundled.sh` | Unpacks each finished installer and checks the notices are inside |
 | `scripts/foss/foss.trace-cov.md` | Which requirement each part covers, and which test proves it |

@@ -25,7 +25,7 @@
 ///
 /// IMPL-LTTCE-FOS-00009. Lattice's own release policy: which kind of build
 /// this is, and whether it may be published. It holds no licence logic
-/// (scripts/release/, apart from scripts/foss/). Everything about licences,
+/// (it lives in scripts/release/, separate from scripts/foss/). Everything about licences,
 /// notices, SBOMs, the vulnerability audit and the AppImage check is
 /// Legattice's; the workflows and package.json call it directly, by path
 /// (Legattice's README, "Commands").
@@ -42,9 +42,9 @@
 ///
 /// Exit codes: 0 ok, 1 a release is blocked, 2 usage error or a wrong LEGATTICE_URL.
 
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { escapeInline } from './markdown.mjs';
 import { gateCheatSheet, gateReasons, KINDS, licenceCheckPlan, releaseKind } from './release-plan.mjs';
 

@@ -29,7 +29,8 @@ logic (that is Legattice's; Lattice's FOSS data and its trace are in `scripts/fo
 
 ## Tests
 
-- UTST `release.test.mjs` — the job summary is written only on Actions and a failure to write it only warns;
+- UTST `release.test.mjs` — `main` refuses an unknown command and a release plan without `--ref` with exit 2
+  and the `release:` prefix; the job summary is written only on Actions and a failure to write it only warns;
   `escapeInline` (`markdown.mjs`), and that it is the same function as Legattice's in
   `src/notices/render.mjs`, its one definition (DRY across repositories: Lattice may not import Legattice, so
   it keeps a guarded copy). The check runs against `LEGATTICE_DIR` when set — foss-compliance step 144 sets it

@@ -79,8 +79,9 @@ adding one would first need this constraint lifted.
 ## Chapter FOS — Third-Party Licence Compliance
 
 <!--CSTR-LTTCE-FOS-00001-->
-**CSTR-LTTCE-FOS-00001** — The licence tooling in `scripts/foss/` SHALL run on Node 24 with Node's built-in
-modules only — no npm dependencies. Its tests may use the project's existing test runner.
+**CSTR-LTTCE-FOS-00001** — Lattice's release and FOSS scripts in `scripts/release/` and `scripts/foss/` SHALL run on
+Node 24 with Node's built-in modules only — no npm dependencies. Their tests may use the project's existing test
+runner. The licence tooling itself is Legattice's (BL-12) and is held to the same rule there.
 
 *Rationale*: a tool that gates the dependency graph should not enlarge it, and it runs on every pull
 request into `dev`, Dependabot's included, where a dependency's install scripts are kept from running.
