@@ -7,6 +7,7 @@ Edit the section for your next version **before** pushing the release tag like v
 ## v0.3.65
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- FIX: ADDED MORE OBVIOUS COMMENTS
 - TEST: escapeInline kept identical to Legattice's by a test; review cycle 2 nit
 - DOCS: Remove stale wrapper names after the Legattice move; review cycle 1 of BL-12 AppImage move
 - REFACTOR: Call Legattice directly; its AppImage check and audit tools move there (BL-12)
