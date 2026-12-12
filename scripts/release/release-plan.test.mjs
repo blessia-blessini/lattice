@@ -28,7 +28,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { commandReleaseGate, commandReleasePlan, parseArgs } from './foss.mjs';
+import { commandReleaseGate, commandReleasePlan, parseArgs } from './release.mjs';
 import { deepScanSetting, gateCheatSheet, gateReasons, LEGATTICE_URL, licenceCheckPlan, releaseKind, SCAN_FIX } from './release-plan.mjs';
 
 const quiet = { log: () => {}, warn: () => {}, error: () => {} };

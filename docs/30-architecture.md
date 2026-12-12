@@ -2289,7 +2289,7 @@ folder of its own; WebView2 honours it over the folder Tauri passes. Ignored off
 │   (Legattice, checked out at 101)  │   │ 355 MSIX: same resource map  │   │   into staging/ → attested,  │
 │  140 gate                   ──FAIL │   │                              │   │                              │
 │                                    │   │                              │   │        SHA256SUMS, release   │
-│  144 vitest scripts/foss           │   │ 390 assert-bundled.sh: unpack│   │  905 release page links them │
+│  144 vitest scripts/foss + release │   │ 390 assert-bundled.sh: unpack│   │  905 release page links them │
 │  145 audit (on tags)      ──FAIL   │   │   every package, cmp files   │   └──────────────────────────────┘
 └───────────────────────────────────┘   │ 392 AppImage SBOM → release- │
                                         │   gate 965 (release-files)   │
@@ -2339,7 +2339,8 @@ violation blocks the release without delaying the builds. It checks Legattice ou
 the full `build-test` run executes the gate over the committed `foss/notices.json` (skipped on CI, where
 the job does it once, and skipped with a note without a Legattice clone beside Lattice); the notices check
 needs cargo and the npm packages as well and runs on CI only. The job also runs the unit tests of
-`scripts/foss/` (step 144).
+`scripts/foss/` and `scripts/release/` (step 144) — the latter for the copy check of `escapeInline`, which needs the
+Legattice checkout only this job has.
 
 *Pull requests.* The same file also triggers on every pull request into `dev`, Dependabot's included: the
 Dependabot security update of KaTeX (PR #39) was merged without any check and left the notices stale on
@@ -2647,7 +2648,7 @@ release gate**, all in `buildAndTest.yml`.
 branch-name platform choice of the setup job are gone). The form has `platform`, `use_legattice` and
 `force_deep_scan` (booleans, default false).
 
-*Decision, once.* The setup job runs `foss.mjs release-plan` (`release-plan.mjs`); every later job follows its
+*Decision, once.* The setup job runs `scripts/release/release.mjs release-plan` (`release-plan.mjs`); every later job follows its
 outputs:
 
 - **`kind`**: `release` (a tag matching `^v[0-9]+\.[0-9]+\.[0-9]+$`), `candidate` (any other tag) or `build`
@@ -2716,7 +2717,7 @@ outputs:
   ignored. The notices text itself is not diffed, because it names that ledger commit, which changes with every
   ledger push (seen 2026-11-12, run 43324816118). A difference does not fail the job.
 - **`release-gate`** (new; `if: !cancelled()`; needs every job above) decides and writes into the job summary,
-  one line per reason, each with what to correct (`foss.mjs release-gate`, `gateReasons` in
+  one line per reason, each with what to correct (`release.mjs release-gate`, `gateReasons` in
   `release-plan.mjs`): a build leg or the MSIX bundle failed (see that job); the licence check failed —
   `foss-compliance`, or `foss-compliance-release` (licence policy, vulnerability audit, notices);
   `foss-scan` did not succeed — topics without a decision (decide them in the ledger, then "Re-run

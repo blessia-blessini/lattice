@@ -24,8 +24,9 @@ products use the same way. So are the licence check, the SBOMs, the vulnerabilit
 the Linux AppImage. Lattice does not install it and keeps no code around it: the `npm run foss:…` scripts
 and the CI steps call Legattice's command line directly, from a clone beside the Lattice clone
 (`../legattice`) or, on CI, a checkout of it. Next to the notices it writes `foss/notices.json` — the
-same content as data — and its other commands read that file. What stays here is Lattice's own: the
-release plan and release gate (`foss.mjs`), and the check that the installers carry the notices.
+same content as data — and its other commands read that file. What stays here is Lattice's own: its
+FOSS data tests and the check that the installers carry the notices. The release plan and release gate, which
+decide whether a build may be published, are Lattice's release policy and live in `scripts/release/`.
 
 
 ## The commands
@@ -131,7 +132,7 @@ tests give `democrate` a forbidden licence on purpose, to prove the licence chec
 
 So if you ever see `democrate` or `leftpad` in a report, it is test data leaking out — not a real
 problem with Lattice's packages. (That once happened: the tests wrote into GitHub's real job
-summary. `foss.test.mjs` now clears that for every test.)
+summary. `scripts/release/release.test.mjs` now clears that for every test.)
 
 The checks on Lattice's *real* packages are separate steps of the same job (138, 140, 145). They
 read the real lock files and are not affected by anything the tests do.
@@ -188,8 +189,9 @@ decision was made about. Do not edit the SHA-1 by hand: run the Legattice scan a
 | `foss/notice-additions.json` | Licences found *inside* packages by the Legattice scan and decided in its ledger; generated there, copied here (see below) |
 | `foss/notices-config.json` | Legattice's settings for Lattice's notices: product, introduction, targets, inputs |
 | `foss/notices.json` | Generated with the notices by Legattice: every shipped package, its evaluated licence and texts, as data |
-| `scripts/foss/foss.mjs` | The release plan and the release gate: which kind of build, and whether it may be published |
-| `scripts/foss/release-plan.mjs`, `markdown.mjs` | Their logic, and Markdown for the job summaries; `escapeInline` in `markdown.mjs` is a copy of Legattice's, kept identical by a test |
+| `scripts/foss/foss-data.test.mjs`, `export-material.test.mjs` | Checks of Lattice's own FOSS data: the AppImage package list, the export's packages against `embedded` |
+| `scripts/release/release.mjs`, `release-plan.mjs` | Not FOSS: the release plan and the release gate — which kind of build, and whether it may be published (trace: `release.trace-cov.md`) |
+| `scripts/release/markdown.mjs` | Markdown for those job summaries; `escapeInline` is a copy of Legattice's, kept identical by a test |
 | `scripts/foss/assert-bundled.sh` | Unpacks each finished installer and checks the notices are inside |
 | `scripts/foss/foss.trace-cov.md` | Which requirement each part covers, and which test proves it |
 

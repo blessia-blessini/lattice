@@ -29,7 +29,7 @@
 /// escapeInline is a COPY of Legattice's (src/notices/render.mjs), which is
 /// the one definition: edit it there, then copy it here. Lattice may not
 /// import Legattice (the release plan runs without a checkout of it), so the
-/// copy is guarded instead: foss.test.mjs fails when the two differ, checked
+/// copy is guarded instead: release.test.mjs fails when the two differ, checked
 /// against the Legattice checkout of foss-compliance step 144 and, locally,
 /// ../legattice.
 

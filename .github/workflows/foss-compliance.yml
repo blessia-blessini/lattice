@@ -187,23 +187,24 @@ jobs:
       run: node legattice-tool/src/scan/cli.mjs gate --product . $GATE_MODE
 
     ################################################################
-    # 144 / Unit tests of scripts/foss/ (*.test.mjs: the release plan
-    #       and gate, Lattice's FOSS data). Here, not in the build legs:
-    #       those check out without scripts/foss/ (build-and-test step
-    #       100). After 140, so the gate reads the production-only
+    # 144 / Unit tests of scripts/foss/ (Lattice's FOSS data), not in
+    #       the build legs: those check out without it (build-and-test
+    #       step 100). Also scripts/release/: the build legs run its tests
+    #       too, but only here is Legattice checked out, which the
+    #       escapeInline copy check needs. After 140, so the gate reads the production-only
     #       node_modules it was built for.
     ################################################################
-    - name: 144. FOSS tooling unit tests
+    - name: 144. FOSS and release tooling unit tests
       if: (success() || failure()) && steps.fetch.outcome == 'success'
       shell: bash
       env:
         LATTICEBUILD_NO: FOSS-unit-tests
-        # The copy of Legattice's escapeInline (markdown.mjs) is checked against this checkout (step 101).
+        # The copy of Legattice's escapeInline (scripts/release/markdown.mjs) is checked against this checkout (step 101).
         LEGATTICE_DIR: legattice-tool
       run: |
         set -euo pipefail
         npm ci --ignore-scripts --no-audit --no-fund
-        npx vitest run scripts/foss
+        npx vitest run scripts/foss scripts/release
 
     ################################################################
     # 145 / Vulnerability audit (REQ-LTTCE-FOS-00007): Legattice's

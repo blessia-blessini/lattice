@@ -99,7 +99,7 @@ jobs:
     - name: Checkout (release plan)
       uses: actions/checkout@v6
       with:
-        sparse-checkout: scripts/foss
+        sparse-checkout: scripts/release
 
     - name: Install Node (release plan)
       uses: actions/setup-node@v6
@@ -115,7 +115,7 @@ jobs:
         # Empty on a push (no form); "true" or "false" on a manual run.
         USE_LEGATTICE: ${{ inputs.use_legattice }}
         FORCE_DEEP_SCAN: ${{ inputs.force_deep_scan }}
-      run: node scripts/foss/foss.mjs release-plan --ref "$BUILD_REF"
+      run: node scripts/release/release.mjs release-plan --ref "$BUILD_REF"
 
     - name: Strings and Matrix Definition
       id: set-matrix
@@ -1044,13 +1044,13 @@ jobs:
     if: ${{ !cancelled() && needs.setup.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
-    # scripts/foss for the gate; foss/ and the root files (package.json,
+    # scripts/release for the gate; foss/ and the root files (package.json,
     # THIRD-PARTY-NOTICES.md) for the release files (965).
     - name: 960. Checkout (release gate)
       uses: actions/checkout@v6
       with:
         sparse-checkout: |
-          scripts/foss
+          scripts/release
           foss
 
     - name: 961. Install Node
@@ -1069,7 +1069,7 @@ jobs:
         SCAN_RESULT: ${{ needs.foss-scan.result }}
         NOTICES_RESULT: ${{ needs.foss-compliance-release.result }}
         NOTICES_CHANGED: ${{ needs.foss-compliance-release.outputs.changed }}
-      run: node scripts/foss/foss.mjs release-gate
+      run: node scripts/release/release.mjs release-gate
 
     ################################################################
     # 963-966 / The release files (REQ-LTTCE-FOS-00002), made on EVERY

@@ -21,19 +21,20 @@
 // See LICENCE file in GitHUB root folder of the repository.
 // END OF NOTE
 ////////////////////////////////////////////////////////////////////////////////
-/// FOSS compliance line — release plan and release gate (foss.mjs)
+/// Release plan and release gate (release.mjs)
 ///
-/// IMPL-LTTCE-FOS-00009. Lattice's own part of the FOSS line: which kind of
-/// build this is, and whether it may be published. Everything about licences,
+/// IMPL-LTTCE-FOS-00009. Lattice's own release policy: which kind of build
+/// this is, and whether it may be published. It holds no licence logic
+/// (scripts/release/, apart from scripts/foss/). Everything about licences,
 /// notices, SBOMs, the vulnerability audit and the AppImage check is
 /// Legattice's; the workflows and package.json call it directly, by path
 /// (Legattice's README, "Commands").
 ///
-///   node scripts/foss/foss.mjs release-plan --ref <ref>
+///   node scripts/release/release.mjs release-plan --ref <ref>
 ///                                               build kind (release, candidate, build) and the licence
 ///                                               check (env LEGATTICE_URL, USE_LEGATTICE, FORCE_DEEP_SCAN;
 ///                                               job outputs kind, use_legattice, deep)
-///   node scripts/foss/foss.mjs release-gate     after the builds: what blocks publishing (env KIND,
+///   node scripts/release/release.mjs release-gate     after the builds: what blocks publishing (env KIND,
 ///                                               USE_LEGATTICE, *_RESULT, NOTICES_CHANGED); exit 1 when
 ///                                               a release is blocked
 ///
@@ -102,7 +103,7 @@ export function commandReleasePlan({ ref, env = process.env }, log = console) {
     const kind = releaseKind(ref);
     const plan = licenceCheckPlan({ kind, url: env.LEGATTICE_URL, useLegattice: env.USE_LEGATTICE, forceDeepScan: env.FORCE_DEEP_SCAN });
     if (plan.error) {
-        log.error(`foss release-plan: ${plan.error}`);
+        log.error(`release-plan: ${plan.error}`);
         writeStepSummary(['### Release plan', '', `**Stopped**: ${escapeInline(plan.error)}.`], env, log);
         return 2;
     }
@@ -119,7 +120,7 @@ export function commandReleasePlan({ ref, env = process.env }, log = console) {
         log.log('::warning title=ForceDeepScan ignored::ForceDeepScan was ticked, but USE_LEGATTICE was not: the lightweight check runs');
         lines.push('', 'ForceDeepScan was ticked but is ignored: USE_LEGATTICE was not.');
     }
-    log.log(`foss release-plan: kind ${kind}, use_legattice ${plan.useLegattice}, deep ${plan.deep}`);
+    log.log(`release-plan: kind ${kind}, use_legattice ${plan.useLegattice}, deep ${plan.deep}`);
     writeOutputs({ kind, use_legattice: String(plan.useLegattice), deep: String(plan.deep) }, env);
     writeStepSummary(lines, env, log);
     return 0;
@@ -168,7 +169,7 @@ export function commandReleaseGate({ env = process.env } = {}, log = console) {
         const level = blocked ? 'error' : 'warning';
         log.log(`::${level} title=${blocked ? 'Publication blocked' : 'Release gate'}::${r.what} -- ${r.fix}`);
     }
-    log.log(`foss release-gate: kind ${kind}, ${reasons.length} reason(s), ${blocked ? 'publication blocked' : 'not blocked'}`);
+    log.log(`release-gate: kind ${kind}, ${reasons.length} reason(s), ${blocked ? 'publication blocked' : 'not blocked'}`);
     writeStepSummary(lines, env, log);
     return blocked ? 1 : 0;
 }
@@ -209,14 +210,14 @@ export async function main(argv) {
     try {
         opts = parseArgs(argv);
     } catch (e) {
-        console.error(`foss: ${e.message}`);
+        console.error(`release: ${e.message}`);
         return 2;
     }
     try {
         if (opts.command === 'release-plan') return commandReleasePlan({ ref: opts.ref });
         return commandReleaseGate();
     } catch (e) {
-        console.error(`foss ${opts.command}: ${e.message}`);
+        console.error(`${opts.command}: ${e.message}`);
         return 2;
     }
 }

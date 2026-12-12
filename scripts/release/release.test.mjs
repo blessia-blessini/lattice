@@ -21,7 +21,7 @@
 // See LICENCE file in GitHUB root folder of the repository.
 // END OF NOTE
 
-// UTST for foss.mjs beyond the release plan and gate (release-plan.test.mjs):
+// UTST for release.mjs beyond the release plan and gate (release-plan.test.mjs):
 // the job summary it writes, and Markdown escaping (markdown.mjs). Everything
 // about licences, notices, SBOMs, the audit and the AppImage check is
 // Legattice's and tested there.
@@ -31,7 +31,7 @@ import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { writeStepSummary } from './foss.mjs';
+import { writeStepSummary } from './release.mjs';
 import { escapeInline } from './markdown.mjs';
 
 
