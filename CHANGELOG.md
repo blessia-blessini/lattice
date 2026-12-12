@@ -6,6 +6,7 @@ Edit the section for your next version **before** pushing the release tag like v
 ## v0.3.68
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- CHORE: Notices pull request and cargo-audit install by Legattice
 - CHORE: Prep v0.3.67: sacurity fixes plus refactor
 ---
 

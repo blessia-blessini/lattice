@@ -18,7 +18,7 @@ logic (that is Legattice's; Lattice's FOSS data and its trace are in `scripts/fo
   `foss-compliance` / `foss-scan` (11 shards, `block_at` low on a release and a candidate, `fresh`) / `foss-compliance-release`
   beside `build-and-test` (committed notices), job `release-gate` (steps 960-966), `publish-release-site` after
   it, steps 903.2a/b, job `notices-to-dev` (every kind; into dev for a tag, the built branch otherwise; branch
-  `foss-notices-<commit>`; steps 950-954); `foss-compliance.yml` input `fresh_additions`, output `changed` (by
+  `foss-notices-<commit>`; steps 950-954, 954 = Legattice's `notices-pull-request`); `foss-compliance.yml` input `fresh_additions`, output `changed` (by
   content: Legattice's `compare-additions --product . --scanned`, step 135c), steps 101 (Legattice checked out),
   135a-d (135b: the committed notices up to date), 138a-b (regenerated before the gate, uploaded with
   `foss/notices.json`); Legattice `scan.yml` as a reusable workflow, input `fresh`;

@@ -57,8 +57,8 @@ moved to `scripts/release/` on 2026-12-12; their trace is `scripts/release/relea
 - IMPL-LTTCE-FOS-00007 **covers** REQ-LTTCE-FOS-00007  (Legattice's `audit --product . [--block]` runs
   `npm audit` and `cargo audit` on the lock files of `foss/notices-config.json` (a 10-minute limit per tool),
   validates `foss/advisory-exceptions.json` (settings `advisoryExceptions`) and sorts the findings against
-  `foss/notices.json`; tested there. `.github/workflows/foss-compliance.yml` step 145 installs the pinned
-  cargo-audit, calls it and passes `--block` on `v*` tags; `npm run foss:audit` locally)
+  `foss/notices.json`; tested there. `.github/workflows/foss-compliance.yml` step 145 runs it with
+  `--install-tools` (Legattice installs its pinned cargo-audit) and passes `--block` on `v*` tags; `npm run foss:audit` locally)
 - IMPL-LTTCE-FOS-00007 **covers** ARCH-LTTCE-FOS-00007
 - IMPL-LTTCE-FOS-00008 **covers** REQ-LTTCE-FOS-00008  (Legattice's `notices` applies `foss/notice-additions.json`
   — validation, component by ecosystem:name@version, SHA-1 per file, policy per added licence, quoting, the
