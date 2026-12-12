@@ -4,9 +4,14 @@ All notable changes to Lattice are documented here.
 Edit the section for your next version **before** pushing the release tag like vX.Y.Z.
 
 
-## v0.3.65
+## v0.3.66
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- CHORE: Set version to 0.3.66 (Legattice 1.1.1)
+---
+
+## v0.3.65
+### Changes
 - REFACTOR: Release plan and gate move from scripts/foss to scripts/release
 - REFACTOR: Lattice calls Legattice 1.1.0 directly; AppImage check and audit runner move there (BL-12)
 - FIX: Audit time limit also lets the process exit; review cycle 3 of b-v0.3.65
