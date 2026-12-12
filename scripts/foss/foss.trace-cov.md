@@ -101,7 +101,11 @@ Lattice's data (`foss/`), its release plan and gate (`foss.mjs`, `release-plan.m
   `foss.mjs` (`check`, `notices`, `sbom`, `release-files`, `audit`, `compare-additions`, `appimage`) with their
   tests in `foss.test.mjs`.
 - UTST `foss.test.mjs` — the job summary is written only on Actions and a failure to write it only warns;
-  `escapeInline` (`markdown.mjs`).
+  `escapeInline` (`markdown.mjs`), and that it is the same function as Legattice's in
+  `src/notices/render.mjs`, its one definition (DRY across repositories: Lattice may not import Legattice, so
+  it keeps a guarded copy). The check runs against `LEGATTICE_DIR` when set — foss-compliance step 144 sets it
+  to its Legattice checkout, which must then exist — else against `../legattice`, and is skipped without one
+  (the build legs' full suites); `legatticeCopySource` is tested for both cases.
 - UTST `foss-data.test.mjs` (REQ-LTTCE-FOS-00006) — Lattice's own FOSS data, JSON and Markdown only: every
   package of `foss/appimage-packages.json` has a passing result in the committed `foss/notices.json`, and only
   those; the list omits the TIFF path (libjbig0, libtiff6, liblerc4, libdeflate0) and names the module-only

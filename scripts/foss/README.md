@@ -189,7 +189,7 @@ decision was made about. Do not edit the SHA-1 by hand: run the Legattice scan a
 | `foss/notices-config.json` | Legattice's settings for Lattice's notices: product, introduction, targets, inputs |
 | `foss/notices.json` | Generated with the notices by Legattice: every shipped package, its evaluated licence and texts, as data |
 | `scripts/foss/foss.mjs` | The release plan and the release gate: which kind of build, and whether it may be published |
-| `scripts/foss/release-plan.mjs`, `markdown.mjs` | Their logic, and Markdown for the job summaries |
+| `scripts/foss/release-plan.mjs`, `markdown.mjs` | Their logic, and Markdown for the job summaries; `escapeInline` in `markdown.mjs` is a copy of Legattice's, kept identical by a test |
 | `scripts/foss/assert-bundled.sh` | Unpacks each finished installer and checks the notices are inside |
 | `scripts/foss/foss.trace-cov.md` | Which requirement each part covers, and which test proves it |
 

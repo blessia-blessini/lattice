@@ -29,6 +29,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeStepSummary } from './foss.mjs';
 import { escapeInline } from './markdown.mjs';
@@ -57,8 +58,50 @@ describe('writeStepSummary', () => {
     });
 });
 
+//**************************************************************
+// legatticeCopySource
+//**************************************************************
+/**
+ * Where Legattice's original of a copied function lives: LEGATTICE_DIR when
+ * set (foss-compliance step 144: its checkout, which must then exist), else
+ * the workspace's ../legattice when present, else null (no check possible).
+ */
+function legatticeCopySource(env = process.env) {
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+    const dir = env.LEGATTICE_DIR ? path.resolve(root, env.LEGATTICE_DIR) : path.resolve(root, '..', 'legattice');
+    const file = path.join(dir, 'src', 'notices', 'render.mjs');
+    return { required: Boolean(env.LEGATTICE_DIR), file: fs.existsSync(file) ? file : null };
+}
+// legatticeCopySource END *************************************
+
+
+/** The text of `export function <name>` up to its closing brace, line ends normalised. */
+const functionText = (source, name) =>
+    source.replace(/\r\n/g, '\n').match(new RegExp(`export function ${name}\\(.*?\\n\\}\\n`, 's'))?.[0] ?? null;
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const copySource = legatticeCopySource();
+
 describe('escapeInline', () => {
     it('escapes what Markdown would read as markup or HTML', () => {
         expect(escapeInline('a|b*c<d>')).toBe('a\\|b\\*c\\<d\\>');
+    });
+
+    it.runIf(copySource.file || copySource.required)('is the same function as Legattice\'s, its one definition', () => {
+        expect(copySource.file, `no src/notices/render.mjs in LEGATTICE_DIR=${process.env.LEGATTICE_DIR}`).toBeTruthy();
+        const original = functionText(fs.readFileSync(copySource.file, 'utf8'), 'escapeInline');
+        const copy = functionText(fs.readFileSync(path.join(HERE, 'markdown.mjs'), 'utf8'), 'escapeInline');
+        expect(original, 'escapeInline not found in Legattice').toBeTruthy();
+        expect(copy).toBe(original);
+    });
+});
+
+describe('legatticeCopySource', () => {
+    it('requires the checkout LEGATTICE_DIR names, and finds none in a missing folder', () => {
+        expect(legatticeCopySource({ LEGATTICE_DIR: 'no-such-folder' })).toEqual({ required: true, file: null });
+    });
+
+    it('is optional without LEGATTICE_DIR', () => {
+        expect(legatticeCopySource({}).required).toBe(false);
     });
 });

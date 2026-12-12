@@ -2350,7 +2350,7 @@ them after its legs, in `release-gate` (step 965, below). On a pull request the 
 and `npm ci --ignore-scripts` keeps a new dependency version's own scripts from running. Gate, notices
 check, unit tests and audit run even when an earlier one failed, so one run reports them all; only the gate
 waits for up-to-date notices. A failing
-`check` or `notices --check` writes to the GitHub job summary (`writeStepSummary`, only when
+Legattice `gate` or `notices --check` writes to the GitHub job summary itself (only when
 `GITHUB_STEP_SUMMARY` is set): the failing components, or the stale files with the commands to regenerate
 them. The fix stays a commit by a person: committing on Dependabot's branch from CI would need a write
 token on dependency-update runs and would author commits in the maintainer's name.

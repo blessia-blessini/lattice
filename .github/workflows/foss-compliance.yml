@@ -198,6 +198,8 @@ jobs:
       shell: bash
       env:
         LATTICEBUILD_NO: FOSS-unit-tests
+        # The copy of Legattice's escapeInline (markdown.mjs) is checked against this checkout (step 101).
+        LEGATTICE_DIR: legattice-tool
       run: |
         set -euo pipefail
         npm ci --ignore-scripts --no-audit --no-fund
