@@ -7,10 +7,7 @@ Edit the section for your next version **before** pushing the release tag like v
 ## v0.3.65
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
-- FIX: ADDED MORE OBVIOUS COMMENTS
-- TEST: escapeInline kept identical to Legattice's by a test; review cycle 2 nit
-- DOCS: Remove stale wrapper names after the Legattice move; review cycle 1 of BL-12 AppImage move
-- REFACTOR: Call Legattice directly; its AppImage check and audit tools move there (BL-12)
+- REFACTOR: Lattice calls Legattice 1.1.0 directly; AppImage check and audit runner move there (BL-12)
 - FIX: Audit time limit also lets the process exit; review cycle 3 of b-v0.3.65
 - FIX: Audit time limit holds with a process tree; review cycle 2 of b-v0.3.65
 - FIX: Act on review cycle 1 of b-v0.3.65 (stale FOSS docs and traces, audit time limit, code of conduct)
