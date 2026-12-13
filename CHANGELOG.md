@@ -3,10 +3,49 @@
 All notable changes to Lattice are documented here.
 Edit the section for your next version **before** pushing the release tag like vX.Y.Z.
 
-## v0.3.69
+
+
+## v0.3.70
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
-- Release: v0.3.69
+- Merged UPDATE for RELEASE v0.3.69
+- Merged UPDATE of changelog
+- CHORE: Update OPEN changelog for v0.3.70
+
+---
+
+## v0.3.69
+### Changes
+- RELEASE: v0.3.69
+- FIX: Package the MSIX after the FOSS files are back in the checkout
+- CHORE: Dependency update
+---
+
+- DOCS: Trace says what SCAN_FIX now points to
+- FIX: Stale-notices commands start with the Legattice clone; gate texts point to the cheat sheet
+- FIX: Release gate cheat sheet points to the stale-notices annotation, not only a re-run
+- CHORE: Stale-notices cheat sheet - one chained command list, add and push included
+- CHORE: Third-party notices updated
+- CHORE: Update project dependencies
+- DOCS: E2E comments say "file and folder paths they wait on", not "protocol names"
+- TEST: E2E protocol names checked across harness and drivers; one timing text
+- REFACTOR: E2E drivers share isSignal; start-view driver polls with waitUntil
+- FIX: copy_diagram driver outwaits three harness PowerShell calls; E2E drivers share their file signals
+- FIX: copy_diagram E2E has one clock - harness PowerShell calls limited, driver waits longer
+- REFACTOR: Build matrix groups, build number and platform labels stated once
+- REFACTOR: Build workflows name the Legattice checkout, Windows legs and product version once
+- chore: bumped version to v0.3.69
+- bumper version to 0.3.69
+- FIX: Package the MSIX after the FOSS files are back in the checkout
+- CHORE: MSIX package and bundle by Legattice's msix commands
+- Release: v0.3.68
+- CHORE: Update user changelog
+- CHORE: version bump
+- CHORE: Notices pull request and cargo-audit install by Legattice
+- CHORE: Prep v0.3.67: sacurity fixes plus refactor
+
+
+- CHORE: MSIX package and bundle by Legattice's msix commands
 - Release: v0.3.68
 - CHORE: Update user changelog
 - CHORE: version bump
