@@ -1,15 +1,19 @@
 {
-  "$comment": "Settings of the third-party notices, made by Legattice (command notices / action notices, see its docs/notices.md): THIRD-PARTY-NOTICES.md and foss/notices.json. The cargo targets are also the targets of Legattice's sbom, release-files and appimage commands. systemPackages: the Ubuntu packages the Linux AppImage carries (foss/appimage-packages.json), judged by Legattice with foss/policy.json and written as their own section (REQ-LTTCE-FOS-00006).",
+  "$comment": "Settings of the third-party notices, made by Legattice (command notices / action notices, see its docs/notices.md): THIRD-PARTY-NOTICES.md and foss/notices.json. The cargo targets are also the targets of Legattice's sbom, release-files and appimage commands. systemPackages: the Ubuntu packages the Linux AppImage carries (foss/appimage-packages.json), judged by Legattice with foss/policy.json and written as their own section (REQ-LTTCE-FOS-00006). msix: the Microsoft Store package, made by Legattice's msix command (buildAndTest.yml step 389.2, build-release.ps1); its files must include every entry of tauri.conf.json bundle.resources (test scripts/foss/msix-settings.test.mjs).",
   "format": 1,
   "product": {
     "name": "Lattice",
     "licence": "AGPL-3.0-or-later"
   },
   "regenerate": [
-    "git clone https://github.com/blessia-blessini/legattice ../legattice   # once",
-    "npm ci --ignore-scripts",
-    "cargo fetch --locked --manifest-path src-tauri/Cargo.toml",
-    "npm run foss:notices"
+    "git clone https://github.com/blessia-blessini/legattice ../legattice",
+    "git -C ../legattice pull --ff-only &&",
+    "npm ci --ignore-scripts &&",
+    "cargo fetch --locked --manifest-path src-tauri/Cargo.toml &&",
+    "npm run foss:notices &&",
+    "git add THIRD-PARTY-NOTICES.md foss/notices.json src/lib/export-notices.generated.txt &&",
+    "git commit -m \"CHORE: Third-party notices updated\" &&",
+    "git push"
   ],
   "intro": [
     "Lattice is licensed under the GNU Affero General Public License, version 3 or (at your option) any later version (AGPL-3.0-or-later); see the file LICENSE. Its copyright holder also offers Lattice under a separate commercial licence.",
@@ -114,5 +118,17 @@
         }
       ]
     }
-  ]
+  ],
+  "msix": {
+    "manifest": "packaging/msix/Package.appxmanifest",
+    "files": [
+      { "from": "src-tauri/target/release/lattice.exe", "to": "lattice.exe" },
+      { "from": "LICENSE", "to": "LICENSE" },
+      { "from": "THIRD-PARTY-NOTICES.md", "to": "THIRD-PARTY-NOTICES.md" },
+      { "from": "src-tauri/icons/StoreLogo.png", "to": "Assets/StoreLogo.png" },
+      { "from": "src-tauri/icons/Square44x44Logo.png", "to": "Assets/Square44x44Logo.png" },
+      { "from": "src-tauri/icons/Square71x71Logo.png", "to": "Assets/Square71x71Logo.png" },
+      { "from": "src-tauri/icons/Square150x150Logo.png", "to": "Assets/Square150x150Logo.png" }
+    ]
+  }
 }

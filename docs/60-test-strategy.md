@@ -142,7 +142,7 @@ once, and launches it directly per scenario (< 5 s startup, no npm at runtime).
 | `daily_note_defaults` | 🗒 toolbar button clicked twice in the real WebView, default settings: `DLN-YYYY-MM-DD-ddd.md` created with exactly its title, shown in the window; the second click leaves content, mtime and folder unchanged (STST, Chapter DLN) | `e2e_daily_note_click_<n>_done.txt` |
 | `daily_note_cw_no_prefix` | the same with an empty prefix and the calendar-week title (`YYYY-MM-DD-ddd.md`, `# Daily Note: YYYY CWWW ddd`) | `e2e_daily_note_click_<n>_done.txt` |
 | `last_vault` | three launches sharing one isolated home: a document in vault `notes` is remembered; a launch **without** a document opens today's note in `notes/daily` at once; with that vault removed, the next one uses the home vault (STST, Chapter VLT) | `last-vault.json` + `e2e_daily_note_click_<n>_done.txt` |
-| `copy_diagram` | a document with one Mermaid diagram opens in Preview; the driver reports where its "Copy Mermaid Code", "Copy SVG" and "Copy PNG image" buttons are, the harness clicks each with the **real mouse** (Windows' `user32` through PowerShell — a script's `click()` is no user gesture, and the WebView then refuses the copy), and after each click the **system clipboard** is read back through Windows PowerShell's built-in clipboard class (no new dependency): the Mermaid source, a standalone SVG, and an image of exactly the diagram's PNG size (STST, REQ-LTTCE-PRV-00004 / 00006 / 00007). It moves the mouse pointer, brings the app window to the front and overwrites the clipboard of the machine it runs on | `e2e_copy_diagram_click_<n>_done.txt` + the clipboard |
+| `copy_diagram` | a document with one Mermaid diagram opens in Preview; the driver reports where its "Copy Mermaid Code", "Copy SVG" and "Copy PNG image" buttons are, the harness clicks each with the **real mouse** (Windows' `user32` through PowerShell — a script's `click()` is no user gesture, and the WebView then refuses the copy), and after each click the **system clipboard** is read back through Windows PowerShell's built-in clipboard class (no new dependency): the Mermaid source, a standalone SVG, and an image of exactly the diagram's PNG size (STST, REQ-LTTCE-PRV-00004 / 00006 / 00007). It moves the mouse pointer, brings the app window to the front and overwrites the clipboard of the machine it runs on — so moving the mouse during a local run can make it miss a button. Timing: see "One clock" below | `e2e_copy_diagram_click_<n>_done.txt` + the clipboard |
 
 **Isolated home.** Every harness launch sets `LATTICE_E2E_HOME` to a folder under
 `src-tauri/target/e2e-home/`. E2E builds (`--features e2e_test`, and only those — `e2e::isolated_home`)
@@ -163,6 +163,18 @@ a done file holding the click count and the window title. Each run uses its own 
 file name and title come from `lattice_lib::daily_note`, whose exact formats the unit tests pin;
 the scenario proves the wiring from button to disk. Like the whole harness, these run on Windows
 only, so Linux and macOS evidence for Chapter DLN stays at UTST/ITST and Vitest.
+
+**One clock.** The harness (`e2e_harness.rs`) and the drivers (`*E2EDriver.ts`) both wait for
+each other, so the harness is the only clock that fails a scenario: every driver waits longer than
+the harness can take. In `copy_diagram`, every Windows PowerShell call of the harness is limited to
+`POWERSHELL_LIMIT` (90 s — a fresh process compiling the `user32` helper with `Add-Type` took more
+than 30 s on a cold `windows-latest` runner), and between two click signals the harness makes up to
+`HARNESS_CALLS_PER_CLICK` (3) of them: read the clipboard of the last click, clear it, click. The
+driver's `signalTimeoutMs` (300 s) exceeds their product; until 2026-12-13 it was 30 s and lost to
+that cold compile on CI. Both sides write down for themselves the file and folder paths on which they
+wait for each other (signal folders, done and report files), and these limits — Rust and TypeScript
+cannot import each other — so `src/services/StaticRuntime/E2EProtocol.test.ts` reads `e2e_harness.rs`
+and checks that the paths are the same on both sides and that the pairing holds.
 
 ### App screenshot — `examples/app_screenshot.rs` (documentation, not a test)
 

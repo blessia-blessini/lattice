@@ -33,7 +33,7 @@ Write-Host " INSTALL SIGNING winappcli"
 Write-Host "=========================================="
 # winappcli is only needed for the local dev workflows in
 # packaging/msix/README.md (winapp cert install / winapp pack); CI
-# packaging (scripts/build-msix.ps1) uses makeappx directly and does not
+# packaging (Legattice's msix command) uses makeappx directly and does not
 # need it. winget/App Installer is preinstalled on windows-latest but NOT
 # on the windows-11-arm runner, so we bootstrap it there; any failure
 # along the way is a soft warning, never a build failure.

@@ -95,16 +95,31 @@ jobs:
       kind: ${{ steps.release-plan.outputs.kind }}
       use_legattice: ${{ steps.release-plan.outputs.use_legattice }}
       deep: ${{ steps.release-plan.outputs.deep }}
+      # The product version (tauri.conf.json), read once here for every job
+      # that stamps it (MSIX 389.2, MSIX bundle 357.2).
+      version: ${{ steps.version.outputs.version }}
     steps:
-    - name: Checkout (release plan)
+    - name: Checkout (release plan, product version)
       uses: actions/checkout@v6
       with:
-        sparse-checkout: scripts/release
+        sparse-checkout: |
+          /scripts/release/
+          /src-tauri/tauri.conf.json
+        sparse-checkout-cone-mode: false
 
     - name: Install Node (release plan)
       uses: actions/setup-node@v6
       with:
         node-version: '24'
+
+    - name: Product version
+      id: version
+      shell: bash
+      run: |
+        set -euo pipefail
+        version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "product version $version"
 
     - name: Release plan
       id: release-plan
@@ -126,6 +141,10 @@ jobs:
         #    "linux": the AppImage target architecture (x64 | arm64) on Linux
         #      desktop legs, "" on all others; the Linux steps run where it
         #      is set. Set on every leg, like every other field.
+        #    "windows": the Windows desktop architecture (x64 | arm64) on
+        #      Windows desktop legs, "" on all others; the Windows steps
+        #      (MSIX 389.1-389.3, command line 394) run where it is set,
+        #      and the MSIX takes it as its architecture.
         #    "publish": "yes" on every leg except a test-only one ("no"): it
         #      builds and runs every test and install check, but uploads
         #      nothing that a release collects (DOWNLOAD-*, DEMO-EXPORT-*,
@@ -140,6 +159,7 @@ jobs:
             "os": "windows-latest",
             "platform": "windows-desktop",
             "linux": "",
+            "windows": "x64",
             "publish": "yes",
             "export_mode": "required",
             "bldprefix": "",
@@ -153,6 +173,7 @@ jobs:
             "os": "windows-11-arm",
             "platform": "windows-arm-desktop",
             "linux": "",
+            "windows": "arm64",
             "publish": "yes",
             "export_mode": "required",
             "bldprefix": "",
@@ -166,6 +187,7 @@ jobs:
             "os": "macos-latest",
             "platform": "macos-arm64",
             "linux": "",
+            "windows": "",
             "publish": "yes",
             "export_mode": "required",
             "bldprefix": "",
@@ -179,6 +201,7 @@ jobs:
             "os": "macos-latest",
             "platform": "macos-intel",
             "linux": "",
+            "windows": "",
             "publish": "yes",
             "export_mode": "optional",
             "bldprefix": "",
@@ -192,6 +215,7 @@ jobs:
             "os": "ubuntu-24.04",
             "platform": "linux-desktop",
             "linux": "x64",
+            "windows": "",
             "publish": "yes",
             "export_mode": "required",
             "bldprefix": "",
@@ -205,6 +229,7 @@ jobs:
             "os": "ubuntu-24.04-arm",
             "platform": "linux-arm-desktop",
             "linux": "arm64",
+            "windows": "",
             "publish": "yes",
             "export_mode": "required",
             "bldprefix": "",
@@ -218,6 +243,7 @@ jobs:
             "os": "ubuntu-26.04",
             "platform": "linux-u2604-desktop",
             "linux": "x64",
+            "windows": "",
             "publish": "no",
             "export_mode": "required",
             "bldprefix": "",
@@ -231,6 +257,7 @@ jobs:
             "os": "ubuntu-26.04-arm",
             "platform": "linux-u2604-arm-desktop",
             "linux": "arm64",
+            "windows": "",
             "publish": "no",
             "export_mode": "required",
             "bldprefix": "",
@@ -244,6 +271,7 @@ jobs:
             "os": "ubuntu-latest",
             "platform": "android",
             "linux": "",
+            "windows": "",
             "publish": "yes",
             "export_mode": "skip",
             "bldprefix": "android",
@@ -257,6 +285,7 @@ jobs:
             "os": "macos-latest",
             "platform": "ios",
             "linux": "",
+            "windows": "",
             "publish": "yes",
             "export_mode": "skip",
             "bldprefix": "ios",
@@ -277,34 +306,18 @@ jobs:
 
         echo "Selected Target Logic: $TARGET"
 
-        # 3. Filter JSON using jq
-        #    We construct a jq select query based on the TARGET
-        if [ "$TARGET" == "all" ]; then
-          FINAL_JSON=$(echo "$CONST_JSON")
-        elif [ "$TARGET" == "desktops" ]; then
-          FINAL_JSON=$(echo "$CONST_JSON" | jq -c '[.[] | select(.platform == "windows-desktop" or .platform == "windows-arm-desktop" or .platform == "linux-desktop" or .platform == "linux-arm-desktop" or .platform == "linux-u2604-desktop" or .platform == "linux-u2604-arm-desktop" or .platform == "macos-arm64" or .platform == "macos-intel")]')
-        elif [ "$TARGET" == "desktops-macos" ]; then
-          FINAL_JSON=$(echo "$CONST_JSON" | jq -c '[.[] | select(.platform == "macos-arm64" or .platform == "macos-intel")]')
-        elif [ "$TARGET" == "non-apple-os-desktops" ]; then
-          FINAL_JSON=$(echo "$CONST_JSON" | jq -c '[.[] | select(.platform == "windows-desktop" or .platform == "windows-arm-desktop" or .platform == "linux-desktop" or .platform == "linux-arm-desktop" or .platform == "linux-u2604-desktop" or .platform == "linux-u2604-arm-desktop")]')
-        elif [ "$TARGET" == "windows-desktop" ]; then
-          FINAL_JSON=$(echo "$CONST_JSON" | jq -c '[.[] | select(.platform == "windows-desktop")]')
-        elif [ "$TARGET" == "windows-arm-desktop" ]; then
-          FINAL_JSON=$(echo "$CONST_JSON" | jq -c '[.[] | select(.platform == "windows-arm-desktop")]')
-        elif [ "$TARGET" == "linux-desktop" ]; then
-          FINAL_JSON=$(echo "$CONST_JSON" | jq -c '[.[] | select(.platform == "linux-desktop")]')
-        elif [ "$TARGET" == "macos-arm64" ]; then
-          FINAL_JSON=$(echo "$CONST_JSON" | jq -c '[.[] | select(.platform == "macos-arm64")]')
-        elif [ "$TARGET" == "macos-intel" ]; then
-          FINAL_JSON=$(echo "$CONST_JSON" | jq -c '[.[] | select(.platform == "macos-intel")]')
-        elif [ "$TARGET" == "android" ]; then
-          FINAL_JSON=$(echo "$CONST_JSON" | jq -c '[.[] | select(.platform == "android")]')
-        elif [ "$TARGET" == "ios" ]; then
-          FINAL_JSON=$(echo "$CONST_JSON" | jq -c '[.[] | select(.platform == "ios")]')
-        else
-          # Fallback or specific platform name match
-          FINAL_JSON=$(echo "$CONST_JSON" | jq -c --arg t "$TARGET" '[.[] | select(.platform == $t)]')
-        fi
+        # 3. Filter JSON using jq. Groups are derived from the matrix fields
+        #    (a leg is a Windows / Linux desktop where "windows" / "linux" is
+        #    set; macOS legs are named macos-*), so no list of platform names
+        #    is kept here; any other target selects the leg of that name.
+        case "$TARGET" in
+          all)                   FILTER='.' ;;
+          desktops)              FILTER='[.[] | select(.windows != "" or .linux != "" or (.platform | startswith("macos")))]' ;;
+          desktops-macos)        FILTER='[.[] | select(.platform | startswith("macos"))]' ;;
+          non-apple-os-desktops) FILTER='[.[] | select(.windows != "" or .linux != "")]' ;;
+          *)                     FILTER='[.[] | select(.platform == $t)]' ;;
+        esac
+        FINAL_JSON=$(echo "$CONST_JSON" | jq -c --arg t "$TARGET" "$FILTER")
 
         # 4. Output
         # Compact it one last time to be safe for GITHUB_OUTPUT
@@ -524,6 +537,10 @@ jobs:
       shell: bash
       working-directory: ${{ github.workspace }}
       id: build-no-gen
+      # LATTICEBUILD_NO: the build number the app shows, for both build steps
+      # (350, 350.2): "<tag> · <platform>-<n>" on a tag, "<platform>-<n>" else.
+      env:
+        PLATFORM: ${{ matrix.config.platform }}
       run: |
         if [ "${{ runner.os }}" == "Windows" ]; then
           BUILD_NO=$(./buildno-gen.exe)
@@ -531,6 +548,11 @@ jobs:
           BUILD_NO=$(./buildno-gen)
         fi
         echo "BUILD_NO=$BUILD_NO" >> $GITHUB_OUTPUT
+        if [ "$GITHUB_REF_TYPE" == "tag" ]; then
+          echo "LATTICEBUILD_NO=$GITHUB_REF_NAME · $PLATFORM-$BUILD_NO" >> $GITHUB_OUTPUT
+        else
+          echo "LATTICEBUILD_NO=$PLATFORM-$BUILD_NO" >> $GITHUB_OUTPUT
+        fi
 
     # Cross compilation
     # windows-arm-desktop is NOT cross-compiled: it runs natively on the
@@ -602,35 +624,13 @@ jobs:
       if: matrix.config.platform != 'ios' ### && matrix.config.platform != 'android' # see comment in 350.2
       env:
         # On a tag build, prefix with the tag so the window title shows e.g. "lattice (v0.2.20 · windows-desktop-abc123)"
-        LATTICEBUILD_NO: ${{ startsWith(github.ref, 'refs/tags/') && format('{0} · {1}-{2}', github.ref_name, matrix.config.platform, steps.build-no-gen.outputs.BUILD_NO) || format('{0}-{1}', matrix.config.platform, steps.build-no-gen.outputs.BUILD_NO) }}
+        LATTICEBUILD_NO: ${{ steps.build-no-gen.outputs.LATTICEBUILD_NO }}
       run: npm run tauri ${{ matrix.config.bldprefix }} build -- ${{ matrix.config.args }}
-
-    ################################################################
-    # 355 / Package MSIX (Windows desktop, for the Microsoft Store)
-    ################################################################
-    - name: 355. Package MSIX (Windows)
-      if: matrix.config.platform == 'windows-desktop' || matrix.config.platform == 'windows-arm-desktop'
-      shell: pwsh
-      run: |
-        $arch = "${{ matrix.config.platform == 'windows-arm-desktop' && 'arm64' || 'x64' }}"
-        .\scripts\build-msix.ps1 -Arch $arch
-
-    - name: 356. Upload MSIX Artifact (Windows)
-      if: matrix.config.platform == 'windows-desktop' || matrix.config.platform == 'windows-arm-desktop'
-      uses: actions/upload-artifact@v7
-      id: a-msix
-      with:
-        # Distinct per platform (BUILD_NO alone isn't guaranteed unique
-        # across parallel matrix legs); the bundle job downloads both by
-        # the shared "MSIX-UNSIGNED-" prefix with merge-multiple.
-        name: MSIX-UNSIGNED-${{ matrix.config.platform }}-${{ steps.build-no-gen.outputs.BUILD_NO }}
-        path: dist-msix-*.msix
-        if-no-files-found: warn
 
     - name: 350.2 Build App (iOS)
       if: matrix.config.platform == 'ios'
       env:
-        LATTICEBUILD_NO: ${{ startsWith(github.ref, 'refs/tags/') && format('{0} · {1}-{2}', github.ref_name, matrix.config.platform, steps.build-no-gen.outputs.BUILD_NO) || format('{0}-{1}', matrix.config.platform, steps.build-no-gen.outputs.BUILD_NO) }}
+        LATTICEBUILD_NO: ${{ steps.build-no-gen.outputs.LATTICEBUILD_NO }}
       # iOS build requires code signing identities usually.
       # This step serves as the requested placeholder/cross-build attempt.
       run: |
@@ -806,17 +806,50 @@ jobs:
       # /foss/ too: step 391 checks the AppImage against foss/appimage-packages.json.
       run: git sparse-checkout add '/scripts/foss/' '/foss/'
 
+    ################################################################
+    # 389.1 - 389.3 / Package MSIX (Windows desktop, for the Microsoft Store):
+    #       Legattice's msix command (its docs/notices.md 9) packs the
+    #       settings "msix" of foss/notices-config.json -- manifest,
+    #       exe, LICENSE, notices, logos -- stamps the product version
+    #       (setup job, V.0) and the leg's "windows" architecture, packs
+    #       with makeappx, unpacks again and checks every file. Unsigned:
+    #       the Store signs it. No credentials for the checkout. After
+    #       step 389 (it reads foss/notices-config.json, which the build
+    #       and tests must not see, step 100) and before step 390 (which
+    #       checks the package for LICENSE and the notices).
+    ################################################################
+    - name: 389.1 Checkout Legattice (the MSIX package)
+      if: matrix.config.windows != ''
+      uses: ./.github/actions/checkout-legattice
+
+    - name: 389.2 Package MSIX (Windows)
+      if: matrix.config.windows != ''
+      shell: bash
+      timeout-minutes: 15
+      env:
+        MSIX_ARCH: ${{ matrix.config.windows }}
+        VERSION: ${{ needs.setup.outputs.version }}
+      run: >-
+        node legattice-tool/src/scan/cli.mjs msix --product . --arch "$MSIX_ARCH"
+        --version "$VERSION" --out "dist-msix-$MSIX_ARCH.msix"
+
+    - name: 389.3 Upload MSIX Artifact (Windows)
+      if: matrix.config.windows != ''
+      uses: actions/upload-artifact@v7
+      id: a-msix
+      with:
+        # Distinct per platform (BUILD_NO alone isn't guaranteed unique
+        # across parallel matrix legs); the bundle job downloads both by
+        # the shared "MSIX-UNSIGNED-" prefix with merge-multiple.
+        name: MSIX-UNSIGNED-${{ matrix.config.platform }}-${{ steps.build-no-gen.outputs.BUILD_NO }}
+        path: dist-msix-*.msix
+        if-no-files-found: warn
+
     # Legattice's appimage command (step 391). Not part of the build: checked
     # out after it, beside the product, and only run. No credentials.
     - name: 391a. Checkout Legattice (the AppImage check)
       if: matrix.config.linux != '' && matrix.config.publish != 'no'
-      uses: actions/checkout@v6
-      with:
-        repository: blessia-blessini/legattice
-        # v1, as scan.yml@v1 (ARCH-LTTCE-FOS-00009).
-        ref: v1
-        path: legattice-tool
-        persist-credentials: false
+      uses: ./.github/actions/checkout-legattice
 
     - name: 390. FOSS - licence files inside the installers
       if: matrix.config.platform != 'ios' && matrix.config.platform != 'android'
@@ -830,7 +863,7 @@ jobs:
     # Runs after step 390, whose own silent install already added its folder:
     # this step compares against PATH as it finds it.
     - name: 394. Command line after installing (Windows)
-      if: matrix.config.platform == 'windows-desktop' || matrix.config.platform == 'windows-arm-desktop'
+      if: matrix.config.windows != ''
       shell: pwsh
       run: |
         $ErrorActionPreference = 'Stop'
@@ -995,15 +1028,37 @@ jobs:
         path: .
         merge-multiple: true
 
+    - name: 357.15. Checkout Legattice (the MSIX bundle)
+      uses: ./.github/actions/checkout-legattice
+
+    - name: 357.16. Install Node
+      uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+
     ################################################################
-    # 357.2 / Combine into one .msixbundle (whatever architectures
-    #         are present -- see build-msix-bundle.ps1 for the
-    #         single-architecture fallback while windows-arm-desktop
-    #         is on hold in the setup job's matrix filter).
+    # 357.2 / Combine into one .msixbundle with Legattice's
+    #         msix-bundle: whatever architectures are present (a
+    #         one-package bundle is valid while windows-arm-desktop is
+    #         on hold in the setup job's matrix filter); bundle version
+    #         = the product version (setup job, V.0).
     ################################################################
     - name: 357.2. Build MSIX Bundle
-      shell: pwsh
-      run: .\scripts\build-msix-bundle.ps1
+      shell: bash
+      timeout-minutes: 15
+      env:
+        VERSION: ${{ needs.setup.outputs.version }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        packages=(dist-msix-*.msix)
+        if [ ${#packages[@]} -eq 0 ]; then
+          echo "::warning::no dist-msix-*.msix downloaded -- no bundle"
+          exit 0
+        fi
+        for a in x64 arm64; do [ -f "dist-msix-$a.msix" ] || echo "::warning::dist-msix-$a.msix not found -- bundling without it"; done
+        list=$(IFS=,; echo "${packages[*]}")
+        node legattice-tool/src/scan/cli.mjs msix-bundle --version "$VERSION" --packages "$list" --out lattice-md.msixbundle
 
     - name: 357.3. Upload MSIX Bundle Artifact
       uses: actions/upload-artifact@v7
@@ -1021,8 +1076,11 @@ jobs:
     #         to Partner Center exists and fails: download this
     #         artifact and drag it onto the Store product's Packages
     #         page by hand, same as today's manual submission flow.
+    #         Only when a bundle was uploaded (357.2 makes none when no
+    #         package was downloaded); otherwise the link would be empty.
     ################################################################
     - name: 357.4. Summary Page Update
+      if: steps.a-msix-bundle.outputs.artifact-url != ''
       shell: bash
       run: |
         echo "### MSIX BUNDLE (Microsoft Store submission)" >> $GITHUB_STEP_SUMMARY
@@ -1052,6 +1110,7 @@ jobs:
         sparse-checkout: |
           scripts/release
           foss
+          .github/actions
 
     - name: 961. Install Node
       uses: actions/setup-node@v6
@@ -1083,13 +1142,7 @@ jobs:
     #   used the Legattice scan: the committed notices are what shipped.
     ################################################################
     - name: 963. Checkout Legattice (the release-files tool)
-      uses: actions/checkout@v6
-      with:
-        repository: blessia-blessini/legattice
-        # v1, as scan.yml@v1 above (ARCH-LTTCE-FOS-00009).
-        ref: v1
-        path: legattice-tool
-        persist-credentials: false
+      uses: ./.github/actions/checkout-legattice
 
     - name: 964. Download AppImage SBOMs
       uses: actions/download-artifact@v8
@@ -1654,23 +1707,32 @@ jobs:
         printf '%s\n' "| File | Install on | Size |"         >> "$OUT"
         printf '%s\n' "|:-----|:-----------|-----:|"         >> "$OUT"
 
+        # Platform labels, the one place for the download table below and
+        # the per-platform headings further down (platform_heading).
+        L_WIN_X64='<span class="material-icons">window</span> Windows — Intel / AMD (x86-64)'
+        L_WIN_ARM='<span class="material-icons">window</span> Windows — ARM64'
+        L_MAC_ARM='<span class="material-icons">laptop_mac</span> macOS — Apple Silicon (ARM64)'
+        L_MAC_X64='<span class="material-icons">laptop_mac</span> macOS — Intel (x86-64)'
+        L_LINUX_X64='<span class="material-icons">terminal</span> Linux — x86-64'
+        L_LINUX_ARM='<span class="material-icons">terminal</span> Linux — ARM64'
+
         # One row per asset, size in MB
         while IFS=$'\t' read -r name url size_bytes; do
           size_mb=$(awk "BEGIN {printf \"%.1f MB\", $size_bytes/1048576}")
 
           # Derive a human-readable platform label from the filename
           case "$name" in
-            *_aarch64.dmg)         platform='<span class="material-icons">laptop_mac</span> macOS — Apple Silicon (ARM64)' ;;
-            *_x64.dmg)             platform='<span class="material-icons">laptop_mac</span> macOS — Intel (x86-64)' ;;
-            *_x64-setup.exe)       platform='<span class="material-icons">window</span> Windows — Intel / AMD (x86-64)' ;;
-            *_arm64-setup.exe)     platform='<span class="material-icons">window</span> Windows — ARM64' ;;
-            *_aarch64-setup.exe)   platform='<span class="material-icons">window</span> Windows — ARM64' ;;
+            *_aarch64.dmg)         platform="$L_MAC_ARM" ;;
+            *_x64.dmg)             platform="$L_MAC_X64" ;;
+            *_x64-setup.exe)       platform="$L_WIN_X64" ;;
+            *_arm64-setup.exe|*_aarch64-setup.exe)
+                                   platform="$L_WIN_ARM" ;;
             *.msixbundle)          platform='<span class="material-icons">window</span> Windows — Store bundle (.msixbundle, sideload)' ;;
-            *_amd64.AppImage)      platform='<span class="material-icons">terminal</span> Linux — x86-64 (AppImage)' ;;
-            *_amd64.deb)           platform='<span class="material-icons">terminal</span> Linux — x86-64 (Debian / Ubuntu)' ;;
+            *_amd64.AppImage)      platform="$L_LINUX_X64 (AppImage)" ;;
+            *_amd64.deb)           platform="$L_LINUX_X64 (Debian / Ubuntu)" ;;
             *_aarch64.AppImage|*_arm64.AppImage)
-                                   platform='<span class="material-icons">terminal</span> Linux — ARM64 (AppImage)' ;;
-            *_arm64.deb)           platform='<span class="material-icons">terminal</span> Linux — ARM64 (Debian / Ubuntu)' ;;
+                                   platform="$L_LINUX_ARM (AppImage)" ;;
+            *_arm64.deb)           platform="$L_LINUX_ARM (Debian / Ubuntu)" ;;
             *.apk)                 platform='<span class="material-icons">android</span> Android — Universal' ;;
             *.aab)                 platform='<span class="material-icons">android</span> Android — Universal (Play Store)' ;;
             *.ipa)                 platform='<span class="material-icons">phone_iphone</span> iOS' ;;
@@ -1799,17 +1861,17 @@ jobs:
           GEN_SRC="demo-export"
 
           # Human-readable heading for a matrix platform, shared by the
-          # screenshot and the generated-documents sections below. Mirrors
-          # the download-table labels above; an unknown platform still gets
+          # screenshot and the generated-documents sections below, from the
+          # same labels as the download table (L_*); an unknown platform still gets
           # a usable heading rather than being skipped.
           platform_heading() {
             case "$1" in
-              windows-desktop)     echo '<span class="material-icons">window</span> Windows — Intel / AMD (x86-64)' ;;
-              windows-arm-desktop) echo '<span class="material-icons">window</span> Windows — ARM64' ;;
-              macos-arm64)         echo '<span class="material-icons">laptop_mac</span> macOS — Apple Silicon (ARM64)' ;;
-              macos-intel)         echo '<span class="material-icons">laptop_mac</span> macOS — Intel (x86-64)' ;;
-              linux-desktop)       echo '<span class="material-icons">terminal</span> Linux — x86-64' ;;
-              linux-arm-desktop)   echo '<span class="material-icons">terminal</span> Linux — ARM64' ;;
+              windows-desktop)     echo "$L_WIN_X64" ;;
+              windows-arm-desktop) echo "$L_WIN_ARM" ;;
+              macos-arm64)         echo "$L_MAC_ARM" ;;
+              macos-intel)         echo "$L_MAC_X64" ;;
+              linux-desktop)       echo "$L_LINUX_X64" ;;
+              linux-arm-desktop)   echo "$L_LINUX_ARM" ;;
               *)                   echo "$1" ;;
             esac
           }
@@ -2070,12 +2132,7 @@ jobs:
     # The command that compares and opens the pull request is Legattice's
     # (docs/notices.md 4.6); it is only run. v1, as scan.yml@v1 (ARCH-LTTCE-FOS-00009).
     - name: 953. Checkout Legattice (the notices pull request)
-      uses: actions/checkout@v6
-      with:
-        repository: blessia-blessini/legattice
-        ref: v1
-        path: legattice-tool
-        persist-credentials: false
+      uses: ./.github/actions/checkout-legattice
 
     # Runs only when foss-compliance-release found them changed (job if:).
     # Into dev for a tag; into the built branch for a build by hand, since a

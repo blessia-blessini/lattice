@@ -129,6 +129,15 @@ describe('gateCheatSheet', () => {
         expect(changed).not.toMatch(/rerun|drafts/);
         const failed = sheet(reasonsFor({ build: 'failure', scan: 'success', notices: 'success' }));
         expect(failed).toMatch(/1\. See why[\s\S]* {3}gh run view 47657800625 -R owner\/product --log-failed[\s\S]*2\. Once[\s\S]* {3}gh run rerun 47657800625/);
+        expect(failed).not.toMatch(/out of date/);
+    });
+
+    it('for a failed licence check: points to the stale-notices annotation, before the re-run that cannot help there', () => {
+        for (const results of [{ scan: 'success', notices: 'failure' }, { light: 'failure' }]) {
+            const md = sheet(gateReasons({ kind: 'candidate', useLegattice: !results.light,
+                results: { build: 'success', msix: 'success', ...results } }));
+            expect(md).toMatch(/1\. See why[\s\S]*^2\. If an annotation at the top of this run's page says the notices are \*\*out of date\*\*[\s\S]*cannot help\.\n[\s\S]*^3\. Once this run has finished/m);
+        }
     });
 
     it('is empty without reasons, or when a value is unknown or would not make a working command', () => {
@@ -160,13 +169,12 @@ describe('gateReasons', () => {
         const scan = reasons('release', true, { scan: 'failure', notices: 'skipped' });
         expect(scan).toHaveLength(1);
         expect(scan[0].what).toMatch(/Legattice scan did not succeed \(failure\): topics without a decision, or a scan failure/);
-        // Step by step: where the topics are listed, where the drafts are, sign, push, re-run.
+        // Where the topics and the drafts are; the steps themselves only in the cheat sheet.
         expect(scan[0].fix).toBe(SCAN_FIX);
-        expect(SCAN_FIX).toMatch(/\(1\) the summary of the job "foss-scan \/ merge" lists each topic/);
-        expect(SCAN_FIX).toMatch(/\(2\) the artifact "ort-\.\.\.-results" holds in topics\/drafts\//);
-        expect(SCAN_FIX).toMatch(/\(3\) put them into the ledger \(folder ledger\/ of the ledger repository\) with Legattice's drafts command.*sign/);
-        expect(SCAN_FIX).toMatch(/\(4\) push the ledger repository's main/);
-        expect(SCAN_FIX).toMatch(/\(5\) "Re-run failed jobs" here/);
+        expect(SCAN_FIX).toMatch(/the summary of the job "foss-scan \/ merge" lists each topic/);
+        expect(SCAN_FIX).toMatch(/the artifact "ort-\.\.\.-results" holds in topics\/drafts\//);
+        expect(SCAN_FIX).toMatch(/the steps, with the exact commands, are under "What to do now"/);
+        expect(SCAN_FIX).not.toMatch(/\(\d\)|git push|Re-run/);
         // One line: it also becomes a workflow annotation.
         expect(SCAN_FIX).not.toMatch(/\n/);
         expect(reasons('release', true, { notices: 'failure' })[0].fix).toMatch(/foss-compliance-release/);

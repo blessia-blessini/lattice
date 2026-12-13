@@ -14,7 +14,10 @@ logic (that is Legattice's; Lattice's FOSS data and its trace are in `scripts/fo
   `LEGATTICE_URL`, `USE_LEGATTICE`, `FORCE_DEEP_SCAN`; job outputs `kind`, `use_legattice`, `deep`; the bold
   tag note, the ignored-ForceDeepScan warning; exit 2 on a wrong `LEGATTICE_URL` or an empty one while Legattice is
   used) and `commandReleaseGate` (exit 1 only for a blocked release); `buildAndTest.yml`: tag-only push trigger,
-  inputs `use_legattice` / `force_deep_scan`, setup job,
+  inputs `use_legattice` / `force_deep_scan`, setup job (matrix groups derived from the fields; output `version`: the product version, read once for
+  MSIX steps 389.2 and 357.2; matrix field `windows`: the Windows desktop architecture, selecting the Windows steps),
+  the local action `.github/actions/checkout-legattice` (Legattice at `v1` into `legattice-tool`, no credentials:
+  every Legattice checkout of both workflows),
   `foss-compliance` / `foss-scan` (11 shards, `block_at` low on a release and a candidate, `fresh`) / `foss-compliance-release`
   beside `build-and-test` (committed notices), job `release-gate` (steps 960-966), `publish-release-site` after
   it, steps 903.2a/b, job `notices-to-dev` (every kind; into dev for a tag, the built branch otherwise; branch
@@ -23,7 +26,7 @@ logic (that is Legattice's; Lattice's FOSS data and its trace are in `scripts/fo
   135a-d (135b: the committed notices up to date), 138a-b (regenerated before the gate, uploaded with
   `foss/notices.json`); Legattice `scan.yml` as a reusable workflow, input `fresh`;
   private ledger: `foss-scan` passes `repository_config`, `ledger` and the secrets `ledger_repository` /
-  `ledger_key`, `SCAN_FIX` names the ledger repository and the one-step `drafts` command, `foss/notice-additions.json` without
+  `ledger_key`, `SCAN_FIX` says where the topics and drafts are and points to "What to do now" (with Legattice docs/ledger.md), where `gateCheatSheet` gives the one-step `drafts` command, `foss/notice-additions.json` without
   `rationale` / `decidedBy` — the stripping itself is Legattice's, tested there)
 - IMPL-LTTCE-FOS-00009 **covers** ARCH-LTTCE-FOS-00009
 
@@ -50,9 +53,22 @@ logic (that is Legattice's; Lattice's FOSS data and its trace are in `scripts/fo
   wrong one; `release-gate`: a release passes, is blocked (exit 1, errors, "Publication blocked"), a candidate or
   build only reports (exit 0, warnings), an unknown KIND is refused; argument parsing (the removed `--since` and
   the removed wrapper commands are refused); `gateCheatSheet`: the scan steps with the run's values in order
-  (drafts, git add/commit/push, rerun), the notices pull request by commit, a failed job's log then the rerun,
+  (drafts, git add/commit/push, rerun), the notices pull request by commit, a failed job's log then the rerun, for a failed licence check
+  (`light` or `notices`) the pointer to the stale-notices annotation before the rerun,
   empty without reasons or with a missing or unsafe value, no guessed pull request without the commit;
   `release-gate` ends its summary with it on GitHub Actions and has none outside it (fails without it).
+- UTST `workflows.test.mjs` (ARCH-LTTCE-FOS-00009) — each fact said once in the workflows: no workflow names
+  `repository: blessia-blessini/legattice` (only the action does, at `v1`, into `legattice-tool`, without credentials);
+  `buildAndTest.yml` uses the action 5 times, `foss-compliance.yml` once; every job using it checks Lattice out first,
+  and a sparse checkout there includes `.github/actions/` or `/*`; the matrix field `windows` is on every leg (x64 /
+  arm64 on the two Windows desktop legs, "" elsewhere), no step selects Windows legs by platform name, the MSIX takes
+  its architecture from it; `tauri.conf.json`'s version is read once, in the setup job, and passed to both MSIX steps.
+  A job using the action checks Lattice out before it (by position in the job). The matrix groups `desktops`,
+  `non-apple-os-desktops`, `desktops-macos` are derived from the fields (`windows` / `linux` set, `macos-*`) and select
+  the same legs as the old name lists; no jq filter names a platform list. `LATTICEBUILD_NO` is made once in step 152
+  and taken by both build steps; each platform label of step 905 (download table, `platform_heading`) is written once.
+  Each of the gate's `.github/actions`, the arm64 field and a version input was broken once by hand: the matching
+  test failed.
 - ITST on the real tree: `release-plan` for `refs/tags/v0.3.52` = release, `v0.3.52a` = candidate, with and
   without `LEGATTICE_URL`;
   `compare-additions` against the committed file = unchanged (27 additions), against a copy with one less = `gone: …`, `changed=true`. The workflow graph (build and scan side by side,

@@ -33,9 +33,10 @@
  * `@services/StaticRuntime` to `StaticRuntime.prod.ts` (vite.config.ts), so
  * this module never ships.
  *
- * Protocol — names are relative to the app's working directory (the repo
- * root under the harness). Documented pairing with `e2e_harness.rs`, which
- * cannot import these constants:
+ * Files and folders the harness and this driver wait on — paths relative to the
+ * app's working directory (the repo root under the harness). `e2e_harness.rs`
+ * writes down the same paths itself (the two cannot import each other);
+ * `E2EProtocol.test.ts` checks they are the same:
  *
  * | Name                  | Direction     | Meaning                                   |
  * | --------------------- | ------------- | ----------------------------------------- |
@@ -47,19 +48,16 @@
  * change would show), then reports. A view that never leaves Edit is reported
  * as `edit` after the timeout — the harness only expects other views.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { E2EFileDeps, e2eFileDeps, isSignal, waitUntil } from "./E2EDriverShared";
 import { VIEW_EDIT } from "../../lib/view-mode";
 
 export const START_VIEW_E2E_MARKER = 'e2e_start_view';
 export const START_VIEW_E2E_REPORT = 'e2e_start_view.txt';
 
 /** What the driver needs from its surroundings; replaced by fakes in tests. */
-export interface StartViewE2EDeps {
-    isDir: (path: string) => Promise<unknown>;
-    writeText: (path: string, content: string) => Promise<void>;
+export interface StartViewE2EDeps extends E2EFileDeps {
     /** The window's `data-view-mode`, or null when the App is not mounted. */
     viewMode: () => string | null;
-    sleep: (ms: number) => Promise<void>;
 }
 
 export interface StartViewE2ETiming {
@@ -77,10 +75,8 @@ export const START_VIEW_E2E_TIMING: StartViewE2ETiming = {
 };
 
 const defaultDeps: StartViewE2EDeps = {
-    isDir: (path) => invoke('is_dir', { path }),
-    writeText: async (path, content) => { await invoke('write_text_file', { path, content }); },
+    ...e2eFileDeps,
     viewMode: () => document.querySelector('.main-content')?.getAttribute('data-view-mode') ?? null,
-    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 };
 
 
@@ -97,15 +93,11 @@ export const runStartViewE2EDriver = async (
     timing: StartViewE2ETiming = START_VIEW_E2E_TIMING,
 ): Promise<void> => {
     try {
-        if ((await deps.isDir(START_VIEW_E2E_MARKER)) !== true) return;
+        if (!(await isSignal(deps, START_VIEW_E2E_MARKER))) return;
         console.log("[TEST] start view scenario active");
 
-        const polls = Math.max(1, Math.ceil(timing.changeTimeoutMs / timing.pollMs));
-        for (let i = 0; i < polls; i++) {
-            const mode = deps.viewMode();
-            if (mode !== null && mode !== VIEW_EDIT) break;
-            await deps.sleep(timing.pollMs);
-        }
+        await waitUntil(() => { const mode = deps.viewMode(); return mode !== null && mode !== VIEW_EDIT; },
+            timing.changeTimeoutMs, timing.pollMs, deps.sleep);
         await deps.sleep(timing.settleMs);
         await deps.writeText(START_VIEW_E2E_REPORT, deps.viewMode() ?? 'ERROR: the App is not mounted');
     } catch (e) {

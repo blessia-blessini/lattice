@@ -145,10 +145,13 @@ Then drag the `.msix` onto the Packages page of the MSIX product.
 
 ## Multi-architecture (x64 + arm64) bundling
 
-`scripts/build-msix.ps1 -Arch <x64|arm64>` packages one architecture at a
-time (`ProcessorArchitecture` is the only field that differs between them;
-Identity Name/Publisher/Version stay identical). `scripts/build-msix-bundle.ps1`
-combines whatever single-arch `.msix` files it finds
+Legattice's `msix` command (its `docs/notices.md`, section 9; settings `msix`
+in `foss/notices-config.json`) packages one architecture at a time
+(`--arch x64|arm64`; `ProcessorArchitecture` is the only field that differs
+between them; Identity Name/Publisher stay identical, Version is
+`tauri.conf.json`'s as `V.0`). It always puts the third-party notices in,
+and unpacks the package again to check every file. Legattice's `msix-bundle`
+combines whatever single-arch `.msix` files CI made
 (`dist-msix-x64.msix`, `dist-msix-arm64.msix`) into one `lattice-md.msixbundle`
 — submit the bundle, not the individual packages, so the Store serves each
 device the architecture it needs from one product listing.

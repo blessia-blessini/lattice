@@ -150,3 +150,4 @@ describe('pngSize', () => {
         expect(pngSize('data:image/png;base64,%%%not-base64%%%')).toBeNull();
     });
 });
+

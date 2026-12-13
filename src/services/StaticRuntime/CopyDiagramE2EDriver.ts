@@ -38,9 +38,10 @@
  * `@services/StaticRuntime` to `StaticRuntime.prod.ts` (vite.config.ts), so
  * this module never ships.
  *
- * Protocol — names are relative to the app's working directory (the repo
- * root under the harness). Documented pairing with `e2e_harness.rs`, which
- * cannot import these constants:
+ * Files and folders the harness and this driver wait on — paths relative to the
+ * app's working directory (the repo root under the harness). `e2e_harness.rs`
+ * writes down the same paths itself (the two cannot import each other);
+ * `E2EProtocol.test.ts` checks they are the same:
  *
  * | Name                                  | Direction     | Meaning                                         |
  * | ------------------------------------- | ------------- | ----------------------------------------------- |
@@ -52,7 +53,7 @@
  * The targets are written only once the diagram's PNG exists: "Copy PNG image"
  * fails by design until then (REQ-LTTCE-PRV-00007).
  */
-import { invoke } from "@tauri-apps/api/core";
+import { E2EFileDeps, e2eFileDeps, isSignal, waitUntil } from "./E2EDriverShared";
 import { COPY_IMAGE_LABEL, COPY_KIND_ATTR, COPY_MERMAID_CODE_LABEL, COPY_SVG_LABEL } from "../../components/CodeBlock";
 import { DIAGRAM_PNG_ATTR } from "../../lib/preview-copy";
 
@@ -68,9 +69,7 @@ export const COPY_DIAGRAM_E2E_BUTTONS = [COPY_MERMAID_CODE_LABEL, COPY_SVG_LABEL
 export interface ClientPoint { x: number; y: number }
 
 /** What the driver needs from its surroundings; replaced by fakes in tests. */
-export interface CopyDiagramE2EDeps {
-    isDir: (path: string) => Promise<unknown>;
-    writeText: (path: string, content: string) => Promise<void>;
+export interface CopyDiagramE2EDeps extends E2EFileDeps {
     /** The cached PNG data URI of the first diagram, or null while it has none. */
     diagramPng: () => string | null;
     /** Where the diagram's button labelled `label` is, or null when it is not in view. */
@@ -86,7 +85,6 @@ export interface CopyDiagramE2EDeps {
     buttonState: (label: string) => string | null;
     /** The last click the page saw since `watch` — diagnostics for a click that missed. */
     lastPointer: () => string;
-    sleep: (ms: number) => Promise<void>;
 }
 
 export interface CopyDiagramE2ETiming {
@@ -101,7 +99,9 @@ export interface CopyDiagramE2ETiming {
 
 export const COPY_DIAGRAM_E2E_TIMING: CopyDiagramE2ETiming = {
     pollMs: 50,
-    signalTimeoutMs: 30_000,
+    // Longer than the harness can take between two click signals — see
+    // docs/60-test-strategy.md, "One clock"; checked by E2EProtocol.test.ts.
+    signalTimeoutMs: 300_000,
     pngTimeoutMs: 20_000,
     outcomeTimeoutMs: 5_000,
 };
@@ -152,8 +152,7 @@ const watchPage = (): void => {
 // watchPage END ***********************************************
 
 const defaultDeps: CopyDiagramE2EDeps = {
-    isDir: (path) => invoke('is_dir', { path }),
-    writeText: async (path, content) => { await invoke('write_text_file', { path, content }); },
+    ...e2eFileDeps,
     diagramPng: () => document.querySelector('.mermaid')?.getAttribute(DIAGRAM_PNG_ATTR) ?? null,
     buttonCentre: (label) => {
         const r = diagramButton(label)?.getBoundingClientRect();
@@ -170,7 +169,6 @@ const defaultDeps: CopyDiagramE2EDeps = {
     buttonState: (label) =>
         g_outcomes.get(KIND_OF[label]) ?? diagramButton(label)?.getAttribute('data-state') ?? null,
     lastPointer: () => g_lastPointer,
-    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 };
 
 
@@ -198,26 +196,6 @@ export const pngSize = (dataUri: string): { width: number; height: number } | nu
 
 
 //**************************************************************
-// waitUntil
-//**************************************************************
-/** Poll `condition` every `pollMs` until it holds or `timeoutMs` has passed. */
-const waitUntil = async (
-    condition: () => Promise<boolean> | boolean,
-    timeoutMs: number,
-    pollMs: number,
-    sleep: (ms: number) => Promise<void>,
-): Promise<boolean> => {
-    const polls = Math.max(1, Math.ceil(timeoutMs / pollMs));
-    for (let i = 0; i < polls; i++) {
-        if (await condition()) return true;
-        await sleep(pollMs);
-    }
-    return condition();
-};
-// waitUntil END ***********************************************
-
-
-//**************************************************************
 // runCopyDiagramE2EDriver
 //**************************************************************
 /**
@@ -230,9 +208,8 @@ export const runCopyDiagramE2EDriver = async (
     deps: CopyDiagramE2EDeps = defaultDeps,
     timing: CopyDiagramE2ETiming = COPY_DIAGRAM_E2E_TIMING,
 ): Promise<void> => {
-    const isSignal = async (path: string) => (await deps.isDir(path)) === true;
     try {
-        if (!(await isSignal(COPY_DIAGRAM_E2E_MARKER))) return;
+        if (!(await isSignal(deps, COPY_DIAGRAM_E2E_MARKER))) return;
         console.log("[TEST] copy diagram scenario active");
         deps.watch();
 
@@ -253,7 +230,7 @@ export const runCopyDiagramE2EDriver = async (
 
         for (let n = 1; n <= COPY_DIAGRAM_E2E_BUTTONS.length; n++) {
             const label = COPY_DIAGRAM_E2E_BUTTONS[n - 1];
-            if (!(await waitUntil(() => isSignal(copyDiagramE2EClickSignal(n)),
+            if (!(await waitUntil(() => isSignal(deps, copyDiagramE2EClickSignal(n)),
                 timing.signalTimeoutMs, timing.pollMs, deps.sleep))) {
                 console.error(`[TEST] copy diagram: no click ${n} signal from the harness`);
                 return;

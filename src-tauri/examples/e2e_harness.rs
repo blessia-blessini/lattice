@@ -49,7 +49,8 @@ use lattice_lib::e2e::{E2E_HOME_ENV, WEBVIEW2_USER_DATA_ENV};
 use lattice_lib::last_vault::LAST_VAULT_FILE;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command};
+use std::io::Read;
+use std::process::{Child, Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -366,9 +367,11 @@ fn scenario_conflict(bin: &PathBuf, root: &PathBuf) -> bool {
 // Daily note scenarios (STST, Chapter DLN)
 //******************************************************************************
 // The frontend half is src/services/StaticRuntime/DailyNoteE2EDriver.ts (E2E
-// builds only). Signal names are a documented pairing with that file — keep
-// them in sync. Harness → app signals are directories, so the app can poll
-// them with the side-effect-free `is_dir` command.
+// builds only). Both write down the file and folder paths on which they wait
+// for each other (Rust and TypeScript cannot import each other);
+// E2EProtocol.test.ts checks they are the same. Harness → app
+// signals are directories, so the app can poll them with the side-effect-free
+// `is_dir` command.
 
 /// Created before launch: tells the driver the scenario is active.
 const DAILY_NOTE_E2E_MARKER: &str = "e2e_daily_note";
@@ -692,8 +695,8 @@ fn scenario_last_vault(bin: &PathBuf, root: &PathBuf) -> bool {
 //******************************************************************************
 // start_view_launch
 //******************************************************************************
-/// Protocol of `src/services/StaticRuntime/StartViewE2EDriver.ts` (documented
-/// pairing — the harness cannot import the TS constants).
+/// Paths on which the harness and `src/services/StaticRuntime/StartViewE2EDriver.ts`
+/// wait for each other (written in both; `E2EProtocol.test.ts` checks they are the same).
 const START_VIEW_E2E_MARKER: &str = "e2e_start_view";
 const START_VIEW_E2E_REPORT: &str = "e2e_start_view.txt";
 
@@ -801,9 +804,9 @@ fn scenario_start_view(bin: &PathBuf, root: &PathBuf) -> bool {
 // scenario_start_view END *****************************************************
 
 
-/// Protocol of `src/services/StaticRuntime/CopyDiagramE2EDriver.ts` (documented
-/// pairing — the harness cannot import the TS constants). Click n is button
-/// n of "Copy Mermaid Code", "Copy SVG", "Copy PNG image".
+/// Paths on which the harness and `src/services/StaticRuntime/CopyDiagramE2EDriver.ts`
+/// wait for each other (written in both; `E2EProtocol.test.ts` checks they are the same). Click n is button n of
+/// [`COPY_DIAGRAM_BUTTONS`].
 const COPY_DIAGRAM_E2E_MARKER: &str = "e2e_copy_diagram";
 const COPY_DIAGRAM_E2E_TARGETS: &str = "e2e_copy_diagram_targets.txt";
 /// The diagram buttons' accessible names (aria-label) in click order (`COPY_MERMAID_CODE_LABEL`,
@@ -819,6 +822,16 @@ const COPY_DIAGRAM_SOURCE: &str = "graph TD; A-->B";
 const CLIPBOARD_PRELUDE: &str =
     "Add-Type -AssemblyName System.Windows.Forms; [Console]::OutputEncoding = [Text.Encoding]::UTF8; ";
 
+/// The longest one Windows PowerShell call may take ([`clipboard_powershell`]).
+/// Pairs with the driver's `signalTimeoutMs` — see docs/60-test-strategy.md,
+/// "One clock"; checked by `E2EProtocol.test.ts`.
+const POWERSHELL_LIMIT: Duration = Duration::from_secs(90);
+/// The most PowerShell calls between two click signals of [`copy_diagram_click`]:
+/// read the clipboard the last click left (`read_clipboard`), clear it, click
+/// (`os_click`). Click 1 has only the last two. Read only by `E2EProtocol.test.ts`.
+#[allow(dead_code)]
+const HARNESS_CALLS_PER_CLICK: u32 = 3;
+
 
 //******************************************************************************
 // clipboard_powershell
@@ -826,15 +839,42 @@ const CLIPBOARD_PRELUDE: &str =
 /// Run `script` (after [`CLIPBOARD_PRELUDE`]) in Windows PowerShell, in a
 /// single-threaded apartment as the clipboard class requires; its stdout.
 /// Windows only, like the harness itself — elsewhere this fails with an error.
+/// Killed, with an error, after [`POWERSHELL_LIMIT`]. Its output is read by two
+/// threads while it runs, so a large clipboard text cannot fill a pipe and
+/// stall it.
 fn clipboard_powershell(script: &str) -> Result<String, String> {
-    let out = Command::new("powershell.exe")
+    let mut child = Command::new("powershell.exe")
         .args(["-NoProfile", "-NonInteractive", "-STA", "-Command", &format!("{CLIPBOARD_PRELUDE}{script}")])
-        .output()
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
         .map_err(|e| format!("cannot run powershell.exe: {e}"))?;
-    if !out.status.success() {
-        return Err(format!("clipboard script failed: {}", String::from_utf8_lossy(&out.stderr).trim()));
+    let read_all = |mut pipe: Box<dyn Read + Send>| thread::spawn(move || {
+        let mut bytes = Vec::new();
+        let _ = pipe.read_to_end(&mut bytes);
+        String::from_utf8_lossy(&bytes).into_owned()
+    });
+    let stdout = child.stdout.take().map(|p| read_all(Box::new(p)));
+    let stderr = child.stderr.take().map(|p| read_all(Box::new(p)));
+    let deadline = Instant::now() + POWERSHELL_LIMIT;
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(100)),
+            Ok(None) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!("powershell.exe did not finish within {} s", POWERSHELL_LIMIT.as_secs()));
+            }
+            Err(e) => return Err(format!("cannot wait for powershell.exe: {e}")),
+        }
+    };
+    let joined = |h: Option<thread::JoinHandle<String>>| h.and_then(|h| h.join().ok()).unwrap_or_default();
+    let (out, err) = (joined(stdout), joined(stderr));
+    if !status.success() {
+        return Err(format!("clipboard script failed: {}", err.trim()));
     }
-    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    Ok(out)
 }
 // clipboard_powershell END ****************************************************
 

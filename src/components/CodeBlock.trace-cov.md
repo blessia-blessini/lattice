@@ -31,7 +31,9 @@ Format: `IMPL-ID` **covers** `REQ-ID` / `ARCH-ID`
 `src/services/StaticRuntime/CopyDiagramE2EDriver.ts`): in the real WebView2, a diagram's "Copy Mermaid Code",
 "Copy SVG" and "Copy PNG image" are clicked with the real mouse (a genuine user gesture), and the system clipboard is read back after each through
 Windows PowerShell's built-in clipboard class — the Mermaid source (REQ-LTTCE-PRV-00004), a standalone
-SVG (REQ-LTTCE-PRV-00006), an image of the PNG's exact size (REQ-LTTCE-PRV-00007).
+SVG (REQ-LTTCE-PRV-00006), an image of the PNG's exact size (REQ-LTTCE-PRV-00007). Timing: one clock
+(`docs/60-test-strategy.md`). `src/services/StaticRuntime/E2EProtocol.test.ts` checks that the harness and the
+drivers use the same file and folder paths to wait for each other, and holds the timing pairing.
 
 **STST — Linux, "Copy PNG image" only.** `src-tauri/examples/paste_image_e2e.rs` (build-test step 1f):
 in the release app under xvfb, the pointer is moved over a diagram and its "Copy PNG image" is clicked

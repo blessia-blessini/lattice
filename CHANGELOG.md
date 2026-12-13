@@ -6,6 +6,7 @@ Edit the section for your next version **before** pushing the release tag like v
 ## v0.3.69
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- Release: v0.3.69
 - Release: v0.3.68
 - CHORE: Update user changelog
 - CHORE: version bump

@@ -236,7 +236,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | bitflags | 2.13.2 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | bitstream-io | 4.10.0 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | block-buffer | 0.10.4 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
-| block-buffer | 0.12.1 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
+| block-buffer | 0.12.2 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
 | block2 | 0.6.2 | Rust crate | MIT | MIT | linked | macos-x64, macos-arm64, ios |
 | blocking | 1.7.0 | Rust crate | Apache-2.0 OR MIT | Apache-2.0 | linked | linux-x64, linux-arm64 |
 | brotli | 9.1.5 | Rust crate | BSD-3-Clause AND MIT | BSD-3-Clause AND MIT | linked | all |
@@ -255,7 +255,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | cargo_metadata | 0.19.2 | Rust crate | MIT | MIT | linked | all |
 | cargo_toml | 1.0.1 | Rust crate | Apache-2.0 OR MIT | Apache-2.0 | build-time | all |
 | cargo-platform | 0.1.9 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
-| cc | 1.13.0 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
+| cc | 1.14.0 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
 | ccount | 2.0.1 | npm package | MIT | MIT | linked | all |
 | cesu8 | 1.1.0 | Rust crate | Apache-2.0 OR MIT | MIT | linked | android |
 | cfb | 0.14.0 | Rust crate | MIT | MIT | linked | all |
@@ -265,16 +265,16 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | character-entities-html4 | 2.1.0 | npm package | MIT | MIT | linked | all |
 | character-entities-legacy | 3.0.0 | npm package | MIT | MIT | linked | all |
 | character-reference-invalid | 2.0.1 | npm package | MIT | MIT | linked | all |
-| chrono | 0.4.45 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
+| chrono | 0.4.46 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | codemirror | 6.0.2 | npm package | MIT | MIT | linked | all |
 | color_quant | 1.1.0 | Rust crate | MIT | MIT | linked | all |
-| combine | 4.6.9 | Rust crate | MIT | MIT | linked | android |
+| combine | 4.6.10 | Rust crate | MIT | MIT | linked | android |
 | comma-separated-tokens | 2.0.3 | npm package | MIT | MIT | linked | all |
 | commander | 15.1.0 | npm package | MIT | MIT | linked | all |
 | commander | 7.2.0 | npm package | MIT | MIT | linked | all |
 | concurrent-queue | 2.5.0 | Rust crate | Apache-2.0 OR MIT | Apache-2.0 | linked | linux-x64, linux-arm64 |
 | const-oid | 0.10.3 | Rust crate | Apache-2.0 OR MIT | Apache-2.0 | build-time | all |
-| cookie | 0.18.3 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
+| cookie | 0.18.4 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | core-foundation | 0.10.1 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | macos-x64, macos-arm64 |
 | core-foundation-sys | 0.8.7 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | macos-x64, macos-arm64, ios |
 | core-graphics | 0.25.0 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | macos-x64, macos-arm64 |
@@ -282,7 +282,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | cose-base | 1.0.3 | npm package | MIT | MIT | linked | all |
 | cose-base | 2.2.0 | npm package | MIT | MIT | linked | all |
 | cpufeatures | 0.2.17 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
-| cpufeatures | 0.3.1 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
+| cpufeatures | 0.3.2 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
 | crc32fast | 1.5.6 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | crelt | 1.0.7 | npm package | MIT | MIT | linked | all |
 | crossbeam-channel | 0.5.17 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
@@ -392,7 +392,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | fern | 0.7.1 | Rust crate | MIT | MIT | linked | all |
 | field-offset | 0.3.6 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | linux-x64, linux-arm64 |
 | filetime | 0.2.30 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
-| find-msvc-tools | 0.1.17 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
+| find-msvc-tools | 0.1.18 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
 | flate2 | 1.1.11 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | fnv | 1.0.7 | Rust crate | Apache-2.0 OR MIT | Apache-2.0 | linked | all |
 | foldhash | 0.2.0 | Rust crate | Zlib | Zlib | linked | all |
@@ -419,7 +419,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | gdkx11-sys | 0.18.2 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
 | generic-array | 0.14.7 | Rust crate | MIT | MIT | linked | all |
 | getrandom | 0.3.4 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
-| getrandom | 0.4.3 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
+| getrandom | 0.4.4 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | gif | 0.14.2 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | gio | 0.18.4 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
 | gio-sys | 0.18.1 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
@@ -455,9 +455,9 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | http-body | 1.1.0 | Rust crate | MIT | MIT | linked | android, ios |
 | http-body-util | 0.1.5 | Rust crate | MIT | MIT | linked | android, ios |
 | httparse | 1.10.1 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | android, ios |
-| hybrid-array | 0.4.15 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
-| hyper | 1.13.0 | Rust crate | MIT | MIT | linked | android, ios |
-| hyper-util | 0.1.21 | Rust crate | MIT | MIT | linked | android, ios |
+| hybrid-array | 0.4.16 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
+| hyper | 1.13.1 | Rust crate | MIT | MIT | linked | android, ios |
+| hyper-util | 0.1.22 | Rust crate | MIT | MIT | linked | android, ios |
 | iana-time-zone | 0.1.65 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | linux-x64, linux-arm64, macos-x64, macos-arm64, android, ios |
 | ico | 0.6.0 | Rust crate | MIT | MIT | build-time | all |
 | iconv-lite | 0.6.3 | npm package | MIT | MIT | linked | all |
@@ -476,7 +476,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | imgref | 1.12.3 | Rust crate | CC0-1.0 OR Apache-2.0 | Apache-2.0 | linked | all |
 | import-meta-resolve | 4.2.0 | npm package | MIT | MIT | linked | all |
 | indexmap | 1.9.3 | Rust crate | Apache-2.0 OR MIT | Apache-2.0 | linked | all |
-| indexmap | 2.14.2 | Rust crate | Apache-2.0 OR MIT | Apache-2.0 | linked | all |
+| indexmap | 2.15.0 | Rust crate | Apache-2.0 OR MIT | Apache-2.0 | linked | all |
 | infer | 0.22.0 | Rust crate | MIT | MIT | linked | all |
 | inline-style-parser | 0.2.9 | npm package | MIT | MIT | linked | all |
 | inotify | 0.9.6 | Rust crate | ISC | ISC | linked | linux-x64, linux-arm64, android |
@@ -496,9 +496,9 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | javascriptcore-rs | 1.1.2 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
 | javascriptcore-rs-sys | 1.1.1 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
 | jiff | 0.2.46 | Rust crate | Unlicense OR MIT | MIT | linked | all |
-| jiff | 1.1.0 | Rust crate | Unlicense OR MIT | MIT | linked | all |
+| jiff | 1.1.1 | Rust crate | Unlicense OR MIT | MIT | linked | all |
 | jiff-core | 0.1.8 | Rust crate | Unlicense OR MIT | MIT | linked | all |
-| jiff-core | 1.1.0 | Rust crate | Unlicense OR MIT | MIT | linked | all |
+| jiff-core | 1.1.1 | Rust crate | Unlicense OR MIT | MIT | linked | all |
 | jiff-tzdb | 0.1.10 | Rust crate | Unlicense OR MIT | MIT | linked | win-x64, win-arm64 |
 | jiff-tzdb | 1.0.0 | Rust crate | Unlicense OR MIT | MIT | linked | win-x64, win-arm64 |
 | jiff-tzdb-platform | 0.1.3 | Rust crate | Unlicense OR MIT | MIT | linked | win-x64, win-arm64 |
@@ -589,8 +589,8 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | miniz_oxide | 0.8.9 | Rust crate | MIT OR Zlib OR Apache-2.0 | Apache-2.0 | linked | all |
 | miniz_oxide | 0.9.1 | Rust crate | MIT OR Zlib OR Apache-2.0 | Apache-2.0 | linked | all |
 | mio | 0.8.11 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64, android |
-| mio | 1.2.5 | Rust crate | MIT | MIT | linked | all |
-| moxcms | 0.8.1 | Rust crate | BSD-3-Clause OR Apache-2.0 | Apache-2.0 | linked | all |
+| mio | 1.2.6 | Rust crate | MIT | MIT | linked | all |
+| moxcms | 0.8.2 | Rust crate | BSD-3-Clause OR Apache-2.0 | Apache-2.0 | linked | all |
 | ms | 2.1.3 | npm package | MIT | MIT | linked | all |
 | muda | 0.20.0 | Rust crate | Apache-2.0 OR MIT | Apache-2.0 | linked | win-x64, win-arm64, linux-x64, linux-arm64, macos-x64, macos-arm64 |
 | multiversion | 0.8.1 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | win-x64, linux-x64, macos-x64 |
@@ -632,7 +632,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | objc2-ui-kit | 0.3.2 | Rust crate | Zlib OR Apache-2.0 OR MIT | Apache-2.0 | linked | ios |
 | objc2-user-notifications | 0.3.2 | Rust crate | Zlib OR Apache-2.0 OR MIT | Apache-2.0 | linked | ios |
 | objc2-web-kit | 0.3.2 | Rust crate | Zlib OR Apache-2.0 OR MIT | Apache-2.0 | linked | macos-x64, macos-arm64, ios |
-| once_cell | 1.21.4 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
+| once_cell | 1.21.4 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | win-x64, win-arm64, linux-x64, linux-arm64, macos-x64, macos-arm64, android |
 | open | 5.4.5 | Rust crate | MIT | MIT | linked | all |
 | option-ext | 0.2.0 | Rust crate | MPL-2.0 | MPL-2.0 | linked | all |
 | ordered-stream | 0.2.0 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | linux-x64, linux-arm64 |
@@ -678,7 +678,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | profiling | 1.0.18 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | profiling-procmacros | 1.0.18 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
 | property-information | 7.2.0 | npm package | MIT | MIT | linked | all |
-| pxfm | 0.1.30 | Rust crate | BSD-3-Clause OR Apache-2.0 | Apache-2.0 | linked | all |
+| pxfm | 0.2.1 | Rust crate | BSD-3-Clause OR Apache-2.0 | Apache-2.0 | linked | all |
 | qoi | 0.4.1 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | quick-error | 2.0.1 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | quick-xml | 0.42.0 | Rust crate | MIT | MIT | linked | all |
@@ -724,9 +724,9 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | selectors | 0.38.0 | Rust crate | MPL-2.0 | MPL-2.0 | linked | all |
 | selectors | 0.41.0 | Rust crate | MPL-2.0 | MPL-2.0 | linked | android |
 | semver | 1.0.28 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
-| serde | 1.0.229 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
-| serde_core | 1.0.229 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
-| serde_derive | 1.0.229 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
+| serde | 1.0.230 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
+| serde_core | 1.0.230 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
+| serde_derive | 1.0.230 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
 | serde_derive_internals | 0.29.1 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
 | serde_json | 1.0.157 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | serde_repr | 0.1.21 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | all |
@@ -745,10 +745,10 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | signal-hook-registry | 1.4.9 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | linux-x64, linux-arm64 |
 | simd_helpers | 0.1.1 | Rust crate | MIT | MIT | build-time | all |
 | simd-adler32 | 0.3.10 | Rust crate | MIT | MIT | linked | all |
-| siphasher | 1.0.4 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
+| siphasher | 1.0.5 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | slab | 0.4.12 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64, android, ios |
 | smallvec | 1.16.6 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
-| socket2 | 0.6.5 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
+| socket2 | 0.6.7 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | softbuffer | 0.4.8 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | win-x64, win-arm64 |
 | soup3 | 0.5.0 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
 | soup3-sys | 0.5.0 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
@@ -802,7 +802,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | tinyexec | 1.5.0 | npm package | MIT | MIT | linked | all |
 | tinystr | 0.8.5 | Rust crate | Unicode-3.0 | Unicode-3.0 | linked | all |
 | tinyvec | 1.13.3 | Rust crate | Zlib OR Apache-2.0 OR MIT | Apache-2.0 | linked | all |
-| tokio | 1.54.1 | Rust crate | MIT | MIT | linked | all |
+| tokio | 1.54.2 | Rust crate | MIT | MIT | linked | all |
 | tokio-util | 0.7.20 | Rust crate | MIT | MIT | linked | android, ios |
 | toml | 0.8.2 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | build-time | linux-x64, linux-arm64 |
 | toml | 1.2.3+spec-1.1.0 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
@@ -818,8 +818,8 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | tower-layer | 0.3.3 | Rust crate | MIT | MIT | linked | android, ios |
 | tower-service | 0.3.3 | Rust crate | MIT | MIT | linked | android, ios |
 | tracing | 0.1.44 | Rust crate | MIT | MIT | linked | win-x64, win-arm64, linux-x64, linux-arm64, android, ios |
-| tracing-attributes | 0.1.31 | Rust crate | MIT | MIT | build-time | win-x64, win-arm64, linux-x64, linux-arm64, android, ios |
-| tracing-core | 0.1.36 | Rust crate | MIT | MIT | linked | win-x64, win-arm64, linux-x64, linux-arm64, android, ios |
+| tracing-attributes | 0.1.32 | Rust crate | MIT | MIT | build-time | win-x64, win-arm64, linux-x64, linux-arm64, android, ios |
+| tracing-core | 0.1.37 | Rust crate | MIT | MIT | linked | win-x64, win-arm64, linux-x64, linux-arm64, android, ios |
 | tray-icon | 0.25.1 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | win-x64, win-arm64, linux-x64, linux-arm64, macos-x64, macos-arm64 |
 | trim-lines | 3.0.1 | npm package | MIT | MIT | linked | all |
 | trough | 2.2.0 | npm package | MIT | MIT | linked | all |
@@ -828,7 +828,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | typeid | 1.0.3 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | typenum | 1.20.1 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | all |
 | unicode-ident | 1.0.27 | Rust crate | (MIT OR Apache-2.0) AND Unicode-3.0 | Apache-2.0 AND Unicode-3.0 | linked | all |
-| unicode-segmentation | 1.13.3 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | win-x64, win-arm64 |
+| unicode-segmentation | 1.14.0 | Rust crate | MIT OR Apache-2.0 | Apache-2.0 | linked | win-x64, win-arm64 |
 | unified | 11.0.5 | npm package | MIT | MIT | linked | all |
 | unist-util-is | 6.0.1 | npm package | MIT | MIT | linked | all |
 | unist-util-position | 5.0.0 | npm package | MIT | MIT | linked | all |
@@ -2653,7 +2653,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
   - Copyright (c) 2018-2019 The RustCrypto Project Developers
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### block-buffer 0.12.1
+### block-buffer 0.12.2
 
 - Kind: Rust crate, build-time, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -2826,7 +2826,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
   - Copyright (c) the authors of cargo-platform (no holder named in the package)
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### cc 1.13.0
+### cc 1.14.0
 
 - Kind: Rust crate, build-time, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -2926,7 +2926,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
   - Copyright (c) 2015 Titus Wormer \<tituswormer@gmail.com\>
 - Licence text (MIT): [text-c37a32dd](#text-c37a32dd), as shipped in the package file license
 
-### chrono 0.4.45
+### chrono 0.4.46
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -2957,7 +2957,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
   - Copyright (c) 2014 The Piston Developers
   - As found in src/lib.rs: [text-7ec6fec7](#text-7ec6fec7)
 
-### combine 4.6.9
+### combine 4.6.10
 
 - Kind: Rust crate, linked, platforms: android
 - Licence: MIT
@@ -3011,7 +3011,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
   - Copyright (c) 2020-2026 The RustCrypto Project Developers
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### cookie 0.18.3
+### cookie 0.18.4
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -3086,7 +3086,7 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
   - Copyright (c) 2020-2025 The RustCrypto Project Developers
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### cpufeatures 0.3.1
+### cpufeatures 0.3.2
 
 - Kind: Rust crate, build-time, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -4177,7 +4177,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2014 Alex Crichton
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### find-msvc-tools 0.1.17
+### find-msvc-tools 0.1.18
 
 - Kind: Rust crate, build-time, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -4430,7 +4430,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2014 The Rust Project Developers
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### getrandom 0.4.3
+### getrandom 0.4.4
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -4757,7 +4757,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2015-2025 Sean McArthur
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### hybrid-array 0.4.15
+### hybrid-array 0.4.16
 
 - Kind: Rust crate, build-time, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -4766,7 +4766,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2022-2026 The RustCrypto Project Developers
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### hyper 1.13.0
+### hyper 1.13.1
 
 - Kind: Rust crate, linked, platforms: android, ios
 - Licence: MIT
@@ -4775,7 +4775,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2014-2026 Sean McArthur
 - Licence text (MIT): [text-05f34449](#text-05f34449), as shipped in the package file LICENSE
 
-### hyper-util 0.1.21
+### hyper-util 0.1.22
 
 - Kind: Rust crate, linked, platforms: android, ios
 - Licence: MIT
@@ -4957,7 +4957,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2016--2017
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### indexmap 2.14.2
+### indexmap 2.15.0
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: Apache-2.0 (declared: Apache-2.0 OR MIT)
@@ -5138,7 +5138,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2015 Andrew Gallant
 - Licence text (MIT): [text-154c1af2](#text-154c1af2), as shipped in the package file LICENSE-MIT
 
-### jiff 1.1.0
+### jiff 1.1.1
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: MIT (declared: Unlicense OR MIT)
@@ -5156,7 +5156,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2015 Andrew Gallant
 - Licence text (MIT): [text-154c1af2](#text-154c1af2), as shipped in the package file LICENSE-MIT
 
-### jiff-core 1.1.0
+### jiff-core 1.1.1
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: MIT (declared: Unlicense OR MIT)
@@ -6059,7 +6059,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2014 Carl Lerche and other MIO contributors
 - Licence text (MIT): [text-c804065b](#text-c804065b), as shipped in the package file LICENSE
 
-### mio 1.2.5
+### mio 1.2.6
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: MIT
@@ -6068,7 +6068,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2014 Carl Lerche and other MIO contributors
 - Licence text (MIT): [text-c804065b](#text-c804065b), as shipped in the package file LICENSE
 
-### moxcms 0.8.1
+### moxcms 0.8.2
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: Apache-2.0 (declared: BSD-3-Clause OR Apache-2.0)
@@ -6450,7 +6450,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### once_cell 1.21.4
 
-- Kind: Rust crate, linked, platforms: all
+- Kind: Rust crate, linked, platforms: win-x64, win-arm64, linux-x64, linux-arm64, macos-x64, macos-arm64, android
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
 - Source: https://github.com/matklad/once_cell
 - Copyright:
@@ -6867,7 +6867,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) Titus Wormer \<mailto:tituswormer@gmail.com\>
 - Licence text (MIT): [text-c74f9c5a](#text-c74f9c5a), as shipped in the package file license
 
-### pxfm 0.1.30
+### pxfm 0.2.1
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: Apache-2.0 (declared: BSD-3-Clause OR Apache-2.0)
@@ -7321,7 +7321,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) David Tolnay (authors as declared in the package metadata)
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### serde 1.0.229
+### serde 1.0.230
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -7330,7 +7330,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) Erick Tryzelaar, David Tolnay (authors as declared in the package metadata)
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### serde_core 1.0.229
+### serde_core 1.0.230
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -7339,7 +7339,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) Erick Tryzelaar, David Tolnay (authors as declared in the package metadata)
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### serde_derive 1.0.229
+### serde_derive 1.0.230
 
 - Kind: Rust crate, build-time, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -7516,7 +7516,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) \[2021\] \[Marvin Countryman\]
 - Licence text (MIT): [text-627eff66](#text-627eff66), as shipped in the package file LICENSE.md
 
-### siphasher 1.0.4
+### siphasher 1.0.5
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -7544,7 +7544,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2018 The Servo Project Developers
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### socket2 0.6.5
+### socket2 0.6.7
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -8049,7 +8049,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2019 Daniel "Lokathor" Gee.
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### tokio 1.54.1
+### tokio 1.54.2
 
 - Kind: Rust crate, linked, platforms: all
 - Licence: MIT
@@ -8200,7 +8200,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2019 Tokio Contributors
 - Licence text (MIT): [text-c1e08ee9](#text-c1e08ee9), as shipped in the package file LICENSE
 
-### tracing-attributes 0.1.31
+### tracing-attributes 0.1.32
 
 - Kind: Rust crate, build-time, platforms: win-x64, win-arm64, linux-x64, linux-arm64, android, ios
 - Licence: MIT
@@ -8209,7 +8209,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2019 Tokio Contributors
 - Licence text (MIT): [text-c1e08ee9](#text-c1e08ee9), as shipped in the package file LICENSE
 
-### tracing-core 0.1.36
+### tracing-core 0.1.37
 
 - Kind: Rust crate, linked, platforms: win-x64, win-arm64, linux-x64, linux-arm64, android, ios
 - Licence: MIT
@@ -8293,7 +8293,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 - Licence text (Unicode-3.0): [text-361d7912](#text-361d7912), as shipped in the package file LICENSE-UNICODE
 
-### unicode-segmentation 1.13.3
+### unicode-segmentation 1.14.0
 
 - Kind: Rust crate, linked, platforms: win-x64, win-arm64
 - Licence: Apache-2.0 (declared: MIT OR Apache-2.0)
@@ -9431,7 +9431,7 @@ SOFTWARE.
 
 ### text-05f34449
 
-Licence: MIT. Used by: hyper 1.13.0.
+Licence: MIT. Used by: hyper 1.13.1.
 
 ```text
 Copyright (c) 2014-2026 Sean McArthur
@@ -10015,7 +10015,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### text-154c1af2
 
-Licence: MIT. Used by: aho-corasick 1.1.5, byteorder 1.5.1, byteorder-lite 0.1.0, jiff 0.2.46, jiff 1.1.0, jiff-core 0.1.8, jiff-core 1.1.0, jiff-tzdb 0.1.10, jiff-tzdb 1.0.0, jiff-tzdb-platform 0.1.3, jiff-tzdb-platform 1.0.0, memchr 2.8.4, walkdir 2.5.1.
+Licence: MIT. Used by: aho-corasick 1.1.5, byteorder 1.5.1, byteorder-lite 0.1.0, jiff 0.2.46, jiff 1.1.1, jiff-core 0.1.8, jiff-core 1.1.1, jiff-tzdb 0.1.10, jiff-tzdb 1.0.0, jiff-tzdb-platform 0.1.3, jiff-tzdb-platform 1.0.0, memchr 2.8.4, walkdir 2.5.1.
 
 ```text
 The MIT License (MIT)
@@ -11233,7 +11233,7 @@ SOFTWARE.
 
 ### text-3e1bef82
 
-Licence: MIT. Used by: tokio 1.54.1, tokio-util 0.7.20.
+Licence: MIT. Used by: tokio 1.54.2, tokio-util 0.7.20.
 
 ```text
 MIT License
@@ -13981,7 +13981,7 @@ SOFTWARE.
 
 ### text-a8d7d815
 
-Licence: MIT. Used by: combine 4.6.9.
+Licence: MIT. Used by: combine 4.6.10.
 
 ```text
 The MIT License (MIT)
@@ -14449,7 +14449,7 @@ Licence: Apache-2.0 (as found in the code). Used by: katex 0.18.10.
 
 ### text-c1e08ee9
 
-Licence: MIT. Used by: tracing 0.1.44, tracing-attributes 0.1.31, tracing-core 0.1.36.
+Licence: MIT. Used by: tracing 0.1.44, tracing-attributes 0.1.32, tracing-core 0.1.37.
 
 ```text
 Copyright (c) 2019 Tokio Contributors
@@ -14481,7 +14481,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### text-c274f803
 
-Licence: Apache-2.0. Used by: @chevrotain/types 11.1.2, @tauri-apps/api 2.12.5, @tauri-apps/plugin-dialog 2.8.4, @tauri-apps/plugin-opener 2.7.3, adler2 2.0.1, aligned 0.4.3, android_log-sys 0.3.2, android_logger 0.15.1, anyhow 1.0.105, arrayvec 0.7.9, as-slice 0.2.1, async-broadcast 0.7.2, async-channel 2.5.0, async-executor 1.14.1, async-io 2.6.0, async-lock 3.5.0, async-process 2.6.0, async-recursion 1.2.0, async-signal 0.2.15, async-task 4.8.0, async-trait 0.1.92, atomic-waker 1.1.2, autocfg 1.5.1, base64 0.21.7, base64 0.22.1, base64 0.23.1, bit_field 0.10.4, bit-set 0.11.1, bit-set 0.8.0, bit-vec 0.10.2, bit-vec 0.8.0, bitflags 1.3.2, bitflags 2.13.2, bitstream-io 4.10.0, block-buffer 0.10.4, block-buffer 0.12.1, blocking 1.7.0, bs58 0.5.1, bumpalo 3.20.4, bytemuck 1.25.2, bytemuck_derive 1.12.1, camino 1.2.6, cargo_toml 1.0.1, cargo-platform 0.1.9, cc 1.13.0, cfg-expr 0.15.8, cfg-if 1.0.5, chrono 0.4.45, concurrent-queue 2.5.0, const-oid 0.10.3, cookie 0.18.3, core-foundation 0.10.1, core-foundation-sys 0.8.7, core-graphics 0.25.0, core-graphics-types 0.2.0, cpufeatures 0.2.17, cpufeatures 0.3.1, crc32fast 1.5.6, crossbeam-channel 0.5.17, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23, crypto-common 0.1.7, crypto-common 0.2.2, ctor 1.0.14, d3-scale-chromatic 3.1.1, dbus 0.9.12, deranged 0.5.9, derive_more 2.1.1, digest 0.10.7, digest 0.11.3, dirs 6.0.0, dirs 7.0.0, dirs-sys 0.5.0, dispatch2 0.3.1, displaydoc 0.2.7, dom_query 0.28.0, dompurify 3.5.1, dpi 0.1.2, dtoa 1.0.11, dyn-clone 1.0.20, either 1.19.0, embed_plist 1.2.2, enumflags2 0.7.12, enumflags2_derive 0.7.12, env_filter 0.1.4, equivalent 1.0.3, erased-serde 0.4.11, errno 0.3.15, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, fdeflate 0.3.7, field-offset 0.3.6, filetime 0.2.30, find-msvc-tools 0.1.17, flate2 1.1.11, fnv 1.0.7, foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.3.1, form_urlencoded 1.2.3, futures-channel 0.3.34, futures-core 0.3.34, futures-executor 0.3.34, futures-io 0.3.34, futures-lite 2.7.0, futures-macro 0.3.34, futures-sink 0.3.34, futures-task 0.3.34, futures-util 0.3.34, getrandom 0.3.4, getrandom 0.4.3, gif 0.14.2, glob 0.3.4, half 2.7.1, hashbrown 0.12.3, hashbrown 0.17.2, heck 0.4.1, heck 0.5.0, hex 0.4.3, html5ever 0.39.0, html5ever 0.40.1, http 1.6.0, httparse 1.10.1, hybrid-array 0.4.15, iana-time-zone 0.1.65, icu_provider 2.4.0, idna 1.1.0, idna_adapter 1.2.2, image 0.25.10, image-webp 0.2.5, imgref 1.12.3, indexmap 1.9.3, indexmap 2.14.2, ipnet 2.12.3, itertools 0.14.0, itoa 1.0.19, jni 0.21.1, jni-sys 0.3.1, jni-sys 0.4.1, jni-sys-macros 0.4.1, jobserver 0.1.35, json-patch 4.2.0, jsonptr 0.7.1, katex 0.18.10, keyboard-types 0.8.3, layout-base 2.0.1, libappindicator 0.9.0, libappindicator-sys 0.9.0, libc 0.2.191, libdbus-sys 0.2.7, lock_api 0.4.14, log 0.4.35, markup5ever 0.39.0, markup5ever 0.40.0, mermaid 11.17.2, mime 0.3.18, miniz_oxide 0.8.9, miniz_oxide 0.9.1, moxcms 0.8.1, muda 0.20.0, multiversion 0.8.1, multiversion-macros 0.8.1, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, no_std_io2 0.9.4, num_enum 0.7.6, num_enum_derive 0.7.6, num_threads 0.1.8, num-bigint 0.4.8, num-conv 0.2.2, num-derive 0.4.2, num-integer 0.1.47, num-rational 0.4.2, num-traits 0.2.19, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-exception-helper 0.1.1, objc2-io-surface 0.3.2, objc2-javascript-core 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-ui-kit 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, once_cell 1.21.4, ordered-stream 0.2.0, parking 2.2.1, parking_lot 0.12.5, parking_lot_core 0.9.12, paste 1.0.15, pastey 0.1.1, percent-encoding 2.3.2, pin-project-lite 0.2.19, piper 0.2.5, pkg-config 0.3.34, png 0.18.1, polling 3.12.0, powerfmt 0.2.1, proc-macro-crate 1.3.1, proc-macro-crate 2.0.2, proc-macro-crate 3.5.0, proc-macro-error 1.0.4, proc-macro-error-attr 1.0.4, proc-macro2 1.0.107, profiling 1.0.18, profiling-procmacros 1.0.18, pxfm 0.1.30, qoi 0.4.1, quick-error 2.0.1, quote 1.0.47, raw-window-handle 0.6.2, rayon 1.12.0, rayon-core 1.13.0, ref-cast 1.0.27, ref-cast-impl 1.0.27, regex 1.13.2, regex-automata 0.4.19, regex-syntax 0.8.12, reqwest 0.13.5, Rust standard library (std, core, alloc) toolchain, rustc_version 0.4.1, rustc-hash 2.1.4, rustversion 1.0.23, scopeguard 1.2.0, semver 1.0.28, serde 1.0.229, serde_core 1.0.229, serde_derive 1.0.229, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_repr 0.1.21, serde_spanned 0.6.9, serde_spanned 1.1.3, serde_with 3.25.0, serde_with_macros 3.25.0, serde-untagged 0.1.9, serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2, servo_arc 0.4.3, servo_arc 0.5.0, sha2 0.10.9, sha2 0.11.3, signal-hook-registry 1.4.9, siphasher 1.0.4, smallvec 1.16.6, socket2 0.6.5, softbuffer 0.4.8, stable_deref_trait 1.2.1, static_vcruntime 3.0.0, string_cache 0.11.0, string_cache 0.9.0, string_cache_codegen 0.11.2, string_cache_codegen 0.6.1, swift-rs 1.0.9, syn 1.0.109, syn 2.0.119, syn 3.0.10, sync_wrapper 1.0.3, system-deps 6.2.2, tao 0.37.3, tao-macros 0.1.4, target-features 0.1.6, tauri 2.12.7, tauri-build 2.7.6, tauri-codegen 2.7.6, tauri-macros 2.7.6, tauri-plugin 2.7.4, tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-log 2.10.2, tauri-plugin-opener 2.7.3, tauri-runtime 2.12.4, tauri-runtime-wry 2.12.5, tauri-utils 2.10.4, tendril 0.5.1, thiserror 1.0.69, thiserror 2.0.21, thiserror-impl 1.0.69, thiserror-impl 2.0.21, time 0.3.55, time-core 0.1.9, time-macros 0.2.32, tinyvec 1.13.3, toml 0.8.2, toml 1.2.3+spec-1.1.0, toml_datetime 0.6.3, toml_datetime 1.1.3+spec-1.1.0, toml_edit 0.19.15, toml_edit 0.20.2, toml_edit 0.25.21+spec-1.1.0, toml_parser 1.1.7+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0, tower 0.5.3, tray-icon 0.25.1, typeid 1.0.3, typenum 1.20.1, unicode-ident 1.0.27, unicode-segmentation 1.13.3, url 2.5.9, utf_types 1.0.0, utf8_iter 1.1.0, uuid 1.29.3, version_check 0.9.5, wasm-bindgen 0.2.130, wasm-bindgen-macro 0.2.130, wasm-bindgen-macro-support 0.2.130, wasm-bindgen-shared 0.2.130, web_atoms 0.2.6, web_atoms 0.3.0, web-time 1.1.0, weezl 0.1.12, window-vibrancy 0.8.1, windows 0.62.2, windows_aarch64_msvc 0.48.5, windows_x86_64_msvc 0.48.5, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.48.0, windows-sys 0.61.2, windows-targets 0.48.5, windows-threading 0.2.1, windows-version 0.1.7, wry 0.57.4, zerocopy 0.8.66, zerocopy-derive 0.8.66, zune-core 0.5.4, zune-inflate 0.2.54, zune-jpeg 0.5.15.
+Licence: Apache-2.0. Used by: @chevrotain/types 11.1.2, @tauri-apps/api 2.12.5, @tauri-apps/plugin-dialog 2.8.4, @tauri-apps/plugin-opener 2.7.3, adler2 2.0.1, aligned 0.4.3, android_log-sys 0.3.2, android_logger 0.15.1, anyhow 1.0.105, arrayvec 0.7.9, as-slice 0.2.1, async-broadcast 0.7.2, async-channel 2.5.0, async-executor 1.14.1, async-io 2.6.0, async-lock 3.5.0, async-process 2.6.0, async-recursion 1.2.0, async-signal 0.2.15, async-task 4.8.0, async-trait 0.1.92, atomic-waker 1.1.2, autocfg 1.5.1, base64 0.21.7, base64 0.22.1, base64 0.23.1, bit_field 0.10.4, bit-set 0.11.1, bit-set 0.8.0, bit-vec 0.10.2, bit-vec 0.8.0, bitflags 1.3.2, bitflags 2.13.2, bitstream-io 4.10.0, block-buffer 0.10.4, block-buffer 0.12.2, blocking 1.7.0, bs58 0.5.1, bumpalo 3.20.4, bytemuck 1.25.2, bytemuck_derive 1.12.1, camino 1.2.6, cargo_toml 1.0.1, cargo-platform 0.1.9, cc 1.14.0, cfg-expr 0.15.8, cfg-if 1.0.5, chrono 0.4.46, concurrent-queue 2.5.0, const-oid 0.10.3, cookie 0.18.4, core-foundation 0.10.1, core-foundation-sys 0.8.7, core-graphics 0.25.0, core-graphics-types 0.2.0, cpufeatures 0.2.17, cpufeatures 0.3.2, crc32fast 1.5.6, crossbeam-channel 0.5.17, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23, crypto-common 0.1.7, crypto-common 0.2.2, ctor 1.0.14, d3-scale-chromatic 3.1.1, dbus 0.9.12, deranged 0.5.9, derive_more 2.1.1, digest 0.10.7, digest 0.11.3, dirs 6.0.0, dirs 7.0.0, dirs-sys 0.5.0, dispatch2 0.3.1, displaydoc 0.2.7, dom_query 0.28.0, dompurify 3.5.1, dpi 0.1.2, dtoa 1.0.11, dyn-clone 1.0.20, either 1.19.0, embed_plist 1.2.2, enumflags2 0.7.12, enumflags2_derive 0.7.12, env_filter 0.1.4, equivalent 1.0.3, erased-serde 0.4.11, errno 0.3.15, event-listener 5.4.2, event-listener-strategy 0.5.4, fastrand 2.5.0, fdeflate 0.3.7, field-offset 0.3.6, filetime 0.2.30, find-msvc-tools 0.1.18, flate2 1.1.11, fnv 1.0.7, foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.3.1, form_urlencoded 1.2.3, futures-channel 0.3.34, futures-core 0.3.34, futures-executor 0.3.34, futures-io 0.3.34, futures-lite 2.7.0, futures-macro 0.3.34, futures-sink 0.3.34, futures-task 0.3.34, futures-util 0.3.34, getrandom 0.3.4, getrandom 0.4.4, gif 0.14.2, glob 0.3.4, half 2.7.1, hashbrown 0.12.3, hashbrown 0.17.2, heck 0.4.1, heck 0.5.0, hex 0.4.3, html5ever 0.39.0, html5ever 0.40.1, http 1.6.0, httparse 1.10.1, hybrid-array 0.4.16, iana-time-zone 0.1.65, icu_provider 2.4.0, idna 1.1.0, idna_adapter 1.2.2, image 0.25.10, image-webp 0.2.5, imgref 1.12.3, indexmap 1.9.3, indexmap 2.15.0, ipnet 2.12.3, itertools 0.14.0, itoa 1.0.19, jni 0.21.1, jni-sys 0.3.1, jni-sys 0.4.1, jni-sys-macros 0.4.1, jobserver 0.1.35, json-patch 4.2.0, jsonptr 0.7.1, katex 0.18.10, keyboard-types 0.8.3, layout-base 2.0.1, libappindicator 0.9.0, libappindicator-sys 0.9.0, libc 0.2.191, libdbus-sys 0.2.7, lock_api 0.4.14, log 0.4.35, markup5ever 0.39.0, markup5ever 0.40.0, mermaid 11.17.2, mime 0.3.18, miniz_oxide 0.8.9, miniz_oxide 0.9.1, moxcms 0.8.2, muda 0.20.0, multiversion 0.8.1, multiversion-macros 0.8.1, ndk 0.9.0, ndk-context 0.1.1, ndk-sys 0.6.0+11769913, no_std_io2 0.9.4, num_enum 0.7.6, num_enum_derive 0.7.6, num_threads 0.1.8, num-bigint 0.4.8, num-conv 0.2.2, num-derive 0.4.2, num-integer 0.1.47, num-rational 0.4.2, num-traits 0.2.19, objc2-app-kit 0.3.2, objc2-cloud-kit 0.3.2, objc2-core-data 0.3.2, objc2-core-foundation 0.3.2, objc2-core-graphics 0.3.2, objc2-core-image 0.3.2, objc2-core-location 0.3.2, objc2-core-text 0.3.2, objc2-exception-helper 0.1.1, objc2-io-surface 0.3.2, objc2-javascript-core 0.3.2, objc2-quartz-core 0.3.2, objc2-security 0.3.2, objc2-ui-kit 0.3.2, objc2-user-notifications 0.3.2, objc2-web-kit 0.3.2, once_cell 1.21.4, ordered-stream 0.2.0, parking 2.2.1, parking_lot 0.12.5, parking_lot_core 0.9.12, paste 1.0.15, pastey 0.1.1, percent-encoding 2.3.2, pin-project-lite 0.2.19, piper 0.2.5, pkg-config 0.3.34, png 0.18.1, polling 3.12.0, powerfmt 0.2.1, proc-macro-crate 1.3.1, proc-macro-crate 2.0.2, proc-macro-crate 3.5.0, proc-macro-error 1.0.4, proc-macro-error-attr 1.0.4, proc-macro2 1.0.107, profiling 1.0.18, profiling-procmacros 1.0.18, pxfm 0.2.1, qoi 0.4.1, quick-error 2.0.1, quote 1.0.47, raw-window-handle 0.6.2, rayon 1.12.0, rayon-core 1.13.0, ref-cast 1.0.27, ref-cast-impl 1.0.27, regex 1.13.2, regex-automata 0.4.19, regex-syntax 0.8.12, reqwest 0.13.5, Rust standard library (std, core, alloc) toolchain, rustc_version 0.4.1, rustc-hash 2.1.4, rustversion 1.0.23, scopeguard 1.2.0, semver 1.0.28, serde 1.0.230, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_repr 0.1.21, serde_spanned 0.6.9, serde_spanned 1.1.3, serde_with 3.25.0, serde_with_macros 3.25.0, serde-untagged 0.1.9, serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2, servo_arc 0.4.3, servo_arc 0.5.0, sha2 0.10.9, sha2 0.11.3, signal-hook-registry 1.4.9, siphasher 1.0.5, smallvec 1.16.6, socket2 0.6.7, softbuffer 0.4.8, stable_deref_trait 1.2.1, static_vcruntime 3.0.0, string_cache 0.11.0, string_cache 0.9.0, string_cache_codegen 0.11.2, string_cache_codegen 0.6.1, swift-rs 1.0.9, syn 1.0.109, syn 2.0.119, syn 3.0.10, sync_wrapper 1.0.3, system-deps 6.2.2, tao 0.37.3, tao-macros 0.1.4, target-features 0.1.6, tauri 2.12.7, tauri-build 2.7.6, tauri-codegen 2.7.6, tauri-macros 2.7.6, tauri-plugin 2.7.4, tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-log 2.10.2, tauri-plugin-opener 2.7.3, tauri-runtime 2.12.4, tauri-runtime-wry 2.12.5, tauri-utils 2.10.4, tendril 0.5.1, thiserror 1.0.69, thiserror 2.0.21, thiserror-impl 1.0.69, thiserror-impl 2.0.21, time 0.3.55, time-core 0.1.9, time-macros 0.2.32, tinyvec 1.13.3, toml 0.8.2, toml 1.2.3+spec-1.1.0, toml_datetime 0.6.3, toml_datetime 1.1.3+spec-1.1.0, toml_edit 0.19.15, toml_edit 0.20.2, toml_edit 0.25.21+spec-1.1.0, toml_parser 1.1.7+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0, tower 0.5.3, tray-icon 0.25.1, typeid 1.0.3, typenum 1.20.1, unicode-ident 1.0.27, unicode-segmentation 1.14.0, url 2.5.9, utf_types 1.0.0, utf8_iter 1.1.0, uuid 1.29.3, version_check 0.9.5, wasm-bindgen 0.2.130, wasm-bindgen-macro 0.2.130, wasm-bindgen-macro-support 0.2.130, wasm-bindgen-shared 0.2.130, web_atoms 0.2.6, web_atoms 0.3.0, web-time 1.1.0, weezl 0.1.12, window-vibrancy 0.8.1, windows 0.62.2, windows_aarch64_msvc 0.48.5, windows_x86_64_msvc 0.48.5, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.101.0, windows-link 0.2.1, windows-numerics 0.3.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.101.0, windows-sys 0.48.0, windows-sys 0.61.2, windows-targets 0.48.5, windows-threading 0.2.1, windows-version 0.1.7, wry 0.57.4, zerocopy 0.8.66, zerocopy-derive 0.8.66, zune-core 0.5.4, zune-inflate 0.2.54, zune-jpeg 0.5.15.
 
 ```text
 Apache License
@@ -14865,7 +14865,7 @@ SOFTWARE.
 
 ### text-c804065b
 
-Licence: MIT. Used by: mio 0.8.11, mio 1.2.5.
+Licence: MIT. Used by: mio 0.8.11, mio 1.2.6.
 
 ```text
 Copyright (c) 2014 Carl Lerche and other MIO contributors
@@ -15564,7 +15564,7 @@ THE SOFTWARE.
 
 ### text-e7d622e4
 
-Licence: MIT. Used by: hyper-util 0.1.21.
+Licence: MIT. Used by: hyper-util 0.1.22.
 
 ```text
 Copyright (c) 2023-2025 Sean McArthur

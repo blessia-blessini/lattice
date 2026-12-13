@@ -7822,7 +7822,7 @@
     {
       "ecosystem": "cargo",
       "name": "block-buffer",
-      "version": "0.12.1",
+      "version": "0.12.2",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -8595,7 +8595,7 @@
     {
       "ecosystem": "cargo",
       "name": "cc",
-      "version": "1.13.0",
+      "version": "1.14.0",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -9009,7 +9009,7 @@
     {
       "ecosystem": "cargo",
       "name": "chrono",
-      "version": "0.4.45",
+      "version": "0.4.46",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -9155,7 +9155,7 @@
     {
       "ecosystem": "cargo",
       "name": "combine",
-      "version": "4.6.9",
+      "version": "4.6.10",
       "declared": "MIT",
       "used": [
         "MIT"
@@ -9392,7 +9392,7 @@
     {
       "ecosystem": "cargo",
       "name": "cookie",
-      "version": "0.18.3",
+      "version": "0.18.4",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -9702,7 +9702,7 @@
     {
       "ecosystem": "cargo",
       "name": "cpufeatures",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -14379,7 +14379,7 @@
     {
       "ecosystem": "cargo",
       "name": "find-msvc-tools",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -15400,7 +15400,7 @@
     {
       "ecosystem": "cargo",
       "name": "getrandom",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -16817,7 +16817,7 @@
     {
       "ecosystem": "cargo",
       "name": "hybrid-array",
-      "version": "0.4.15",
+      "version": "0.4.16",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -16858,7 +16858,7 @@
     {
       "ecosystem": "cargo",
       "name": "hyper",
-      "version": "1.13.0",
+      "version": "1.13.1",
       "declared": "MIT",
       "used": [
         "MIT"
@@ -16894,7 +16894,7 @@
     {
       "ecosystem": "cargo",
       "name": "hyper-util",
-      "version": "0.1.21",
+      "version": "0.1.22",
       "declared": "MIT",
       "used": [
         "MIT"
@@ -17729,7 +17729,7 @@
     {
       "ecosystem": "cargo",
       "name": "indexmap",
-      "version": "2.14.2",
+      "version": "2.15.0",
       "declared": "Apache-2.0 OR MIT",
       "used": [
         "Apache-2.0"
@@ -18528,7 +18528,7 @@
     {
       "ecosystem": "cargo",
       "name": "jiff",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "declared": "Unlicense OR MIT",
       "used": [
         "MIT"
@@ -18612,7 +18612,7 @@
     {
       "ecosystem": "cargo",
       "name": "jiff-core",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "declared": "Unlicense OR MIT",
       "used": [
         "MIT"
@@ -22571,7 +22571,7 @@
     {
       "ecosystem": "cargo",
       "name": "mio",
-      "version": "1.2.5",
+      "version": "1.2.6",
       "declared": "MIT",
       "used": [
         "MIT"
@@ -22613,7 +22613,7 @@
     {
       "ecosystem": "cargo",
       "name": "moxcms",
-      "version": "0.8.1",
+      "version": "0.8.2",
       "declared": "BSD-3-Clause OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -24189,8 +24189,7 @@
         "linux-arm64",
         "macos-x64",
         "macos-arm64",
-        "android",
-        "ios"
+        "android"
       ],
       "repository": "https://github.com/matklad/once_cell",
       "sourceOffer": null,
@@ -25982,7 +25981,7 @@
     {
       "ecosystem": "cargo",
       "name": "pxfm",
-      "version": "0.1.30",
+      "version": "0.2.1",
       "declared": "BSD-3-Clause OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -28088,7 +28087,7 @@
     {
       "ecosystem": "cargo",
       "name": "serde",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -28129,7 +28128,7 @@
     {
       "ecosystem": "cargo",
       "name": "serde_core",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -28170,7 +28169,7 @@
     {
       "ecosystem": "cargo",
       "name": "serde_derive",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -28939,7 +28938,7 @@
     {
       "ecosystem": "cargo",
       "name": "siphasher",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -29060,7 +29059,7 @@
     {
       "ecosystem": "cargo",
       "name": "socket2",
-      "version": "0.6.5",
+      "version": "0.6.7",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"
@@ -31255,7 +31254,7 @@
     {
       "ecosystem": "cargo",
       "name": "tokio",
-      "version": "1.54.1",
+      "version": "1.54.2",
       "declared": "MIT",
       "used": [
         "MIT"
@@ -31905,7 +31904,7 @@
     {
       "ecosystem": "cargo",
       "name": "tracing-attributes",
-      "version": "0.1.31",
+      "version": "0.1.32",
       "declared": "MIT",
       "used": [
         "MIT"
@@ -31945,7 +31944,7 @@
     {
       "ecosystem": "cargo",
       "name": "tracing-core",
-      "version": "0.1.36",
+      "version": "0.1.37",
       "declared": "MIT",
       "used": [
         "MIT"
@@ -32318,7 +32317,7 @@
     {
       "ecosystem": "cargo",
       "name": "unicode-segmentation",
-      "version": "1.13.3",
+      "version": "1.14.0",
       "declared": "MIT OR Apache-2.0",
       "used": [
         "Apache-2.0"

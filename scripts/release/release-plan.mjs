@@ -131,14 +131,10 @@ export function licenceCheckPlan({ kind, url, useLegattice, forceDeepScan }) {
  * cause, a topic without a current decision, is corrected outside this
  * repository (REQ-LTTCE-FOS-00009). One line: it also becomes an annotation.
  */
-export const SCAN_FIX = 'decide the topics: (1) the summary of the job "foss-scan / merge" lists each topic to decide '
-    + 'and why (open, or reopened by a new version); (2) the artifact "ort-...-results" holds in topics/drafts/ '
-    + 'one ready draft per topic, with the new evidence and the previous outcome filled in; '
-    + '(3) put them into the ledger (folder ledger/ of the ledger repository) with Legattice\'s drafts command, '
-    + 'which adds the previous rationale, check each decision and sign it (decidedBy, date; Legattice '
-    + 'docs/ledger.md); (4) push the ledger repository\'s main -- the scan reads the ledger from there; '
-    + '(5) "Re-run failed jobs" here. The exact commands: "What to do now" in this summary. If no topic is '
-    + 'listed, the scan itself failed: see the foss-scan jobs';
+export const SCAN_FIX = 'decide the topics: the summary of the job "foss-scan / merge" lists each topic to decide '
+    + 'and why (open, or reopened by a new version), and the artifact "ort-...-results" holds in topics/drafts/ '
+    + 'one ready draft per topic; the steps, with the exact commands, are under "What to do now" in this summary '
+    + '(Legattice docs/ledger.md). If no topic is listed, the scan itself failed: see the foss-scan jobs';
 
 
 //**************************************************************
@@ -242,10 +238,18 @@ export function gateCheatSheet({ reasons, run, repository, sha }) {
         lines.push(`${++step}. Open the pull request that brings the scan's notices, and merge it:`,
             ...block(`gh pr view foss-notices-${sha.slice(0, 12)} -R ${repository} --web`));
     }
-    if (['build', 'msix', 'light', 'notices'].some((k) => keys.has(k))) {
+    const jobFailed = ['build', 'msix', 'light', 'notices'].some((k) => keys.has(k));
+    if (jobFailed) {
         lines.push(`${++step}. See why the failed jobs failed (any folder):`, ...block(`gh run view ${run} -R ${repository} --log-failed`));
     }
-    if (keys.has('scan') || ['build', 'msix', 'light', 'notices'].some((k) => keys.has(k))) {
+    // Both licence-check jobs run Legattice's `notices --check`; its annotation, at the top of
+    // the run's page, lists the commands for stale notices. A re-run builds the same commit.
+    if (['light', 'notices'].some((k) => keys.has(k))) {
+        lines.push(`${++step}. If an annotation at the top of this run's page says the notices are **out of date**: run the`
+            + ' commands it lists, in your clone of the product, on the built branch, and commit and push any changes, then build again'
+            + ' — on a tag build from a new tag. A re-run builds the same commit and cannot help.');
+    }
+    if (keys.has('scan') || jobFailed) {
         lines.push(`${++step}. Once this run has finished and the cause is corrected, re-run its stopped jobs (any folder):`, ...block(rerun));
     }
     // No step could be written with verified values (e.g. changed notices without the

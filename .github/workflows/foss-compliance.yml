@@ -84,13 +84,7 @@ jobs:
     # neither installs nor imports it, and keeps no wrapper around it.
     # No credentials: it is only run.
     - name: 101. Checkout Legattice (the notices tool)
-      uses: actions/checkout@v6
-      with:
-        repository: blessia-blessini/legattice
-        # Legattice's major version, as buildAndTest.yml calls it (ARCH-LTTCE-FOS-00009).
-        ref: v1
-        path: legattice-tool
-        persist-credentials: false
+      uses: ./.github/actions/checkout-legattice
 
     - name: 123. Install Node
       uses: actions/setup-node@v6

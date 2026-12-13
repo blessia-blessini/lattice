@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The one place that says where Legattice is checked out from and at which
+# ref. Every job that runs a Legattice command uses this action: Lattice
+# neither installs nor imports Legattice, it checks it out beside the product
+# into legattice-tool/ and runs its command line by path. The ref is the
+# major version v1, as scan.yml@v1 (ARCH-LTTCE-FOS-00009) -- `uses:` of a
+# reusable workflow cannot take it from here, so buildAndTest.yml names v1
+# there once more. No credentials are kept in the checkout.
+#
+# The calling job must have checked out Lattice's .github/actions/ first.
+name: Checkout Legattice
+description: Check out Legattice at v1 into legattice-tool/, without credentials
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v6
+      with:
+        repository: blessia-blessini/legattice
+        ref: v1
+        path: legattice-tool
+        persist-credentials: false

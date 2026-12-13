@@ -30,9 +30,12 @@ try {
     # Run Cargo Build
     npm run tauri build
 
-    # MSIX package for the Microsoft Store. Shared with CI -- see
-    # scripts/build-msix.ps1 for the packaging logic and rationale.
-    & "$PSScriptRoot\build-msix.ps1"
+    # MSIX package for the Microsoft Store, x64: Legattice's msix command,
+    # as in CI (buildAndTest.yml step 389.2), from the clone beside this one
+    # (../legattice, as for npm run foss:notices).
+    $msixVersion = (Get-Content "src-tauri\tauri.conf.json" -Raw | ConvertFrom-Json).version
+    node ..\legattice\src\scan\cli.mjs msix --product . --arch x64 --version $msixVersion --out dist-msix-x64.msix
+    if ($LASTEXITCODE -ne 0) { throw "Legattice msix failed ($LASTEXITCODE)" }
 
     # ── Copy demo documents alongside the build output ──────────────────────
     # Mirrors the step in the GitHub Actions workflow (step 905).

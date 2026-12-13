@@ -33,9 +33,10 @@
  * `@services/StaticRuntime` to `StaticRuntime.prod.ts` (vite.config.ts), so
  * this module never ships.
  *
- * Protocol — names are relative to the app's working directory (the repo
- * root under the harness). Documented pairing with `e2e_harness.rs`, which
- * cannot import these constants:
+ * Files and folders the harness and this driver wait on — paths relative to the
+ * app's working directory (the repo root under the harness). `e2e_harness.rs`
+ * writes down the same paths itself (the two cannot import each other);
+ * `E2EProtocol.test.ts` checks they are the same:
  *
  * | Name                              | Direction     | Meaning                                  |
  * | --------------------------------- | ------------- | ---------------------------------------- |
@@ -46,20 +47,17 @@
  * Signals are directories so the app can poll them with the side-effect-free
  * `is_dir` command; reading a file would register it with the file tracker.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { E2EFileDeps, e2eFileDeps, isSignal, waitUntil } from "./E2EDriverShared";
 
 export const DAILY_NOTE_E2E_MARKER = 'e2e_daily_note';
 export const dailyNoteE2EClickSignal = (n: number) => `e2e_daily_note_click_${n}`;
 export const dailyNoteE2EDoneFile = (n: number) => `e2e_daily_note_click_${n}_done.txt`;
 
 /** What the driver needs from its surroundings; replaced by fakes in tests. */
-export interface DailyNoteE2EDeps {
-    isDir: (path: string) => Promise<unknown>;
-    writeText: (path: string, content: string) => Promise<void>;
+export interface DailyNoteE2EDeps extends E2EFileDeps {
     /** Click the 🗒 button; `false` when it is not in the DOM. */
     clickButton: () => boolean;
     title: () => string;
-    sleep: (ms: number) => Promise<void>;
 }
 
 export interface DailyNoteE2ETiming {
@@ -80,8 +78,7 @@ export const DAILY_NOTE_E2E_TIMING: DailyNoteE2ETiming = {
 };
 
 const defaultDeps: DailyNoteE2EDeps = {
-    isDir: (path) => invoke('is_dir', { path }),
-    writeText: async (path, content) => { await invoke('write_text_file', { path, content }); },
+    ...e2eFileDeps,
     clickButton: () => {
         const button = document.querySelector<HTMLButtonElement>('[data-testid="daily-note-button"]');
         if (!button) return false;
@@ -89,28 +86,7 @@ const defaultDeps: DailyNoteE2EDeps = {
         return true;
     },
     title: () => document.title,
-    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 };
-
-
-//**************************************************************
-// waitUntil
-//**************************************************************
-/** Poll `condition` every `pollMs` until it holds or `timeoutMs` has passed. */
-const waitUntil = async (
-    condition: () => Promise<boolean> | boolean,
-    timeoutMs: number,
-    pollMs: number,
-    sleep: (ms: number) => Promise<void>,
-): Promise<boolean> => {
-    const polls = Math.max(1, Math.ceil(timeoutMs / pollMs));
-    for (let i = 0; i < polls; i++) {
-        if (await condition()) return true;
-        await sleep(pollMs);
-    }
-    return condition();
-};
-// waitUntil END ***********************************************
 
 
 //**************************************************************
@@ -132,14 +108,13 @@ export const runDailyNoteE2EDriver = async (
     deps: DailyNoteE2EDeps = defaultDeps,
     timing: DailyNoteE2ETiming = DAILY_NOTE_E2E_TIMING,
 ): Promise<void> => {
-    const isSignal = async (path: string) => (await deps.isDir(path)) === true;
     try {
-        if (!(await isSignal(DAILY_NOTE_E2E_MARKER))) return;
+        if (!(await isSignal(deps, DAILY_NOTE_E2E_MARKER))) return;
         console.log("[TEST] daily note scenario active");
 
         for (const n of [1, 2]) {
             const signalled = await waitUntil(
-                () => isSignal(dailyNoteE2EClickSignal(n)),
+                () => isSignal(deps, dailyNoteE2EClickSignal(n)),
                 timing.signalTimeoutMs, timing.pollMs, deps.sleep);
             if (!signalled) {
                 console.error(`[TEST] daily note: no click ${n} signal from the harness`);

@@ -1935,7 +1935,7 @@ itself is not involved.
 - **Windows-only configuration**: `src-tauri/tauri.windows.conf.json`, which Tauri merges into
   `tauri.conf.json` on Windows only, names the hooks (`bundle.windows.nsis.installerHooks`) and adds
   `user-path.ps1` to the resources, so it is installed next to `lattice.exe`. Linux and macOS packages do not
-  carry it; the MSIX build (`scripts/build-msix.ps1`) reads only `tauri.conf.json` and does not either.
+  carry it; the MSIX package (Legattice's `msix`, settings `msix` in `foss/notices-config.json`) does not either.
 - **Hooks**: `NSIS_HOOK_POSTINSTALL` runs `user-path.ps1 -Add $INSTDIR`, `NSIS_HOOK_PREUNINSTALL` runs
   `-Remove $INSTDIR` while the script is still there — through `$SYSDIR\WindowsPowerShell\v1.0\powershell.exe`
   by full path, Windows PowerShell 5.1, which every Windows 10/11 has. A non-zero exit is written to the
@@ -2333,8 +2333,8 @@ Clarifications name one component version and the SHA-256 of the file that prove
 The job `foss-compliance` (`.github/workflows/foss-compliance.yml`) runs on every CI run — as `foss-compliance`
 in parallel with the build legs when `use_legattice` is false, as `foss-compliance-release` after `foss-scan`
 when it is true — `buildAndTest.yml` calls it as a reusable workflow; `release-gate` needs it (and `publish-release-site` needs `release-gate`), so a
-violation blocks the release without delaying the builds. It checks Legattice out at call time (step 101:
-`blessia-blessini/legattice`, `v1`, no credentials) and runs `notices --check` **before** the gate
+violation blocks the release without delaying the builds. It checks Legattice out at call time (step 101,
+action `checkout-legattice`: `blessia-blessini/legattice`, `v1`, no credentials) and runs `notices --check` **before** the gate
 (step 138), since the gate reads `foss/notices.json` and would otherwise judge an old inventory. Locally,
 the full `build-test` run executes the gate over the committed `foss/notices.json` (skipped on CI, where
 the job does it once, and skipped with a note without a Legattice clone beside Lattice); the notices check
@@ -2410,8 +2410,10 @@ writes the archive with a fixed date, so the same commit gives the same bytes.
 <!--ARCH-LTTCE-FOS-00001-->
 **ARCH-LTTCE-FOS-00001** — covers REQ-LTTCE-FOS-00001. `tauri.conf.json` → `bundle.resources` maps
 `../LICENSE` and `../THIRD-PARTY-NOTICES.md` to the root of the resource folder (a map, not a list: a list
-would place `../` sources under `_up_/`). `scripts/build-msix.ps1` reads the same map and copies it next to
-the exe — Tauri's resource folder on Windows — so the Store package can never ship a different set. Step 390
+would place `../` sources under `_up_/`). The Store package is made by Legattice's `msix` command
+from the settings `msix` in `foss/notices-config.json`; they put the same files next to the exe — Tauri's
+resource folder on Windows — and `scripts/foss/msix-settings.test.mjs` fails when an entry of the map is
+missing there, so the Store package cannot ship a different set (Legattice also always adds the notices). Step 390
 of every desktop build leg runs `scripts/foss/assert-bundled.sh` on the packages users download: NSIS by a
 silent install into a temporary folder, MSIX by unzipping, deb by `dpkg-deb -x`, AppImage by
 `--appimage-extract`, dmg by a read-only `hdiutil attach`; both files must be byte-identical to the
@@ -2689,8 +2691,9 @@ outputs:
   waits for a slot (at 12, one did); broker and merge run before and after the shards. `block_at: low` for a
   `release` and a `candidate`, `none` for a build by hand: on a tag build its merge job fails while any topic is
   open, reopened or pending removal; on a branch build the topics are only listed. The release gate's fix text
-  (`SCAN_FIX` in `release-plan.mjs`) then lists the steps: topics in the merge job's summary, ready drafts in the
-  `ort-…-results` artifact, sign in the ledger, push the ledger repository's `main`, re-run. `fresh: deep` (new Legattice input) makes the broker skip the
+  (`SCAN_FIX` in `release-plan.mjs`) then says where the topics are (the merge job's summary) and the ready drafts
+  (the `ort-…-results` artifact), and points to the cheat sheet for the steps: sign in the ledger, push the ledger
+  repository's `main`, re-run. `fresh: deep` (new Legattice input) makes the broker skip the
   store and say "asked for by this run". `permissions: contents: read, actions: read` (the store, `ort-store`).
   The merge job keeps the store before it lists the topics, so a release blocked on topics still leaves it.
   **Merge order for a new input or secret:** GitHub refuses to call a workflow with an input or secret it does
@@ -2727,7 +2730,9 @@ outputs:
   runner's `GITHUB_RUN_ID`, `GITHUB_REPOSITORY`, `GITHUB_SHA`): the terminal, the folder and the exact commands —
   for topics to decide Legattice's one-step `drafts` command from the workspace folder, the ledger commit, `gh run
   rerun <run> --failed`; for changed notices `gh pr view foss-notices-<commit>`; for a failed job `gh run view
-  <run> --log-failed`. Values it cannot verify are never guessed: then it is left out. Legattice's merge-job
+  <run> --log-failed`; for a failed licence check also where to look for stale notices: Legattice's error
+  annotation at the top of the run's page lists the commands that make them again (the product's `regenerate`
+  setting, `foss/notices-config.json`), after which a new build is needed — a re-run builds the same commit. Values it cannot verify are never guessed: then it is left out. Legattice's merge-job
   summary carries the same scan steps (its own cheat sheet, 2026-12-06).
 - **`publish-release-site`** (`kind == 'release'`) needs `release-gate` to succeed, and attaches
   `FOSS-TOPICS.md` and `notice-additions.json` next to the notices and SBOMs.
@@ -2746,9 +2751,11 @@ outputs:
   `foss-compliance-release`, `notices-to-dev`, `release-gate`, `publish-release-site`; the build legs are not
   rebuilt.
 - **`@v1`, Legattice's major version** (since Legattice 1.0.0, 2026-12-11; before, `@main` as an accepted risk,
-  decided 2026-10-29). Four places name it and change together: `scan.yml@v1` (job `foss-scan`), the Legattice
-  checkouts of `foss-compliance.yml` (step 101), of the Linux build legs (step 391a) and of `release-gate`
-  (step 963). `v1` moves with every
+  decided 2026-10-29). Two places name it and change together: `scan.yml@v1` (job `foss-scan`; a `uses:` of a
+  reusable workflow cannot take its ref from elsewhere) and the local action `.github/actions/checkout-legattice`,
+  which every Legattice checkout uses — `foss-compliance.yml` (step 101), the Linux build legs (step 391a), the
+  Windows legs (MSIX, step 389.1), `package-msix-bundle` (step 357.15), `release-gate` (step 963) and
+  `notices-to-dev` (step 953). `v1` moves with every
   compatible Legattice release, so a fix reaches Lattice without a Lattice commit, but a breaking change needs
   a `v2` and a Lattice commit to take it. `scan.yml` checks its own code out at the called commit
   (`job.workflow_sha`), the ledger still from the ledger repository's `main` (decisions made between a stop and
