@@ -1692,6 +1692,17 @@ jobs:
         printf '%s\n' ""                                     >> "$OUT"
         printf '%s\n' "$MS_STORE_LINK"                       >> "$OUT"
         printf '%s\n' ""                                     >> "$OUT"
+        # The same Store app from a terminal, with winget (source msstore).
+        printf '%s\n' "With **winget** (the Windows Package Manager, part of Windows 10 and 11), the same Store app installs from a terminal:" >> "$OUT"
+        printf '%s\n' ""                                     >> "$OUT"
+        printf '%s\n' '```powershell'                        >> "$OUT"
+        printf '%s\n' "winget install --id 9PM3GB09941T --source msstore" >> "$OUT"
+        printf '%s\n' "# in a script: accept the terms of the Store source and of the app without asking" >> "$OUT"
+        printf '%s\n' "winget install --id 9PM3GB09941T --source msstore --accept-source-agreements --accept-package-agreements" >> "$OUT"
+        printf '%s\n' '```'                                  >> "$OUT"
+        printf '%s\n' ""                                     >> "$OUT"
+        printf '%s\n' "It needs no Microsoft account; on a PC where the administrator blocks the Store, it is blocked too." >> "$OUT"
+        printf '%s\n' ""                                     >> "$OUT"
         printf '%s\n' "---"                                  >> "$OUT"
         printf '%s\n' ""                                     >> "$OUT"
         # REQ-LTTCE-APT-00001: how to install with apt, when 903.7 built the repository.

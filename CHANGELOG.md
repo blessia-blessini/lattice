@@ -8,6 +8,7 @@ Edit the section for your next version **before** pushing the release tag like v
 ## v0.3.70
 ### Changes
   <!-- INSERT BULLETS UNDER THIS LINE -->
+- DOCS: Install the Store app from a terminal with winget
 - CHORE: BUMPED version to 0.3.70
 - Merged UPDATE for RELEASE v0.3.69
 - Merged UPDATE of changelog

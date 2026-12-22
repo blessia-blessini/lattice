@@ -78,6 +78,17 @@ The lack of native graphycal support is compensated by:
 
 <a href="https://get.microsoft.com/installer/download/9pm3gb09941t?referrer=appbadge" target="_self"><picture><source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/en-us%20light.svg"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" style="width:200px;max-width:100%;height:auto" alt="Download Lattice from the Microsoft Store"/></picture></a>
 
+**With winget** (the Windows Package Manager, part of Windows 10 and 11), the same Store app
+installs from a terminal:
+
+```powershell
+winget install --id 9PM3GB09941T --source msstore
+# in a script: accept the terms of the Store source and of the app without asking
+winget install --id 9PM3GB09941T --source msstore --accept-source-agreements --accept-package-agreements
+```
+
+It needs no Microsoft account; on a PC where the administrator blocks the Store, it is blocked too.
+
 **All platforms** (Windows, macOS, Linux, Android) — download the latest stable release for your platform from our **[Releases Page](https://github.com/blessia-blessini/lattice/releases)**.
 
 ### FOR DEVELOPERS
