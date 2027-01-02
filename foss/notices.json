@@ -35039,7 +35039,7 @@
     {
       "ecosystem": "cargo",
       "name": "zbus",
-      "version": "5.19.0",
+      "version": "5.19.3",
       "declared": "MIT",
       "used": [
         "MIT"
@@ -35075,7 +35075,7 @@
     {
       "ecosystem": "cargo",
       "name": "zbus_macros",
-      "version": "5.19.0",
+      "version": "5.19.3",
       "declared": "MIT",
       "used": [
         "MIT"
@@ -35756,7 +35756,7 @@
     {
       "ecosystem": "cargo",
       "name": "zvariant",
-      "version": "5.15.1",
+      "version": "5.15.3",
       "declared": "MIT",
       "used": [
         "MIT"
@@ -35828,7 +35828,7 @@
     {
       "ecosystem": "cargo",
       "name": "zvariant_utils",
-      "version": "4.2.0",
+      "version": "4.2.2",
       "declared": "MIT",
       "used": [
         "MIT"

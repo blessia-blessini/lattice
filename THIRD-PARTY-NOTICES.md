@@ -898,8 +898,8 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | y4m | 0.8.0 | Rust crate | MIT | MIT | linked | all |
 | yoke | 0.8.4 | Rust crate | Unicode-3.0 | Unicode-3.0 | linked | all |
 | yoke-derive | 0.8.4 | Rust crate | Unicode-3.0 | Unicode-3.0 | build-time | all |
-| zbus | 5.19.0 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
-| zbus_macros | 5.19.0 | Rust crate | MIT | MIT | build-time | linux-x64, linux-arm64 |
+| zbus | 5.19.3 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
+| zbus_macros | 5.19.3 | Rust crate | MIT | MIT | build-time | linux-x64, linux-arm64 |
 | zbus_names | 4.3.5 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
 | zcheapstr | 1.4.0 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
 | zerocopy | 0.8.66 | Rust crate | BSD-2-Clause OR Apache-2.0 OR MIT | Apache-2.0 | linked | all |
@@ -916,9 +916,9 @@ Weak copyleft, OFL-1.1: katex 0.18.10.
 | zune-core | 0.5.4 | Rust crate | MIT OR Apache-2.0 OR Zlib | Apache-2.0 | linked | all |
 | zune-inflate | 0.2.54 | Rust crate | MIT OR Apache-2.0 OR Zlib | Apache-2.0 | linked | all |
 | zune-jpeg | 0.5.15 | Rust crate | MIT OR Apache-2.0 OR Zlib | Apache-2.0 | linked | all |
-| zvariant | 5.15.1 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
+| zvariant | 5.15.3 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
 | zvariant_derive | 5.15.1 | Rust crate | MIT | MIT | build-time | linux-x64, linux-arm64 |
-| zvariant_utils | 4.2.0 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
+| zvariant_utils | 4.2.2 | Rust crate | MIT | MIT | linked | linux-x64, linux-arm64 |
 | zwitch | 2.0.4 | npm package | MIT | MIT | linked | all |
 
 ## Components
@@ -8935,7 +8935,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright © 2020-2024 Unicode, Inc.
 - Licence text (Unicode-3.0): [text-cde87abe](#text-cde87abe), as shipped in the package file LICENSE
 
-### zbus 5.19.0
+### zbus 5.19.3
 
 - Kind: Rust crate, linked, platforms: linux-x64, linux-arm64
 - Licence: MIT
@@ -8944,7 +8944,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 - Licence text (MIT): [text-a0e7d073](#text-a0e7d073), as shipped in the package file LICENSE
 
-### zbus_macros 5.19.0
+### zbus_macros 5.19.3
 
 - Kind: Rust crate, build-time, platforms: linux-x64, linux-arm64
 - Licence: MIT
@@ -9101,7 +9101,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - (C) zune-image developers
 - Licence text (Apache-2.0): [text-c274f803](#text-c274f803), standard text
 
-### zvariant 5.15.1
+### zvariant 5.15.3
 
 - Kind: Rust crate, linked, platforms: linux-x64, linux-arm64
 - Licence: MIT
@@ -9119,7 +9119,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   - Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 - Licence text (MIT): [text-a0e7d073](#text-a0e7d073), as shipped in the package file LICENSE
 
-### zvariant_utils 4.2.0
+### zvariant_utils 4.2.2
 
 - Kind: Rust crate, linked, platforms: linux-x64, linux-arm64
 - Licence: MIT
@@ -10790,7 +10790,7 @@ THIS SOFTWARE.
 
 ### text-30fefc3a
 
-Licence: MIT. Used by: cargo_metadata 0.19.2, endi 1.1.1, x11 2.21.0, x11-dl 2.21.0, zmij 1.0.23, zvariant_utils 4.2.0.
+Licence: MIT. Used by: cargo_metadata 0.19.2, endi 1.1.1, x11 2.21.0, x11-dl 2.21.0, zmij 1.0.23, zvariant_utils 4.2.2.
 
 ```text
 Permission is hereby granted, free of charge, to any
@@ -13714,7 +13714,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### text-a0e7d073
 
-Licence: MIT. Used by: zbus 5.19.0, zbus_macros 5.19.0, zbus_names 4.3.5, zvariant 5.15.1, zvariant_derive 5.15.1.
+Licence: MIT. Used by: zbus 5.19.3, zbus_macros 5.19.3, zbus_names 4.3.5, zvariant 5.15.3, zvariant_derive 5.15.1.
 
 ```text
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
